@@ -11,6 +11,7 @@ Next.js 13.5 Pages Router, React 18, JavaScript/JSX and global SCSS. Bootstrap s
 - ship-method: direct
 - git-auto-commit: true
 - git-merge-strategy: squash
+- readme-style: standard
 
 ## Dev Commands
 
