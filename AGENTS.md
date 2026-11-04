@@ -1,0 +1,85 @@
+# AGENTS.md
+
+## Project Identity
+
+Personal portfolio for Myo Win Thein (Martin), Senior Full-Stack Engineer in Bangkok, at `https://myowin.dev`. Based on the commercial Tunis template from ib-themes.
+
+Next.js 13.5 Pages Router, React 18, JavaScript/JSX and global SCSS. Bootstrap supplies CSS; AOS handles reveal animations. External services include Medium via rss2json, EmailJS, Google reCAPTCHA and Vercel Analytics.
+
+## Project Config
+
+- ship-method: direct
+- git-auto-commit: true
+- git-merge-strategy: squash
+
+## Dev Commands
+
+- `npm ci`: install the locked dependencies.
+- `npm run dev`: start Next's development server; use the URL it prints.
+- `npm run lint`: run Next's ESLint checks with `next/core-web-vitals`.
+- `npm test`: run Vitest once; `npm run test:watch` starts watch mode.
+- `npm run build`: build Next and generate sitemap/robots files through `postbuild`.
+- `npm run start`: serve an existing production build.
+
+The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; no Node version file is pinned. There is no configured TypeScript check, formatter, Git hook or repository CI workflow. Local checks are the available verification gate.
+
+## Architecture Pointers
+
+- `src/pages/index.jsx` re-exports `home-dark.jsx`. Home, Work, Profile, Writing and Contact are tab panels inside `home-dark.jsx`; `404.jsx` provides the error page.
+- `_app.jsx` installs AOS, the client-only animated cursor, the blog Context provider and Vercel Analytics. `_document.jsx` applies the font variables on `<html>`.
+- `src/config.js` owns personal details, navigation labels, role tags, summaries, service identifiers and SEO values. Hero and other sections consume these exports.
+- `src/components/about/` composes personal information, achievements, experience, education and skills. Career and education arrays live in their components; skill categories live in `skillsData.js`.
+- `src/hooks/useExpandableList.js` supplies expansion state for experience and skills. Their initial visible counts are three companies and four skill groups; `core: true` adds a skill crown badge.
+- `src/components/portfolio/portfolioData.js` owns project categories. A project contains `company`, `industry`, `product`, `productType`, `role`, `description[]`, `banner`, `media[]` and `preview[]`; imported image objects and video URL strings coexist.
+- `Portfolio.jsx` selects projects and keys `PortfolioModal` by product name. The modal portals to `document.body`, manages focus and media playback, and uses `useBodyScrollLock`.
+- `src/hooks/AllBlogData.js` fetches and normalizes the Medium feed, aborting on unmount. `ContextProvider.jsx` shares its state; `useData.js` consumes it. `Blog.jsx` renders cards and the article modal.
+- `src/layout/wrapper.jsx` loads reCAPTCHA dynamically. `Contact.jsx` executes invisible reCAPTCHA, maintains one response field and submits through EmailJS.
+- `utils/theme.js` persists `theme-color`, updates body classes and dispatches `theme-change`. `SwitchDark.jsx` restores and toggles that preference.
+- `src/styles/index.scss` imports vendor styles, `public/assets/scss/main.scss` and `nyo.scss`. Main SCSS loads the template partials. Accent is `#2CB1BC`, dark background `#021B1D`; the light theme uses the body's `.light` class.
+- `src/styles/fonts.js` uses `next/font/google` for Poppins and Open Sans, with normal-style weights, CSS variables and `display: swap`. Font Awesome is a static asset under `public/assets/fonts/`.
+- `public/legal/` contains static privacy, terms and cookie pages. No legal-page generator is present in the inspected repository.
+
+### Nyo companion
+
+- `src/components/nyo/Nyo.jsx` owns browser lifecycle, sprite loading, animation frames and portal layers; `world.js` measures DOM surfaces; `interactions.js` handles selection geometry and protects underlying controls.
+- `utils/nyo.js` owns physics and sprite metadata; `utils/nyo-behavior.js` owns routes, energy and transient intentions. State stays in memory, without an AI service or pet-preference persistence.
+- World discovery includes rendered text and selected component borders. `data-nyo-platform` adds landing surfaces; `data-nyo-solid` adds tops and walls. Mark actual visible elements when adding explicit geometry.
+- Nyo roams on desktop fine pointers, stays idle on mobile and uses a fixed frame with reduced motion. Dialog detection places all pet layers beneath overlays and disables the pet hitbox. Theme reactions listen for `theme-change`.
+- Core sprites load before the extra atlas, with retry/backoff and online recovery. Atlas dimensions, foot offsets and climbing/sleep artwork alignment are coupled to the controller.
+
+## Domain Rules
+
+- The site's terms describe its source as reference-only, with no permission for reuse, redistribution or derivative works. Third-party portfolio media remains owned by its rights holders.
+- `summary[0]` is also `metaDescription`; changing hero copy there changes SEO snippets.
+- `totalDeliveredProjects` is derived from portfolio data. `totalPlatformTypes` is a separate manually maintained count.
+- Experience years are computed at build time by `experienceYears(careerSince, 1)`; the gap-year deduction is intentional.
+- Technologies mentioned in case studies and skill lists describe showcased work, not necessarily this repository's stack.
+
+## Hard Safety Rules
+
+- Pushing `main` deploys the live portfolio on Vercel. Obtain explicit user approval before every push; never force-push `main`.
+- Never commit `.env.production` or reproduce credential/client-key values from `src/config.js` in chat, logs or documentation.
+- Generate `public/robots.txt`, `public/sitemap.xml` and `public/sitemap-0.xml` through `npm run build`; do not edit these derived files manually.
+- Contact-form submissions send real email through EmailJS. Use mocks for automated checks; do not send a live message without explicit user authorization.
+
+## Known Traps
+
+- Page tests belong in `src/__tests__/pages/`, outside `src/pages/`: the Pages Router treats files in its page directory as routes. Other component tests are colocated.
+- Vitest uses jsdom and `vitest.setup.jsx`, which mocks `next/image`, media playback and the `#__next` shell. `Seo.test.jsx` mocks `next/head` locally. `_document.jsx` is not rendered in tests because `next/font` needs Next's build pipeline.
+- `useBodyScrollLock` counts overlapping consumers and restores the original overflow only after the last unlock. Both blog and portfolio modals use it.
+- The first portfolio video retries playback after 600 ms because iOS Safari can refuse playback during AwesomeSlider's entrance animation. Inactive videos pause and rewind.
+- Blog modal content mounts after its parent's effect. Its callback ref handles tracking-image cleanup on first open; the effect handles later post changes.
+- `utils/sanitizeHtml.js` strips several common injection vectors with regular expressions. It is not a general sanitizer for arbitrary untrusted HTML.
+- Blog images use an identity loader on `next/image` for external URLs. The Next configuration contains only `reactStrictMode`.
+- reCAPTCHA readiness is polled every 150 ms with a 15-second timeout. Submission waits for its callback; response-field deduplication avoids duplicate `g-recaptcha-response` fields.
+- `NEXT_PUBLIC_SITE_URL` supplies app metadata and `SITE_URL` supplies next-sitemap; both fall back to the public domain. `/home-dark` is deliberately excluded from the sitemap because `/` is canonical.
+- The favicon is a single SVG, `public/favicon.svg`, referenced in `Seo.jsx`. Bootstrap JavaScript is not loaded.
+
+## Rules
+
+Read and follow these existing project rule files before work:
+
+- `.claude/rules/git.md`
+- `.claude/rules/safety.md`
+
+<!-- last-reviewed: 6b74485a0b1aad9c564700c8fcc85f43b3ffed80 -->
