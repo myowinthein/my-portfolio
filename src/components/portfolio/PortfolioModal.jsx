@@ -149,19 +149,17 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
           <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
           <nav className="portfolio-header-preview open-sans-font" aria-label="Preview">
             {modalProject.preview?.length ? (
-              modalProject.preview.map((preview, i, origin) => (
-                <span key={preview.url}>
-                  <a
-                    className="preview-link"
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    href={preview.url}
-                  >
-                    <span className="preview-link-label">{preview.platform}</span>
-                    <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                  </a>
-                  {i !== origin.length - 1 && " · "}
-                </span>
+              modalProject.preview.map((preview) => (
+                <a
+                  key={preview.url}
+                  className="preview-link"
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  href={preview.url}
+                >
+                  <span className="preview-link-label">{preview.platform}</span>
+                  <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                </a>
               ))
             ) : (
               "N/A"
