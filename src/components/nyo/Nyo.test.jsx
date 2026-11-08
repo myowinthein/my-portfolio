@@ -172,6 +172,30 @@ describe("Nyo always-on visibility", () => {
     expect(screen.queryByRole("button", { name: /Show Nyo|Hide Nyo/ })).not.toBeInTheDocument();
   });
 
+  it.each([false, true])("anchors the mobile Home layout to its portrait with desktop pointer %s", (desktopPointer) => {
+    media.desktop = desktopPointer;
+    const root = document.createElement("main"); root.className = "tab-panel_list";
+    root.innerHTML = '<section class="home"><img class="main-img-mobile" alt=""></section>';
+    const portrait = root.querySelector("img");
+    portrait.getClientRects = () => [portrait.getBoundingClientRect()];
+    portrait.getBoundingClientRect = () => ({ right: 280, bottom: 220 - window.scrollY });
+    document.body.appendChild(root);
+    render(<Nyo sceneKey={0} />);
+    loadSprite();
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    const sprite = document.querySelector(".nyo-sprite");
+    expect(sprite.style.transform).toContain("translate3d(180.00px, 129.00px, 0)");
+    expect(sprite).toHaveStyle({ opacity: "1" });
+
+    vi.stubGlobal("scrollY", 400);
+    act(() => { window.dispatchEvent(new Event("scroll")); pendingFrame(now + 600); });
+    expect(sprite.style.transform).toContain("translate3d(180.00px, -271.00px, 0)");
+    expect(sprite).toHaveStyle({ opacity: "0" });
+    expect(screen.getByRole("button", { name: "Pet Nyo" })).toHaveAttribute("tabindex", "-1");
+    root.remove();
+  });
+
   it("ignores an old hidden preference and cleans up on unmount", () => {
     localStorage.setItem("portfolio-nyo-visible", "false");
     const view = render(<Nyo sceneKey={0} />);

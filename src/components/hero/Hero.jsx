@@ -32,11 +32,11 @@ const Hero = () => {
             ))}
           </div>
           {summary.map((description, i) => (
-            <p className="open-sans-font" key={i}>{description}</p>
+            <p className={`open-sans-font${i === 0 ? " hero-intro" : ""}`} key={i}>{description}</p>
           ))}
           <a className="button" href={resumeURL} target="_blank" rel="noreferrer">
             <span className="button-text">View Resume</span>
-            <span className="button-icon fa fa-download"></span>
+            <span className="button-icon fa fa-external-link" aria-hidden="true"></span>
           </a>
         </div>
       </div>

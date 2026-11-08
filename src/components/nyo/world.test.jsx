@@ -20,6 +20,23 @@ function setup() {
 afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("Nyo rendered surfaces", () => {
+  it("keeps the Home world in the portrait column and restores the full width in other sections", () => {
+    const root = setup();
+    const home = document.createElement("section"); home.className = "home"; root.appendChild(home);
+    surface(home, "div", { class: "bg" }, rect(40, 40, 320, 600));
+    surface(home, "span", { class: "credential-item" }, rect(550, 300, 100, 30));
+    const read = createWorldReader();
+    const world = read();
+
+    expect(world.width).toBe(360);
+    expect(world.platforms.map((platform) => platform.id)).toEqual(["floor"]);
+    expect(world.homePortrait).toEqual({ right: 360, bottom: 640, mobile: false });
+
+    home.remove();
+    expect(read().width).toBe(1000);
+    expect(read().homePortrait).toBeNull();
+  });
+
   it("pins the floor to the window bottom at every scroll position and height", () => {
     setup();
     vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(3000);

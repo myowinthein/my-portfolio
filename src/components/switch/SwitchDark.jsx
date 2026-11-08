@@ -24,11 +24,12 @@ const SwitchDark = () => {
     <label className={`theme-switcher-label d-flex  ${isLightTheme ? "active" : ""}`}>
       <input
         type="checkbox"
+        aria-label="Light theme"
         checked={isLightTheme}
         onChange={handleToggle}
         className="theme-switcher"
       />
-      <div className="switch-handle">
+      <div className="switch-handle" aria-hidden="true">
         <span className="light-text filter_1">
           <i className="fa-solid fa-sun"></i>
         </span>

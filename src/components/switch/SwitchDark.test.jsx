@@ -46,4 +46,17 @@ describe('SwitchDark', () => {
     expect(document.body.classList.contains('dark')).toBe(true);
     expect(localStorage.getItem('theme-color')).toBe('dark');
   });
+
+  it('exposes a named checkbox and toggles the theme with the keyboard', async () => {
+    const user = userEvent.setup();
+    render(<SwitchDark />);
+    const checkbox = screen.getByRole('checkbox', { name: 'Light theme' });
+
+    await user.tab();
+    expect(checkbox).toHaveFocus();
+    await user.keyboard(' ');
+
+    expect(checkbox).toBeChecked();
+    expect(document.body).toHaveClass('light');
+  });
 });

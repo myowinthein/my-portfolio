@@ -318,7 +318,6 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   font-weight: 600;
   color: #fff;
   background-color: transparent;
-  outline: none !important;
   cursor: pointer !important;
 }
 
@@ -446,7 +445,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
     background: #0C2629;
     padding: 8px;
     padding-right: max(8px, env(safe-area-inset-right));
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    padding-bottom: calc(26px + env(safe-area-inset-bottom));
     padding-left: max(8px, env(safe-area-inset-left));
     z-index: 10;
 
@@ -462,9 +461,6 @@ body.light .header ul.icon-menu li.icon-box:hover i {
         i {
           top: 14px;
         }
-      }
-      span {
-        display: none;
       }
     }
   }
@@ -501,10 +497,8 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 .header ul.icon-menu li.icon-box,
 .portfolio-tab-list li {
   text-transform: uppercase;
-  &:hover,
-  &:focus {
+  &:hover {
     border: none;
-    outline: none;
   }
 }
 .header ul.icon-menu li.icon-box i {
@@ -563,6 +557,19 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   margin: 0;
   text-align: center;
   border-radius: 30px 0 0 30px;
+}
+
+a:focus-visible,
+button:focus-visible,
+.header ul.icon-menu li.icon-box:focus-visible,
+.portfolio-tab-list li:focus-visible {
+  outline: 2px solid var(--main-primary-color);
+  outline-offset: 4px;
+}
+
+.header .icon-box:focus-visible span {
+  opacity: 1;
+  right: 27px;
 }
 
 /* [ Pages ] */
@@ -1555,7 +1562,22 @@ h4.info-title {
   }
 
   .home .home-details {
-    padding: 72px 24px 24px;
+    padding: 28px 24px 24px;
+  }
+
+  .home .home-details > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .home .home-details p:not(.hero-intro) {
+    order: 2;
+  }
+
+  .home .home-details .button {
+    order: 1;
+    margin-bottom: 22px;
   }
 
   .contact .contactform input,
@@ -1565,14 +1587,15 @@ h4.info-title {
 
   .main-img-mobile {
     border-radius: 50%;
-    width: 270px;
-    height: 270px;
+    width: 220px;
+    height: 220px;
     border: 4px solid #252525;
-    margin: 0 auto 25px;
+    margin: 0 auto 16px;
     display: block;
   }
 
   .home .home-details h1 {
+    width: 100%;
     font-size: 38px;
     line-height: 48px;
     margin: 29px 0 13px;
@@ -1611,8 +1634,8 @@ h4.info-title {
   }
 
   .main-img-mobile {
-    width: 230px;
-    height: 230px;
+    width: 180px;
+    height: 180px;
   }
   .title-section {
     padding: 80px 15px 40px;
@@ -1695,7 +1718,7 @@ h4.info-title {
 .tab-panel_list {
   overflow: hidden;
   @media screen and (max-width: 991px) {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    padding-bottom: calc(98px + env(safe-area-inset-bottom));
   }
 }
 
@@ -1773,9 +1796,6 @@ body.light::-webkit-scrollbar-thumb {
   background-color: #bbb; /* color of the scroll thumb */
   border-radius: 20px; /* roundness of the scroll thumb */
   border: 3px solid #fff; /* creates padding around scroll thumb */
-}
-button:focus {
-  outline: none !important;
 }
 
 // bootstrap 5 customization
@@ -1898,4 +1918,32 @@ button:focus {
 
 .light .green {
   color: #2bc42b;
+}
+
+@media (max-width: 991px) {
+  .header ul.icon-menu li.icon-box span,
+  .header ul.icon-menu li.icon-box:hover span,
+  .header ul.icon-menu li.icon-box:focus-visible span {
+    display: block;
+    position: absolute;
+    top: 48px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    z-index: auto;
+    opacity: 1;
+    height: 14px;
+    line-height: 14px;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    font-size: 10px;
+    color: var(--control-text-color);
+    background: transparent;
+    white-space: nowrap;
+  }
+
+  .header ul.icon-menu li.icon-box.react-tabs__tab--selected span {
+    color: var(--main-primary-color);
+  }
 }

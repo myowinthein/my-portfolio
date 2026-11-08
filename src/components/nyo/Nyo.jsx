@@ -110,7 +110,6 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (document.hidden) { lastTime = null; return; }
       const dt = lastTime === null ? 0 : Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-      const roaming = desktop.matches && !reducedMotion.matches;
       const quiet = dragging || Boolean(document.activeElement?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
       const dialog = [...document.querySelectorAll('[role="dialog"], .custom-overlay')].find((element) => {
         const style = getComputedStyle(element);
@@ -136,10 +135,11 @@ export default function Nyo({ sceneKey, lost = false }) {
         dirty = false;
       }
       if (!pet) pet = createPet(world, viewport());
+      const roaming = desktop.matches && !reducedMotion.matches && !world.homePortrait?.mobile;
       // Only geometry is retained; selected text is never read or transmitted.
       world.platforms = world.platforms.filter((p) => p.id !== "selection");
       const selected = selectionSurface(selection, pet);
-      if (selected && pet.clock < selectionExpires) {
+      if (selected && selected.x < world.width - 24 && pet.clock < selectionExpires) {
         world.platforms.push(selected);
         if (pet.intent?.kind === "selection") Object.assign(pet.intent, { x: selected.x, y: selected.y });
       } else if (pet.intent?.kind === "selection") { pet.intent = null; pet.target = null; }
@@ -155,6 +155,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         else pet.clock += dt;
         const view = viewport();
         const outside = !Number.isFinite(pet.x) || !Number.isFinite(pet.y) ||
+          (world.homePortrait && pet.x > world.width - 50) ||
           pet.y < view.top - NYO_HEIGHT * 2 || pet.y > view.bottom + NYO_HEIGHT * 2;
         // Recovery only: ceiling/floor contacts are handled by physics, not respawning.
         if (outside) {
@@ -185,8 +186,12 @@ export default function Nyo({ sceneKey, lost = false }) {
         cell = reducedMotion.matches ? { sheet: "core", row: 0, frame: 0 } : petCell(pet);
         x = desktop.matches ? 16 : 128;
         y = Math.max(16, window.innerHeight - (desktop.matches ? NYO_HEIGHT + 70 : 180));
+        if (world.homePortrait) {
+          x = world.homePortrait.right - window.scrollX - NYO_WIDTH - 16;
+          y = world.homePortrait.bottom - window.scrollY - NYO_HEIGHT;
+        }
       }
-      const scale = desktop.matches ? 1 : 0.65;
+      const scale = desktop.matches && !world.homePortrait?.mobile ? 1 : 0.65;
       // Climbing art is drawn at a slightly different internal scale than the
       // rest of the atlas; walk/idle/wave/etc. all already agree at 1 without
       // a correction, so only climb needs one. Easing avoids a scale pop when
@@ -224,11 +229,12 @@ export default function Nyo({ sceneKey, lost = false }) {
       sprite.style.zIndex = backgroundLayer;
       bubble.style.zIndex = backgroundLayer;
       hitbox.style.zIndex = backgroundLayer;
-      sprite.style.opacity = "1";
+      const visible = !world.homePortrait || (y + NYO_HEIGHT > 0 && y < window.innerHeight);
+      sprite.style.opacity = visible ? "1" : "0";
       const bounds = sprite.getBoundingClientRect();
       const emoji = pet.emoteUntil > pet.clock ? pet.emote : pet.mode === "sleep" ? "Zzz" : "";
       bubble.textContent = emoji;
-      bubble.style.opacity = emoji ? "1" : "0";
+      bubble.style.opacity = visible && emoji ? "1" : "0";
       bubble.style.transform = `translate3d(${Math.max(8, Math.min(window.innerWidth - 52, bounds.left + bounds.width / 2 - 20))}px, ${Math.max(8, bounds.top - 32)}px, 0)`;
       const hitLeft = bounds.left + bounds.width * 0.25;
       const hitTop = bounds.top + bounds.height * 0.2;
@@ -236,7 +242,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       const hitHeight = bounds.height * 0.75;
       hitbox.style.transform = `translate3d(${hitLeft}px, ${hitTop}px, 0)`;
       hitbox.style.width = `${hitWidth}px`; hitbox.style.height = `${hitHeight}px`;
-      const safe = !dragging && !dialog && safePetHitbox(hitbox, hitLeft, hitTop, hitWidth, hitHeight, controls);
+      const safe = visible && !dragging && !dialog && safePetHitbox(hitbox, hitLeft, hitTop, hitWidth, hitHeight, controls);
       hitbox.style.pointerEvents = safe ? "auto" : "none";
       hitbox.tabIndex = safe ? 0 : -1;
       frameId = requestAnimationFrame(tick);
