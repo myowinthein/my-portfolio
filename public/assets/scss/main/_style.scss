@@ -1320,6 +1320,18 @@ body.light .contact .custom-span-contact a {
   visibility: hidden !important;
 }
 
+.contactform .contact-verification-cancel {
+  display: block;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--main-primary-color);
+  font: inherit;
+  text-decoration: underline;
+}
+
 .recaptcha-disclaimer {
   margin-top: 12px;
   font-size: 11px;

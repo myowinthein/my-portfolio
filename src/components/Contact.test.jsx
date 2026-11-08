@@ -1,190 +1,307 @@
+import React, { StrictMode, useEffect } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import emailjs from '@emailjs/browser';
 import { toast } from 'react-toastify';
 import Contact from './Contact';
 
-vi.mock('@emailjs/browser', () => ({ default: { sendForm: vi.fn() } }));
+vi.mock('@emailjs/browser', () => ({ default: { send: vi.fn() } }));
 vi.mock('react-toastify', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock('../config', () => ({
+  emailjsServiceId: 'test-service',
+  emailjsTemplateId: 'test-template',
+  emailjsPublicKey: 'test-public-key',
+  recaptchaSiteKey: 'test-site-key',
+  toastOptions: {},
+}));
+vi.mock('next/script', () => ({
+  default: function MockScript(props) {
+    const { onReady } = props;
+    scriptCallbacks = props;
+    useEffect(() => { onReady(); }, [onReady]);
+    return null;
+  },
+}));
 
+let scriptCallbacks;
 let recaptchaCallbacks;
+let captchaResponse;
 
 const installGrecaptcha = () => {
   window.grecaptcha = {
-    render: vi.fn((_containerId, options) => {
+    ready: vi.fn((callback) => callback()),
+    render: vi.fn((_container, options) => {
       recaptchaCallbacks = options;
       return 'widget-1';
     }),
     execute: vi.fn(() => {
-      recaptchaCallbacks.callback('fake-token');
+      captchaResponse = 'fake-token';
+      recaptchaCallbacks.callback(captchaResponse);
     }),
-    reset: vi.fn(),
+    getResponse: vi.fn(() => captchaResponse),
+    reset: vi.fn(() => { captchaResponse = ''; }),
   };
 };
 
-const fillForm = async (user) => {
-  await user.type(screen.getByPlaceholderText('YOUR NAME'), 'Jane Doe');
-  await user.type(screen.getByPlaceholderText('YOUR EMAIL'), 'jane@example.com');
-  await user.type(screen.getByPlaceholderText('YOUR SUBJECT'), 'Hello');
-  await user.type(screen.getByPlaceholderText('YOUR MESSAGE'), 'Hi there');
+const fillForm = (overrides = {}) => {
+  const values = { name: 'Jane Doe', email: 'jane@example.com', subject: 'Hello', message: 'Hi there', ...overrides };
+  Object.entries(values).forEach(([name, value]) => {
+    fireEvent.input(document.querySelector(`[name="${name}"]`), { target: { value } });
+  });
+};
+
+const submit = async () => {
+  await act(async () => { fireEvent.submit(document.querySelector('#myForm')); });
+};
+
+const completeCaptcha = async (token = 'fake-token') => {
+  captchaResponse = token;
+  await act(async () => { recaptchaCallbacks.callback(token); });
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  emailjs.send.mockReset().mockResolvedValue(undefined);
+  sessionStorage.clear();
   delete window.grecaptcha;
+  captchaResponse = '';
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   delete window.grecaptcha;
 });
 
 describe('Contact', () => {
-  it('renders all required form fields', () => {
+  it('provides named, required fields with practical length limits', () => {
     render(<Contact />);
-    expect(screen.getByPlaceholderText('YOUR NAME')).toBeRequired();
-    expect(screen.getByPlaceholderText('YOUR EMAIL')).toBeRequired();
-    expect(screen.getByPlaceholderText('YOUR SUBJECT')).toBeRequired();
-    expect(screen.getByPlaceholderText('YOUR MESSAGE')).toBeRequired();
-  });
-
-  it('shows an error if submitted before reCAPTCHA has finished loading', async () => {
-    const user = userEvent.setup();
-    render(<Contact />);
-
-    await fillForm(user);
-    await user.click(screen.getByRole('button', { name: /send message/i }));
-
-    expect(toast.error).toHaveBeenCalledWith(
-      'reCAPTCHA is still loading. Please try again.',
-      expect.anything()
-    );
-    expect(emailjs.sendForm).not.toHaveBeenCalled();
-  });
-
-  it('sends the form via EmailJS once reCAPTCHA succeeds', async () => {
-    installGrecaptcha();
-    emailjs.sendForm.mockResolvedValueOnce();
-    const user = userEvent.setup();
-    render(<Contact />);
-
-    await waitFor(() => expect(window.grecaptcha.render).toHaveBeenCalled());
-    await fillForm(user);
-    await user.click(screen.getByRole('button', { name: /send message/i }));
-
-    expect(window.grecaptcha.execute).toHaveBeenCalledWith('widget-1');
-    await waitFor(() => expect(emailjs.sendForm).toHaveBeenCalled());
-    expect(emailjs.sendForm.mock.calls[0][0]).toBeTruthy(); // serviceId
-    expect(emailjs.sendForm.mock.calls[0][1]).toBeTruthy(); // templateId
-    expect(emailjs.sendForm.mock.calls[0][3]).toBeTruthy(); // publicKey
-
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(
-      'Message Sent Successfully!',
-      expect.anything()
-    ));
-    expect(window.grecaptcha.reset).toHaveBeenCalledWith('widget-1');
-  });
-
-  it('creates a g-recaptcha-response field with the token when none exists', async () => {
-    installGrecaptcha();
-    // Capture field state at the moment sendForm is invoked, since the
-    // success handler calls form.reset() right after, which would clear
-    // the field's value before a post-hoc assertion could see it.
-    let snapshot;
-    emailjs.sendForm.mockImplementation((_service, _template, form) => {
-      const fields = form.querySelectorAll('[name="g-recaptcha-response"]');
-      snapshot = { count: fields.length, value: fields[0]?.value };
-      return Promise.resolve();
+    const fields = [['YOUR NAME', 100], ['YOUR EMAIL', 254], ['YOUR SUBJECT', 200], ['YOUR MESSAGE', 5000]];
+    fields.forEach(([name, limit]) => {
+      const field = screen.getByRole('textbox', { name });
+      expect(field).toBeRequired();
+      expect(field).toHaveAttribute('maxlength', String(limit));
     });
-    const user = userEvent.setup();
-    const { container } = render(<Contact />);
-
-    await waitFor(() => expect(window.grecaptcha.render).toHaveBeenCalled());
-    expect(container.querySelector('[name="g-recaptcha-response"]')).toBeNull();
-
-    await fillForm(user);
-    await user.click(screen.getByRole('button', { name: /send message/i }));
-
-    await waitFor(() => expect(emailjs.sendForm).toHaveBeenCalled());
-    expect(snapshot).toEqual({ count: 1, value: 'fake-token' });
   });
 
-  it('dedupes pre-existing g-recaptcha-response fields down to one, keeping the token', async () => {
+  it('validates immediately and focuses an empty field before executing CAPTCHA', async () => {
     installGrecaptcha();
-    let snapshot;
-    emailjs.sendForm.mockImplementation((_service, _template, form) => {
-      const fields = form.querySelectorAll('[name="g-recaptcha-response"]');
-      snapshot = { count: fields.length, value: fields[0]?.value };
-      return Promise.resolve();
+    render(<Contact />);
+    await submit();
+    const name = screen.getByRole('textbox', { name: 'YOUR NAME' });
+    expect(name).toHaveFocus();
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(name.validationMessage).toBe('Please complete this field.');
+    expect(window.grecaptcha.execute).not.toHaveBeenCalled();
+    expect(emailjs.send).not.toHaveBeenCalled();
+    fireEvent.input(name, { target: { value: 'Jane' } });
+    expect(name.validationMessage).toBe('');
+    expect(name).not.toHaveAttribute('aria-invalid');
+  });
+
+  it.each([
+    ['name', '   ', 'Please complete this field.'],
+    ['email', 'invalid-email', 'Please enter a valid email address.'],
+    ['name', 'n'.repeat(101), 'Please use no more than 100 characters.'],
+    ['email', 'e'.repeat(255), 'Please use no more than 254 characters.'],
+    ['subject', 's'.repeat(201), 'Please use no more than 200 characters.'],
+    ['message', 'm'.repeat(5001), 'Please use no more than 5000 characters.'],
+  ])('rejects invalid %s values before verifying or sending', async (name, value, message) => {
+    installGrecaptcha();
+    render(<Contact />);
+    fillForm({ [name]: value });
+    await submit();
+    const field = document.querySelector(`[name="${name}"]`);
+    expect(field).toHaveFocus();
+    expect(field.validationMessage).toBe(message);
+    expect(window.grecaptcha.execute).not.toHaveBeenCalled();
+    expect(emailjs.send).not.toHaveBeenCalled();
+  });
+
+  it('ignores submissions with the honeypot filled', async () => {
+    installGrecaptcha();
+    render(<Contact />);
+    fillForm({ website: 'bot.example' });
+    await submit();
+    expect(window.grecaptcha.execute).not.toHaveBeenCalled();
+    expect(emailjs.send).not.toHaveBeenCalled();
+  });
+
+  it('recovers when CAPTCHA has not loaded yet', async () => {
+    render(<Contact />);
+    fillForm();
+    await submit();
+    expect(toast.error).toHaveBeenCalledWith('reCAPTCHA is still loading. Please try again.', expect.anything());
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+    expect(emailjs.send).not.toHaveBeenCalled();
+  });
+
+  it('sends one trimmed payload with the token and timestamp, then clears the form', async () => {
+    installGrecaptcha();
+    render(<Contact />);
+    fillForm({ name: ' Jane Doe ', subject: ' Hello ', message: ' Hi there ' });
+    await submit();
+    expect(emailjs.send).toHaveBeenCalledExactlyOnceWith('test-service', 'test-template', {
+      name: 'Jane Doe', email: 'jane@example.com', subject: 'Hello', message: 'Hi there',
+      time: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      'g-recaptcha-response': 'fake-token',
+    }, 'test-public-key');
+    expect(toast.success).toHaveBeenCalledWith('Message Sent Successfully!', expect.anything());
+    expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
+  });
+
+  it('blocks duplicate submits and callbacks while sending', async () => {
+    installGrecaptcha();
+    let finishSend;
+    emailjs.send.mockReturnValue(new Promise((resolve) => { finishSend = resolve; }));
+    render(<Contact />);
+    fillForm();
+    await submit();
+    await submit();
+    await completeCaptcha();
+    act(() => { recaptchaCallbacks['expired-callback'](); });
+    expect(screen.getByRole('button', { name: 'Sending...' })).toBeDisabled();
+    expect(screen.getByRole('textbox', { name: 'YOUR EMAIL' })).toBeDisabled();
+    expect(emailjs.send).toHaveBeenCalledTimes(1);
+    await act(async () => { finishSend(); });
+  });
+
+  it('cancels verification and ignores late tokens before a fresh retry succeeds', async () => {
+    installGrecaptcha();
+    window.grecaptcha.execute.mockImplementation(() => {});
+    const user = userEvent.setup();
+    render(<Contact />);
+    fillForm();
+    await submit();
+    expect(screen.getByRole('button', { name: 'Verifying...' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Cancel verification' }));
+    await completeCaptcha('cancelled-token');
+    expect(emailjs.send).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+    await submit();
+    captchaResponse = '';
+    act(() => { recaptchaCallbacks.callback('cancelled-token'); });
+    expect(emailjs.send).not.toHaveBeenCalled();
+    await completeCaptcha('new-token');
+    expect(emailjs.send).toHaveBeenCalledTimes(1);
+    expect(emailjs.send.mock.calls[0][2]['g-recaptcha-response']).toBe('new-token');
+  });
+
+  it.each(['error', 'expired', 'empty', 'throw'])('recovers from CAPTCHA %s without consuming the cooldown', async (failure) => {
+    installGrecaptcha();
+    window.grecaptcha.execute.mockImplementation(() => {
+      if (failure === 'throw') throw new Error('test failure');
+      if (failure === 'empty') recaptchaCallbacks.callback('');
+      else recaptchaCallbacks[`${failure}-callback`]();
     });
-    const user = userEvent.setup();
-    const { container } = render(<Contact />);
-
-    await waitFor(() => expect(window.grecaptcha.render).toHaveBeenCalled());
-    const form = container.querySelector('#myForm');
-    const dup1 = document.createElement('textarea');
-    dup1.name = 'g-recaptcha-response';
-    const dup2 = document.createElement('textarea');
-    dup2.name = 'g-recaptcha-response';
-    form.appendChild(dup1);
-    form.appendChild(dup2);
-    expect(container.querySelectorAll('[name="g-recaptcha-response"]')).toHaveLength(2);
-
-    await fillForm(user);
-    await user.click(screen.getByRole('button', { name: /send message/i }));
-
-    await waitFor(() => expect(emailjs.sendForm).toHaveBeenCalled());
-    expect(snapshot).toEqual({ count: 1, value: 'fake-token' });
-  });
-
-  it('shows an error toast and resets reCAPTCHA when EmailJS fails', async () => {
-    installGrecaptcha();
-    emailjs.sendForm.mockRejectedValueOnce(new Error('network error'));
-    const user = userEvent.setup();
     render(<Contact />);
-
-    await waitFor(() => expect(window.grecaptcha.render).toHaveBeenCalled());
-    await fillForm(user);
-    await user.click(screen.getByRole('button', { name: /send message/i }));
-
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(
-      'Failed to send message!',
-      expect.anything()
-    ));
-    expect(window.grecaptcha.reset).toHaveBeenCalledWith('widget-1');
+    fillForm();
+    await submit();
+    expect(toast.error).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+    expect(emailjs.send).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('contact-retry-at')).toBeNull();
   });
 
-  it('shows an error toast when reCAPTCHA itself errors', async () => {
+  it('retains the message and cooldown after a rejected send, then allows a retry', async () => {
+    vi.useFakeTimers();
     installGrecaptcha();
-    const user = userEvent.setup();
+    emailjs.send.mockRejectedValueOnce(new Error('network failure'));
     render(<Contact />);
-
-    await waitFor(() => expect(window.grecaptcha.render).toHaveBeenCalled());
-    recaptchaCallbacks['error-callback']();
-
-    expect(toast.error).toHaveBeenCalledWith('reCAPTCHA failed. Please try again.', expect.anything());
+    fillForm();
+    await submit();
+    expect(toast.error).toHaveBeenCalledWith('Failed to send message!', expect.anything());
+    expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
+    expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
+    await submit();
+    expect(emailjs.send).toHaveBeenCalledTimes(1);
+    await act(async () => { vi.advanceTimersByTime(30000); });
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+    await submit();
+    expect(emailjs.send).toHaveBeenCalledTimes(2);
   });
 
-  it('shows an error toast when reCAPTCHA expires', async () => {
+  it('times out an abandoned challenge and enables a fresh attempt', async () => {
+    vi.useFakeTimers();
     installGrecaptcha();
+    window.grecaptcha.execute.mockImplementation(() => {});
     render(<Contact />);
-
-    await waitFor(() => expect(window.grecaptcha.render).toHaveBeenCalled());
-    recaptchaCallbacks['expired-callback']();
-
-    expect(toast.error).toHaveBeenCalledWith('reCAPTCHA expired. Please try again.', expect.anything());
+    fillForm();
+    await submit();
+    await act(async () => { vi.advanceTimersByTime(120000); });
+    expect(toast.error).toHaveBeenCalledWith('Verification timed out. Please try again.', expect.anything());
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+    expect(emailjs.send).not.toHaveBeenCalled();
   });
 
-  it('stops polling and shows an error toast if reCAPTCHA never becomes available', () => {
+  it('reports load failures and recovers if the script subsequently becomes ready', async () => {
     vi.useFakeTimers();
     render(<Contact />);
+    fillForm();
+    act(() => { vi.advanceTimersByTime(15000); });
+    await submit();
+    expect(toast.error).toHaveBeenCalledWith('reCAPTCHA failed to load. Please refresh the page and try again.', expect.anything());
+    installGrecaptcha();
+    act(() => { scriptCallbacks.onReady(); });
+    await submit();
+    expect(emailjs.send).toHaveBeenCalledTimes(1);
+  });
 
-    vi.advanceTimersByTime(15000);
+  it('recovers when loading or widget rendering fails', async () => {
+    installGrecaptcha();
+    window.grecaptcha.render.mockImplementation(() => { throw new Error('cannot render'); });
+    render(<Contact />);
+    fillForm();
+    act(() => { scriptCallbacks.onError(); });
+    await submit();
+    expect(toast.error).toHaveBeenCalledWith('reCAPTCHA failed to load. Please refresh the page and try again.', expect.anything());
+    expect(emailjs.send).not.toHaveBeenCalled();
+  });
 
-    expect(toast.error).toHaveBeenCalledWith(
-      'reCAPTCHA failed to load. Please refresh the page and try again.',
-      expect.anything()
-    );
-    vi.useRealTimers();
+  it('ignores a token after leaving Contact and initializes again on return', async () => {
+    installGrecaptcha();
+    window.grecaptcha.execute.mockImplementation(() => {});
+    const first = render(<Contact />);
+    fillForm();
+    await submit();
+    const oldCallback = recaptchaCallbacks.callback;
+    first.unmount();
+    await act(async () => { oldCallback('late-token'); });
+    expect(emailjs.send).not.toHaveBeenCalled();
+    window.grecaptcha.execute.mockImplementation(() => {
+      captchaResponse = 'new-token';
+      recaptchaCallbacks.callback(captchaResponse);
+    });
+    render(<Contact />);
+    fillForm();
+    await submit();
+    expect(window.grecaptcha.render).toHaveBeenCalledTimes(2);
+    expect(emailjs.send).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves cooldown across leaving Contact and ignores results from its old form', async () => {
+    installGrecaptcha();
+    let finishSend;
+    emailjs.send.mockReturnValueOnce(new Promise((resolve) => { finishSend = resolve; }));
+    const first = render(<Contact />);
+    fillForm();
+    await submit();
+    first.unmount();
+    render(<Contact />);
+    expect(screen.getByRole('button', { name: /Try again in/ })).toBeDisabled();
+    await act(async () => { finishSend(); });
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /Try again in/ })).toBeDisabled();
+  });
+
+  it('supports React Strict Mode without duplicating the widget', async () => {
+    installGrecaptcha();
+    render(<StrictMode><Contact /></StrictMode>);
+    fillForm();
+    await submit();
+    expect(window.grecaptcha.render).toHaveBeenCalledTimes(1);
+    expect(emailjs.send).toHaveBeenCalledTimes(1);
   });
 });

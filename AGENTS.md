@@ -34,7 +34,7 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 - `src/components/portfolio/portfolioData.js` owns project categories. A project contains `company`, `industry`, `product`, `productType`, `role`, `description[]`, `banner`, `media[]` and `preview[]`; imported image objects and video URL strings coexist.
 - `Portfolio.jsx` selects projects and keys `PortfolioModal` by product name. The modal portals to `document.body`, manages focus and media playback, and uses `useBodyScrollLock`.
 - `src/hooks/AllBlogData.js` fetches and normalizes the Medium feed, aborting on unmount. `ContextProvider.jsx` shares its state; `useData.js` consumes it. `Blog.jsx` renders cards and the article modal.
-- `src/layout/wrapper.jsx` loads reCAPTCHA dynamically. `Contact.jsx` executes invisible reCAPTCHA, maintains one response field and submits through EmailJS.
+- `src/layout/wrapper.jsx` hosts toast notifications. `Contact.jsx` validates and snapshots form values, applies a session-scoped 30-second send cooldown and submits explicit parameters through EmailJS. `InvisibleRecaptcha.jsx` loads the script on Contact entry and portals the widget outside animated containers.
 - `utils/theme.js` persists `theme-color`, updates body classes and dispatches `theme-change`. `SwitchDark.jsx` restores and toggles that preference.
 - `src/styles/index.scss` imports vendor styles, `public/assets/scss/main.scss` and `nyo.scss`. Main SCSS loads the template partials. Accent is `#2CB1BC`, dark background `#021B1D`; the light theme uses the body's `.light` class.
 - `src/styles/fonts.js` uses `next/font/google` for Poppins and Open Sans, with normal-style weights, CSS variables and `display: swap`. Font Awesome is a static asset under `public/assets/fonts/`.
@@ -72,7 +72,7 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 - Blog modal content mounts after its parent's effect. Its callback ref handles tracking-image cleanup on first open; the effect handles later post changes.
 - `utils/sanitizeHtml.js` strips several common injection vectors with regular expressions. It is not a general sanitizer for arbitrary untrusted HTML.
 - Blog images use an identity loader on `next/image` for external URLs. The Next configuration contains only `reactStrictMode`.
-- reCAPTCHA readiness is polled every 150 ms with a 15-second timeout. Submission waits for its callback; response-field deduplication avoids duplicate `g-recaptcha-response` fields.
+- reCAPTCHA uses explicit rendering with a 15-second initialization deadline and a two-minute verification deadline. Cancellation and unmount reject pending verification. Duplicate callbacks are ignored, and cooldown starts only when EmailJS sending is attempted.
 - `NEXT_PUBLIC_SITE_URL` supplies app metadata and `SITE_URL` supplies next-sitemap; both fall back to the public domain. `/home-dark` is deliberately excluded from the sitemap because `/` is canonical.
 - The favicon is a single SVG, `public/favicon.svg`, referenced in `Seo.jsx`. Bootstrap JavaScript is not loaded.
 

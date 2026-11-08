@@ -1,207 +1,215 @@
 import React, { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { toast } from "react-toastify";
-import {
-  toastOptions,
-  emailjsServiceId,
-  emailjsTemplateId,
-  emailjsPublicKey,
-  recaptchaSiteKey,
-} from "../config";
+import InvisibleRecaptcha from "./InvisibleRecaptcha";
+import { toastOptions, emailjsServiceId, emailjsTemplateId, emailjsPublicKey } from "../config";
+
+const FIELD_LIMITS = { name: 100, email: 254, subject: 200, message: 5000 };
+const COOLDOWN_KEY = "contact-retry-at";
 
 const Contact = () => {
   const form = useRef(null);
-  const widgetIdRef = useRef(null);
+  const recaptcha = useRef(null);
+  const submitting = useRef(false);
+  const mounted = useRef(false);
+  const cooldownTimer = useRef(null);
+  const retryAt = useRef(0);
+  const [status, setStatus] = useState("idle");
+  const [retrySeconds, setRetrySeconds] = useState(0);
+  const [invalidField, setInvalidField] = useState(null);
+  const isLoading = status === "verifying" || status === "sending";
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [recaptchaReady, setRecaptchaReady] = useState(false);
+  const updateCountdown = () => {
+    const remaining = Math.max(0, retryAt.current - Date.now());
+    setRetrySeconds(Math.ceil(remaining / 1000));
+    if (remaining > 0) {
+      cooldownTimer.current = setTimeout(updateCountdown, Math.min(1000, remaining));
+    }
+  };
 
-  // Render invisible reCAPTCHA when grecaptcha is available
   useEffect(() => {
-    const POLL_INTERVAL_MS = 150;
-    const MAX_WAIT_MS = 15000;
-    let elapsed = 0;
-
-    const interval = setInterval(() => {
-      if (window.grecaptcha && widgetIdRef.current === null) {
-        try {
-          widgetIdRef.current = window.grecaptcha.render("recaptcha-container", {
-            sitekey: recaptchaSiteKey,
-            size: "invisible",
-            callback: onRecaptchaSuccess,
-            "error-callback": onRecaptchaError,
-            "expired-callback": onRecaptchaExpired,
-          });
-
-          setRecaptchaReady(true);
-          clearInterval(interval);
-        } catch (err) {
-          console.error("reCAPTCHA render error:", err);
-        }
-        return;
-      }
-
-      elapsed += POLL_INTERVAL_MS;
-      if (elapsed >= MAX_WAIT_MS) {
-        clearInterval(interval);
-        console.error("reCAPTCHA did not become available within", MAX_WAIT_MS, "ms");
-        toast.error("reCAPTCHA failed to load. Please refresh the page and try again.", toastOptions);
-      }
-    }, POLL_INTERVAL_MS);
-
-    return () => clearInterval(interval);
+    mounted.current = true;
+    try {
+      const savedRetryAt = Number(sessionStorage.getItem(COOLDOWN_KEY));
+      if (Number.isFinite(savedRetryAt)) retryAt.current = savedRetryAt;
+    } catch {
+      // The current visit still has a cooldown when storage is unavailable.
+    }
+    updateCountdown();
+    return () => {
+      mounted.current = false;
+      clearTimeout(cooldownTimer.current);
+    };
+    // The countdown reads refs and keeps its original timer for this mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /**
-   * reCAPTCHA usually injects its own field named `g-recaptcha-response` (often a textarea).
-   * Your previous code created a second field with the same name, which can break verification.
-   * This function:
-   *  - removes duplicates
-   *  - reuses the existing field if present
-   *  - only creates one if none exists (rare)
-   */
-  const ensureSingleRecaptchaField = () => {
-    if (!form.current) return null;
-
-    const fields = form.current.querySelectorAll(
-      'textarea[name="g-recaptcha-response"], input[name="g-recaptcha-response"]'
-    );
-
-    // Remove duplicates (keep the first)
-    fields.forEach((el, idx) => {
-      if (idx > 0) el.remove();
-    });
-
-    // Re-check after removal
-    let field =
-      form.current.querySelector('textarea[name="g-recaptcha-response"]') ||
-      form.current.querySelector('input[name="g-recaptcha-response"]');
-
-    // If reCAPTCHA didn't inject (rare), create one
-    if (!field) {
-      field = document.createElement("textarea");
-      field.name = "g-recaptcha-response";
-      field.style.display = "none";
-      form.current.appendChild(field);
-    }
-
-    return field;
-  };
-
-  const resetForm = () => {
-    form.current?.reset();
-  };
-
-  const safelyResetRecaptcha = () => {
-    try {
-      if (window.grecaptcha && widgetIdRef.current !== null) {
-        window.grecaptcha.reset(widgetIdRef.current);
+  const validateForm = () => {
+    const values = {};
+    for (const [name, limit] of Object.entries(FIELD_LIMITS)) {
+      const field = form.current.elements.namedItem(name);
+      const value = field.value.trim();
+      field.value = value;
+      field.setCustomValidity("");
+      let error = "";
+      if (!value) error = "Please complete this field.";
+      else if (value.length > limit) error = `Please use no more than ${limit} characters.`;
+      else if (name === "email" && field.validity.typeMismatch) error = "Please enter a valid email address.";
+      if (error) {
+        setInvalidField(name);
+        field.setCustomValidity(error);
+        field.reportValidity();
+        field.focus();
+        return null;
       }
-    } catch (err) {
-      console.warn("reCAPTCHA reset failed:", err);
+      values[name] = value;
     }
+    setInvalidField(null);
+    return values;
   };
 
-  // Form submit: execute reCAPTCHA first, then EmailJS in callback
-  const sendEmail = (e) => {
-    e.preventDefault();
+  const sendEmail = async (event) => {
+    event.preventDefault();
+    if (submitting.current || Date.now() < retryAt.current || form.current.elements.website.value) return;
+    const values = validateForm();
+    if (!values) return;
 
-    if (isLoading) return;
-
-    if (!recaptchaReady || !window.grecaptcha || widgetIdRef.current === null) {
-      toast.error("reCAPTCHA is still loading. Please try again.", toastOptions);
+    submitting.current = true;
+    setStatus("verifying");
+    let token;
+    try {
+      token = await recaptcha.current.execute();
+    } catch (error) {
+      submitting.current = false;
+      if (mounted.current) {
+        setStatus("idle");
+        if (error.name !== "AbortError") toast.error(error.message, toastOptions);
+      }
       return;
     }
+    if (!mounted.current) return;
 
-    setIsLoading(true);
-
+    setStatus("sending");
+    retryAt.current = Date.now() + 30000;
     try {
-      // Triggers invisible reCAPTCHA; on success -> onRecaptchaSuccess(token)
-      window.grecaptcha.execute(widgetIdRef.current);
-    } catch (err) {
-      console.error("reCAPTCHA execute error:", err);
-      setIsLoading(false);
-      toast.error("reCAPTCHA failed. Please try again.", toastOptions);
+      sessionStorage.setItem(COOLDOWN_KEY, String(retryAt.current));
+    } catch {
+      // Storage restrictions do not prevent this message from being sent.
+    }
+    updateCountdown();
+    try {
+      await emailjs.send(emailjsServiceId, emailjsTemplateId, {
+        ...values,
+        time: new Date().toISOString(),
+        "g-recaptcha-response": token,
+      }, emailjsPublicKey);
+      if (mounted.current) {
+        toast.success("Message Sent Successfully!", toastOptions);
+        form.current.reset();
+      }
+    } catch {
+      if (mounted.current) toast.error("Failed to send message!", toastOptions);
+    } finally {
+      submitting.current = false;
+      if (mounted.current) {
+        setStatus("idle");
+        recaptcha.current.reset();
+      }
     }
   };
 
-  // Called by reCAPTCHA when token is generated
-  const onRecaptchaSuccess = (token) => {
-    try {
-      const field = ensureSingleRecaptchaField();
-      if (field) field.value = token;
+  let buttonText = "Send Message";
+  if (status === "verifying") buttonText = "Verifying...";
+  else if (status === "sending") buttonText = "Sending...";
+  else if (retrySeconds > 0) buttonText = `Try again in ${retrySeconds}s`;
 
-      emailjs
-        .sendForm(emailjsServiceId, emailjsTemplateId, form.current, emailjsPublicKey)
-        .then(
-          () => {
-            toast.success("Message Sent Successfully!", toastOptions);
-            resetForm();
-          },
-          (error) => {
-            console.error("EmailJS error:", error);
-            toast.error("Failed to send message!", toastOptions);
-          }
-        )
-        .finally(() => {
-          setIsLoading(false);
-          safelyResetRecaptcha();
-        });
-    } catch (err) {
-      console.error("Send flow error:", err);
-      setIsLoading(false);
-      toast.error("Failed to send message!", toastOptions);
-      safelyResetRecaptcha();
-    }
-  };
-
-  const onRecaptchaError = () => {
-    setIsLoading(false);
-    toast.error("reCAPTCHA failed. Please try again.", toastOptions);
-    safelyResetRecaptcha();
-  };
-
-  const onRecaptchaExpired = () => {
-    setIsLoading(false);
-    toast.error("reCAPTCHA expired. Please try again.", toastOptions);
-    safelyResetRecaptcha();
+  const clearFieldError = (event) => {
+    event.target.setCustomValidity("");
+    if (event.target.name === invalidField) setInvalidField(null);
   };
 
   return (
-    <form id="myForm" className="contactform" ref={form} onSubmit={sendEmail}>
+    <>
+      <form id="myForm" className="contactform" ref={form} onSubmit={sendEmail} noValidate aria-busy={isLoading}>
+        <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
+        </div>
         <div className="row">
           <div className="col-12 col-md-6">
             <div className="form-group">
-              <input type="text" name="name" placeholder="YOUR NAME" required />
+              <input
+                type="text"
+                name="name"
+                placeholder="YOUR NAME"
+                required
+                aria-label="YOUR NAME"
+                aria-invalid={invalidField === "name" || undefined}
+                maxLength={FIELD_LIMITS.name}
+                disabled={isLoading}
+                onInput={clearFieldError}
+              />
             </div>
           </div>
 
           <div className="col-12 col-md-6">
             <div className="form-group">
-              <input type="email" name="email" placeholder="YOUR EMAIL" required />
+              <input
+                type="email"
+                name="email"
+                placeholder="YOUR EMAIL"
+                required
+                aria-label="YOUR EMAIL"
+                aria-invalid={invalidField === "email" || undefined}
+                maxLength={FIELD_LIMITS.email}
+                disabled={isLoading}
+                onInput={clearFieldError}
+              />
             </div>
           </div>
 
           <div className="col-12">
             <div className="form-group">
-              <input type="text" name="subject" placeholder="YOUR SUBJECT" required />
+              <input
+                type="text"
+                name="subject"
+                placeholder="YOUR SUBJECT"
+                required
+                aria-label="YOUR SUBJECT"
+                aria-invalid={invalidField === "subject" || undefined}
+                maxLength={FIELD_LIMITS.subject}
+                disabled={isLoading}
+                onInput={clearFieldError}
+              />
             </div>
           </div>
 
           <div className="col-12">
             <div className="form-group">
-              <textarea name="message" placeholder="YOUR MESSAGE" required />
+              <textarea
+                name="message"
+                placeholder="YOUR MESSAGE"
+                required
+                aria-label="YOUR MESSAGE"
+                aria-invalid={invalidField === "message" || undefined}
+                maxLength={FIELD_LIMITS.message}
+                disabled={isLoading}
+                onInput={clearFieldError}
+              />
             </div>
           </div>
 
           <div className="col-12">
-            <button type="submit" className="button" disabled={isLoading}>
+            <button type="submit" className="button" disabled={isLoading || retrySeconds > 0}>
               <span className="button-text">
-                {isLoading ? "Sending..." : "Send Message"}
+                {buttonText}
               </span>
-              <span className="button-icon fa fa-paper-plane"></span>
+              <span className="button-icon fa fa-paper-plane" aria-hidden="true"></span>
             </button>
+            {status === "verifying" && (
+              <button type="button" className="contact-verification-cancel" onClick={() => recaptcha.current.cancel()}>
+                Cancel verification
+              </button>
+            )}
             <p className="recaptcha-disclaimer open-sans-font">
               This site is protected by reCAPTCHA and the Google{" "}
               <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</a>
@@ -211,9 +219,10 @@ const Contact = () => {
             </p>
           </div>
 
-          <div id="recaptcha-container" />
         </div>
       </form>
+      <InvisibleRecaptcha ref={recaptcha} />
+    </>
   );
 };
 
