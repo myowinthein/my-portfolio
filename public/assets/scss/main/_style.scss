@@ -44,6 +44,11 @@ html {
 }
 :root {
   --main-primary-color: #2CB1BC;
+  --on-primary-color: #021B1D;
+  --control-background: #1E2D2F;
+  --control-hover-background: #294347;
+  --control-text-color: #D7E6E7;
+  --muted-text-color: #A9BBBD;
 }
 body {
   font-family: var(--font-poppins, "Poppins"), sans-serif;
@@ -129,6 +134,12 @@ button {
 /*** Light Body ***/
 
 body.light {
+  --main-primary-color: #0F737C;
+  --on-primary-color: #fff;
+  --control-background: #E2EFF0;
+  --control-hover-background: #D1E4E5;
+  --control-text-color: #24464A;
+  --muted-text-color: #666;
   color: #444;
   background-color: #F5F5F4;
 }
@@ -139,7 +150,7 @@ body.light .button .button-text {
 }
 
 body.light .button:hover .button-text {
-  color: #fff;
+  color: var(--on-primary-color);
 }
 
 body.light .home .home-details h6 {
@@ -207,13 +218,13 @@ body.light .contact .contactform textarea:focus {
 }
 
 body.light .contact ul.social li a {
-  color: #444;
-  background: #e0e0e0;
+  color: var(--control-text-color);
+  background: var(--control-background);
 }
 
 body.light .contact ul.social li a:hover {
   background: var(--main-primary-color);
-  color: #fff;
+  color: var(--on-primary-color);
 }
 
 body.light .blog .post-content {
@@ -232,7 +243,7 @@ body.light .blog .post-container:hover {
   }
 }
 body.light .blog-post .meta {
-  color: #888;
+  color: var(--muted-text-color);
   border-top-color: rgba(0, 0, 0, 0.1);
 }
 
@@ -241,7 +252,7 @@ body.light hr.separator {
 }
 
 body.light .header ul.icon-menu li.icon-box {
-  background-color: #e0e0e0;
+  background-color: var(--control-background);
   &:hover {
     background: var(--main-primary-color);
   }
@@ -251,14 +262,14 @@ body.light .header ul.icon-menu li.icon-box {
 }
 
 body.light .header ul.icon-menu li.icon-box i {
-  color: #444;
+  color: var(--control-text-color);
 }
 
 body.light .header ul.icon-menu li.icon-box.react-tabs__tab--selected,
 body.light .header ul.icon-menu li.icon-box:hover,
 body.light .header ul.icon-menu li.icon-box.react-tabs__tab--selected i,
 body.light .header ul.icon-menu li.icon-box:hover i {
-  color: #fff;
+  color: var(--on-primary-color);
 }
 
 @media (max-width: 991px) {
@@ -276,10 +287,10 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 @media (max-width: 991px) {
   body.light {
     .header {
-      background: #fff;
-      box-shadow: 0 0px 47px #dedede;
+      background: #F5F5F4;
+      box-shadow: 0 0 47px rgba(15, 115, 124, 0.1);
       ul.icon-menu li.icon-box {
-        background: #eee !important;
+        background: var(--control-background) !important;
       }
     }
   }
@@ -331,7 +342,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 }
 
 .button:hover .button-text {
-  color: #ffffff;
+  color: var(--on-primary-color);
 }
 
 .button:hover:before {
@@ -349,7 +360,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   justify-content: center;
   align-items: center;
   font-size: 19px;
-  color: #ffffff;
+  color: var(--on-primary-color);
   border-radius: 50%;
 }
 
@@ -432,7 +443,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
     transform: none;
     width: 100%;
     display: block;
-    background: #2b2a2a;
+    background: #0C2629;
     padding: 8px;
     padding-right: max(8px, env(safe-area-inset-right));
     padding-bottom: calc(8px + env(safe-area-inset-bottom));
@@ -447,7 +458,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
         margin: 0 !important;
         width: 45px !important;
         height: 45px !important;
-        background: #444 !important;
+        background: var(--control-background) !important;
         i {
           top: 14px;
         }
@@ -484,7 +495,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   transition: 0.3s;
   margin: 20px 0;
   border-radius: 50%;
-  background: #2b2a2a;
+  background: var(--control-background);
   cursor: pointer;
 }
 .header ul.icon-menu li.icon-box,
@@ -497,7 +508,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   }
 }
 .header ul.icon-menu li.icon-box i {
-  color: #ddd;
+  color: var(--control-text-color);
   font-size: 19px;
   transition: 0.3s;
 }
@@ -506,7 +517,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 .header ul.icon-menu li.icon-box:hover,
 .header ul.icon-menu li.icon-box.react-tabs__tab--selected i,
 .header ul.icon-menu li.icon-box:hover i {
-  color: #fff;
+  color: var(--on-primary-color);
 }
 
 .header .icon-box span {
@@ -535,7 +546,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   top: 0;
   right: 0;
   opacity: 0;
-  color: #fff;
+  color: var(--on-primary-color);
   line-height: 50px;
   font-weight: 500;
   transition: all 0.3s;
@@ -661,7 +672,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 
 body.light .credential-item {
   color: var(--main-primary-color);
-  border-color: rgba(44, 177, 188, 0.5);
+  border-color: rgba(15, 115, 124, 0.5);
 }
 
 /*** About ***/
@@ -769,7 +780,7 @@ body.light .credential-item {
   text-align: center;
   z-index: 1;
   border-radius: 50%;
-  color: #fff;
+  color: var(--on-primary-color);
   background-color: #1E2D2F;
 }
 
@@ -1185,13 +1196,18 @@ body.light .contact .custom-span-contact a {
   width: 40px;
   line-height: 42px;
   text-align: center;
-  color: #fff;
+  color: var(--control-text-color);
   transition: 0.3s;
   font-size: 17px;
   margin: 0 6px;
-  background: #2b2a2a;
+  background: var(--control-background);
   border-radius: 50%;
 }
+
+.contact ul.social li a:hover {
+  color: var(--on-primary-color);
+}
+
 /* Form */
 .contact .contactform input[type="text"],
 .contact .contactform input[type="email"] {
@@ -1207,6 +1223,13 @@ body.light .contact .custom-span-contact a {
 .contact .contactform .form-group {
   margin-bottom: 30px;
 }
+
+.contact .contactform input::placeholder,
+.contact .contactform textarea::placeholder {
+  color: var(--muted-text-color);
+  opacity: 1;
+}
+
 .contact {
   .container {
     padding-bottom: 60px;
@@ -1276,10 +1299,10 @@ body.light .contact .custom-span-contact a {
   margin-top: 12px;
   font-size: 11px;
   line-height: 1.6;
-  color: #888;
+  color: var(--muted-text-color);
 
   a {
-    color: #888;
+    color: var(--muted-text-color);
     text-decoration: underline;
 
     &:hover {
