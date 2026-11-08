@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/router";
 import { Tab, TabList, TabPanel, Tabs } from "react-tabs";
 import Hero from "../components/hero/Hero";
 import AboutMain from "../components/about";
 import Wrapper from "../layout/wrapper";
 import SEO from "../components/Seo";
 import Portfolio from "../components/portfolio/Portfolio";
+import { projectEntries } from "../components/portfolio/projectEntries";
 import Address from "../components/Address";
 import Social from "../components/Social";
 import Contact from "../components/Contact";
@@ -31,7 +33,13 @@ const TabTitle = ({ bg, children }) => (
 );
 
 const HomeDark = () => {
+  const router = useRouter();
   const [nyoScene, setNyoScene] = useState(0);
+  useEffect(() => {
+    if (router.isReady && projectEntries.some((entry) => entry.slug === router.query.project)) {
+      setNyoScene(1);
+    }
+  }, [router.isReady, router.query.project]);
   const handleTabSelect = (index, previousIndex) => {
     if (index === previousIndex) return;
     setNyoScene(index);
@@ -44,7 +52,7 @@ const HomeDark = () => {
       <div className="yellow">
         <SwitchDark />
         {/* End Switcher */}
-        <Tabs onSelect={handleTabSelect}>
+        <Tabs selectedIndex={nyoScene} onSelect={handleTabSelect}>
           <div className="header">
             <TabList className=" icon-menu  revealator-slideup revealator-once revealator-delay1">
               {menuItem.map((item) => (

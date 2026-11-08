@@ -1,16 +1,12 @@
 import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import AwesomeSlider from 'react-awesome-slider';
+import AwesomeSlider from '@rcaferati/react-awesome-slider';
 
 import CloseImg from "../../../public/assets/img/cancel.svg";
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 
 const FOCUSABLE = 'button, [href], input, [tabindex]:not([tabindex="-1"])';
-
-const settings = {
-  animation: "fallAnimation",
-};
 
 const DetailField = ({ iconClass, label, children }) => (
   <div className="col-6 col-sm-4 mb-3">
@@ -23,37 +19,81 @@ const DetailField = ({ iconClass, label, children }) => (
 
 const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [enlargedImage, setEnlargedImage] = useState(null);
   const videoRefs = useRef([]);
-  const isFirstRender = useRef(true);
   const modalContentRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const imageTriggerRef = useRef(null);
+
+  const slides = useMemo(() => (modalProject.media || []).map((media, index) => (
+    <div key={typeof media.url === 'string' ? media.url : media.url.src}>
+      {media.type === 'image' ? (
+        <button
+          type="button"
+          className="portfolio-image-preview"
+          aria-label="Enlarge image"
+          onClick={(event) => {
+            imageTriggerRef.current = event.currentTarget;
+            setEnlargedImage(media.url);
+          }}
+        >
+          <Image src={media.url} alt={modalProject.product} sizes="(max-width: 576px) 100vw, 700px" />
+          <i className="fa fa-expand portfolio-image-enlarge" aria-hidden="true"></i>
+        </button>
+      ) : (
+        <video
+          ref={(element) => { videoRefs.current[index] = element; }}
+          controls
+          playsInline
+          muted
+          loop
+          preload="metadata"
+        >
+          <source src={media.url} type="video/mp4" />
+        </video>
+      )}
+    </div>
+  )), [modalProject]);
 
   useBodyScrollLock();
-  const handleClose = () => setGetModal(false);
+  const handleClose = useCallback(() => {
+    if (enlargedImage) setEnlargedImage(null);
+    else setGetModal(false);
+  }, [enlargedImage, setGetModal]);
 
-  // Escape key + focus trap
   useEffect(() => {
-    const modal = modalContentRef.current;
-    if (!modal) return;
     const previousFocus = document.activeElement;
-    const focusables = [...modal.querySelectorAll(FOCUSABLE)];
-    if (focusables.length) focusables[0].focus();
+    closeButtonRef.current?.focus();
+    return () => {
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, []);
+
+  useEffect(() => {
+    if (enlargedImage) closeButtonRef.current?.focus();
+    else imageTriggerRef.current?.focus({ preventScroll: true });
+  }, [enlargedImage]);
+
+  useEffect(() => {
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') { setGetModal(false); return; }
+      if (e.key === 'Escape' && document.fullscreenElement) return;
+      if (e.key === 'Escape') { handleClose(); return; }
       if (e.key !== 'Tab') return;
-      const els = [...modal.querySelectorAll(FOCUSABLE)];
+      const modal = modalContentRef.current;
+      const els = [...modal.querySelectorAll(FOCUSABLE)].filter((element) =>
+        !element.disabled && !element.closest('[hidden]') && getComputedStyle(element).visibility !== 'hidden',
+      );
       const first = els[0];
       const last = els[els.length - 1];
+      if (!first) return;
       if (e.shiftKey ? document.activeElement === first : document.activeElement === last) {
         e.preventDefault();
         (e.shiftKey ? last : first).focus();
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
-    };
-  }, [setGetModal]);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [handleClose]);
 
   useEffect(() => {
     videoRefs.current.forEach((video, i) => {
@@ -63,25 +103,11 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
         video.currentTime = 0;
       }
     });
-
-    const video = videoRefs.current[activeIndex];
-    if (!video) return;
-
-    video.play().catch(() => {});
-
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      // On initial open, AwesomeSlider's fallAnimation entrance is still running
-      // when this effect fires. iOS Safari won't play a video whose container is
-      // mid-animation; retry after the animation settles (~600ms).
-      const timer = setTimeout(() => video.play().catch(() => {}), 600);
-      return () => clearTimeout(timer);
-    }
   }, [activeIndex]);
 
   return createPortal(
     <div
-      className="modal_portfolio"
+      className={`modal_portfolio${enlargedImage ? ' modal_portfolio--image-expanded' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="portfolio-modal-title"
@@ -96,13 +122,48 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
       ></div>
 
       <div className="modal__content" ref={modalContentRef}>
-        <button className="close-modal" onClick={handleClose}>
+        <button
+          ref={closeButtonRef}
+          className="close-modal"
+          aria-label={enlargedImage ? 'Close image' : undefined}
+          onClick={handleClose}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={CloseImg.src} alt="close icon" />
         </button>
-        <div className="modal__body">
+        <div className="modal__body" hidden={Boolean(enlargedImage)}>
         <div>
           <h2 id="portfolio-modal-title" className="heading mb-2">{modalProject.product}</h2>
+          <div className="portfolio-primary-role">
+            <span className="detail-label">Role</span>
+            <span className="ft-wt-600">{modalProject.role}</span>
+          </div>
+
+          {modalProject.description[0] && (
+            <p className="modal__description portfolio-context">{modalProject.description[0]}</p>
+          )}
+
+          {slides.length > 0 && (
+            <div className="portfolio-gallery">
+              <figure className="modal__img">
+                <AwesomeSlider
+                  fillParent
+                  bullets={false}
+                  buttons={slides.length > 1}
+                  onTransitionEnd={({ currentIndex }) => setActiveIndex(currentIndex)}
+                >
+                  {slides}
+                </AwesomeSlider>
+              </figure>
+              <div className="portfolio-gallery-count" aria-live="polite">{activeIndex + 1} / {slides.length}</div>
+            </div>
+          )}
+
+          <div className="modal__description portfolio-contribution">
+            {modalProject.description.slice(1).map((text, index) => (
+              <p key={index}>{text}</p>
+            ))}
+          </div>
 
           <div className="modal__details">
             <div className="row open-sans-font">
@@ -111,9 +172,6 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
               </DetailField>
               <DetailField iconClass="fa-solid fa-briefcase" label="Industry">
                 {modalProject.industry || "N/A"}
-              </DetailField>
-              <DetailField iconClass="fa-solid fa-id-badge" label="Role">
-                {modalProject.role}
               </DetailField>
               <DetailField iconClass="fa-solid fa-layer-group" label="Type">
                 {modalProject.productType || "N/A"}
@@ -143,44 +201,13 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
             </div>
           </div>
 
-          {/* Screenshots */}
-          {modalProject.media?.length > 0 && (
-            <figure className="modal__img">
-              <AwesomeSlider
-                {...settings}
-                onTransitionEnd={({ currentIndex }) => {
-                  setActiveIndex(currentIndex);
-                }}
-              >
-                {modalProject.media.map((media, i) => (
-                  <div key={media.url}>
-                    {media.type === "image" ? (
-                      <Image src={media.url} alt={modalProject.product} sizes="(max-width: 576px) 100vw, 700px" loading={i === 0 ? undefined : "lazy"} />
-                    ) : (
-                      <video
-                        ref={(el) => (videoRefs.current[i] = el)}
-                        playsInline
-                        muted
-                        loop
-                        preload="metadata"
-                      >
-                        <source src={media.url} type="video/mp4" />
-                      </video>
-                    )}
-                  </div>
-                ))}
-              </AwesomeSlider>
-            </figure>
-          )}
-
-          {/* Description */}
-          <div className="modal__description">
-            {modalProject.description.map((text, i) => (
-              <p key={i}>{text}</p>
-            ))}
-          </div>
         </div>
         </div>{/* end modal__body */}
+        {enlargedImage && (
+          <div className="portfolio-image-expanded">
+            <Image src={enlargedImage} alt={modalProject.product} fill sizes="100vw" />
+          </div>
+        )}
       </div>
     </div>,
     document.body

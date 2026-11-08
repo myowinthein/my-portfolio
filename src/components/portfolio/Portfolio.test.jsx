@@ -1,11 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Portfolio from './Portfolio';
+import { projectEntries } from './projectEntries';
+import { renderWithRouter } from '../../test-utils/renderWithRouter';
+
+const renderPortfolio = (query) => renderWithRouter(<Portfolio />, query);
+const educationProject = () => within(screen.getByRole('tabpanel', { name: 'Education' }))
+  .getByRole('link', { name: 'StudyMe Portal', exact: true });
 
 describe('Portfolio', () => {
   it('renders a tab for every portfolio category', () => {
-    render(<Portfolio />);
+    renderPortfolio();
     expect(screen.getByRole('tab', { name: 'Education' })).toHaveAttribute('data-nyo-platform');
     expect(screen.getByRole('tab', { name: 'Commerce Platforms' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'eGovernment Systems' })).toBeInTheDocument();
@@ -15,16 +21,16 @@ describe('Portfolio', () => {
   });
 
   it('shows the first category\'s projects by default, with no modal open', () => {
-    render(<Portfolio />);
-    expect(screen.getByText('StudyMe Portal')).toBeInTheDocument();
+    renderPortfolio();
+    expect(educationProject()).toBeInTheDocument();
     expect(document.body.querySelector('.modal_portfolio')).toBeNull();
   });
 
   it('opens the modal for the clicked project, then closes it', async () => {
     const user = userEvent.setup();
-    render(<Portfolio />);
+    renderPortfolio();
 
-    await user.click(screen.getByText('StudyMe Portal'));
+    await user.click(educationProject());
 
     expect(document.body.querySelector('.modal_portfolio')).not.toBeNull();
     expect(screen.getByRole('heading', { name: 'StudyMe Portal' })).toBeInTheDocument();
@@ -35,9 +41,9 @@ describe('Portfolio', () => {
 
   it('opens a project via keyboard (Enter)', async () => {
     const user = userEvent.setup();
-    render(<Portfolio />);
+    renderPortfolio();
 
-    screen.getByText('StudyMe Portal').closest('.project-item').focus();
+    educationProject().focus();
     await user.keyboard('{Enter}');
 
     expect(document.body.querySelector('.modal_portfolio')).not.toBeNull();
@@ -45,13 +51,13 @@ describe('Portfolio', () => {
 
   it('keeps the category picker and category tabs synchronized', async () => {
     const user = userEvent.setup();
-    render(<Portfolio />);
+    renderPortfolio();
     const picker = screen.getByRole('combobox', { name: 'Category' });
 
     await user.selectOptions(picker, '2');
     expect(screen.getByRole('tab', { name: 'eGovernment Systems' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('YCDC Business License System')).toBeInTheDocument();
-    expect(screen.queryByText('StudyMe Portal')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('tabpanel', { name: 'eGovernment Systems' })).queryByText('StudyMe Portal')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Commerce Platforms' }));
     expect(picker).toHaveValue('1');
@@ -60,8 +66,8 @@ describe('Portfolio', () => {
 
   it.each(['Escape', 'close button', 'backdrop'])('returns focus to the project after closing via %s', async (method) => {
     const user = userEvent.setup();
-    render(<Portfolio />);
-    const project = screen.getByText('StudyMe Portal').closest('.project-item');
+    renderPortfolio();
+    const project = educationProject();
     await user.click(project);
 
     if (method === 'Escape') await user.keyboard('{Escape}');
@@ -70,5 +76,60 @@ describe('Portfolio', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(project).toHaveFocus();
+  });
+
+  it('assigns unique permanent slugs to every project', () => {
+    expect(new Set(projectEntries.map((entry) => entry.slug)).size).toBe(projectEntries.length);
+    expect(projectEntries.every((entry) => /^[a-z0-9-]+$/.test(entry.slug))).toBe(true);
+  });
+
+  it('opens a shared project and its category, then replaces the URL when closed', async () => {
+    const user = userEvent.setup();
+    const { router } = renderPortfolio({ project: 'job-buddy', source: 'resume' });
+    expect(screen.getByRole('dialog', { name: 'Job Buddy' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Experiments & Hackathons' })).toHaveAttribute('aria-selected', 'true');
+
+    await user.keyboard('{Escape}');
+    expect(router.replace).toHaveBeenCalled();
+    expect(router.query).toEqual({ source: 'resume' });
+    expect(router.back).not.toHaveBeenCalled();
+    expect(within(screen.getByRole('tabpanel', { name: 'Experiments & Hackathons' }))
+      .getByRole('link', { name: 'Job Buddy', exact: true })).toHaveFocus();
+  });
+
+  it('restores a project through Back and Forward', async () => {
+    const user = userEvent.setup();
+    const { router } = renderPortfolio();
+    expect(educationProject()).toHaveAttribute('href', '/?project=studyme-portal');
+    await user.click(educationProject());
+    expect(router.query.project).toBe('studyme-portal');
+
+    act(() => router.back());
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    act(() => router.forward());
+    expect(screen.getByRole('dialog', { name: 'StudyMe Portal' })).toBeInTheDocument();
+  });
+
+  it('keeps focus in the project if closing its URL is cancelled', async () => {
+    const user = userEvent.setup();
+    const { router } = renderPortfolio({ project: 'job-buddy' });
+    router.replace.mockResolvedValueOnce(false);
+    const close = screen.getByAltText('close icon').closest('button');
+    await user.click(close);
+    expect(screen.getByRole('dialog', { name: 'Job Buddy' })).toBeInTheDocument();
+    expect(close).toHaveFocus();
+  });
+
+  it.each(['missing-project', ['studyme-portal', 'job-buddy']])('ignores an unknown or repeated project query %s', (project) => {
+    renderPortfolio({ project });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('features projects across categories with their existing role and company copy', () => {
+    renderPortfolio();
+    const featured = within(screen.getByRole('region', { name: 'Featured projects' }));
+    expect(featured.getAllByRole('link')).toHaveLength(3);
+    expect(featured.getByRole('link', { name: 'Job Buddy' })).toHaveAttribute('href', '/?project=job-buddy');
+    expect(featured.getByText('Sole Developer')).toBeInTheDocument();
   });
 });

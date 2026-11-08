@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@emailjs/browser": "^3.9.1",
+    "@rcaferati/react-awesome-slider": "^5.0.2",
     "@vercel/analytics": "^1.0.1",
     "aos": "^2.3.4",
     "bootstrap": "^5.2.2",
@@ -20,7 +21,6 @@
     "next": "^13.5.6",
     "react": "18.2.0",
     "react-animated-cursor": "^2.11.2",
-    "react-awesome-slider": "^4.1.0",
     "react-dom": "18.2.0",
     "react-modal": "^3.16.3",
     "react-tabs": "^5.1.0",

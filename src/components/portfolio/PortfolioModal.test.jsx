@@ -103,4 +103,58 @@ describe('PortfolioModal', () => {
     );
     expect(document.querySelector('.modal__img')).toBeNull();
   });
+
+  it('places the existing context before media and the contribution before supporting details', () => {
+    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={vi.fn()} />);
+    const context = screen.getByText('First paragraph.');
+    const media = document.querySelector('.portfolio-gallery');
+    const contribution = screen.getByText('Second paragraph.');
+    const details = document.querySelector('.modal__details');
+    expect(context.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(media.compareDocumentPosition(contribution) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(contribution.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('1 / 1')).toBeInTheDocument();
+  });
+
+  it('closes an enlarged image before the project and restores focus to its trigger', async () => {
+    const user = userEvent.setup();
+    const closeProject = vi.fn();
+    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={closeProject} />);
+    const enlarge = screen.getByRole('button', { name: 'Enlarge image' });
+    await user.click(enlarge);
+    expect(screen.getByRole('button', { name: 'Close image' })).toHaveFocus();
+    expect(document.querySelector('.portfolio-image-expanded img')).toHaveAttribute('src', '/media/1.webp');
+
+    await user.keyboard('{Escape}');
+    expect(document.querySelector('.portfolio-image-expanded')).toBeNull();
+    expect(enlarge).toHaveFocus();
+    expect(closeProject).not.toHaveBeenCalled();
+    await user.keyboard('{Escape}');
+    expect(closeProject).toHaveBeenCalledWith(false);
+  });
+
+  it('gives visitors native video controls and waits for user playback', () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+    render(<PortfolioModal modalCategory="SaaS" modalProject={{ ...baseProject, media: [{ type: 'video', url: '/demo.mp4' }] }} setGetModal={vi.fn()} />);
+    const video = document.querySelector('video');
+    expect(video).toHaveAttribute('controls');
+    expect(video).toHaveAttribute('playsinline');
+    expect(video).not.toHaveAttribute('autoplay');
+    expect(play).not.toHaveBeenCalled();
+    play.mockRestore();
+  });
+
+  it('lets Escape exit native fullscreen before closing the project', () => {
+    const closeProject = vi.fn();
+    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={closeProject} />);
+    const descriptor = Object.getOwnPropertyDescriptor(document, 'fullscreenElement');
+    Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: document.querySelector('.modal__img') });
+    try {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(closeProject).not.toHaveBeenCalled();
+    } finally {
+      if (descriptor) Object.defineProperty(document, 'fullscreenElement', descriptor);
+      else delete document.fullscreenElement;
+    }
+  });
 });

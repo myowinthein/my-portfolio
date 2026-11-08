@@ -1,25 +1,55 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/router";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import PortfolioData from "./portfolioData";
-import Image from "next/image";
 import PortfolioModal from "./PortfolioModal";
+import ProjectCard from "./ProjectCard";
+import { featuredEntries, projectEntries } from "./projectEntries";
 
 const Portfolio = () => {
-  const [modal, setModal] = useState(null);
+  const router = useRouter();
   const [categoryIndex, setCategoryIndex] = useState(0);
+  const openedFromGrid = useRef(false);
+  const modal = router.isReady && projectEntries.find((entry) => entry.slug === router.query.project);
 
-  const handleModal = (category, project) => {
-    setModal({ category, project });
+  useEffect(() => {
+    if (modal) setCategoryIndex(modal.categoryIndex);
+  }, [modal]);
+
+  const handleOpen = () => {
+    openedFromGrid.current = true;
   };
 
-  const closeModal = useCallback(() => setModal(null), []);
+  const closeModal = useCallback(() => {
+    if (openedFromGrid.current) {
+      router.back();
+      return;
+    }
+    const query = { ...router.query };
+    delete query.project;
+    void router.replace({ pathname: router.pathname, query }, undefined, { shallow: true, scroll: false }).then((navigated) => {
+      if (navigated) document.querySelector(`.tab-container [data-project-slug="${modal.slug}"]`)?.focus();
+    });
+  }, [router, modal]);
 
   return (
     <>
       <div className="portfolio-main">
         <Tabs selectedIndex={categoryIndex} onSelect={setCategoryIndex}>
+          <section className="portfolio-featured container" aria-labelledby="featured-projects-title">
+            <h2 id="featured-projects-title">Featured projects</h2>
+            <div className="portfolio-featured-grid">
+              {featuredEntries.map((entry) => (
+                <ProjectCard key={entry.slug} entry={entry} onOpen={handleOpen} priority />
+              ))}
+            </div>
+          </section>
           <div className="portfolio-category-picker">
-            <select aria-label="Category" value={categoryIndex} onChange={(event) => setCategoryIndex(Number(event.target.value))}>
+            <select
+              aria-label="Category"
+              value={categoryIndex}
+              onChange={(event) => setCategoryIndex(Number(event.target.value))}
+            >
               {PortfolioData.map((portfolio, index) => (
                 <option key={portfolio.title} value={index}>{portfolio.title}</option>
               ))}
@@ -45,28 +75,8 @@ const Portfolio = () => {
                   )}
 
                   <div className="tab-container">
-                    {portfolio.projects.map((project, i) => (
-                      <div
-                        key={project.product}
-                        className="project-item"
-                        data-aos="fade-right"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => handleModal(portfolio.title, project)}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleModal(portfolio.title, project); } }}
-                      >
-                        <div className="tab-content">
-                          <Image src={project.banner} alt={project.product} sizes="(max-width: 575px) 100vw, (max-width: 992px) 50vw, 33vw" priority={i < 3} />
-                          <h3>
-                            <span className="content-title">View Case Study</span>
-                          </h3>
-                        </div>
-                        <div className="project-meta">
-                          <p className="project-meta__product poppins-font">{project.product}</p>
-                          <p className="project-meta__role open-sans-font">{project.role}</p>
-                          <p className="project-meta__company open-sans-font">{project.company}</p>
-                        </div>
-                      </div>
+                    {projectEntries.filter((entry) => entry.category === portfolio.title).map((entry) => (
+                      <ProjectCard key={entry.slug} entry={entry} onOpen={handleOpen} />
                     ))}
                   </div>
 

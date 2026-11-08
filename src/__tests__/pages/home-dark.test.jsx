@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomeDark from '../../pages/home-dark';
 import { menuLabels } from '../../config';
+import { renderWithRouter } from '../../test-utils/renderWithRouter';
 
 vi.mock('../../hooks/useData', () => ({
   default: () => ({
@@ -25,7 +26,7 @@ describe('HomeDark', () => {
   });
 
   it('renders a tab for every menu item', () => {
-    render(<HomeDark />);
+    renderWithRouter(<HomeDark />);
     Object.values(menuLabels).forEach((label) => {
       expect(screen.getByRole('tab', { name: label })).toBeInTheDocument();
     });
@@ -33,7 +34,7 @@ describe('HomeDark', () => {
 
   it('shows the Work tab content after clicking it', async () => {
     const user = userEvent.setup();
-    render(<HomeDark />);
+    renderWithRouter(<HomeDark />);
 
     await user.click(screen.getByRole('tab', { name: menuLabels.work }));
 
@@ -43,7 +44,7 @@ describe('HomeDark', () => {
 
   it('preserves the scroll position when selecting the current section', async () => {
     const user = userEvent.setup();
-    render(<HomeDark />);
+    renderWithRouter(<HomeDark />);
 
     await user.click(screen.getByRole('tab', { name: menuLabels.home }));
 
@@ -52,7 +53,7 @@ describe('HomeDark', () => {
 
   it('shows the Contact tab content, including Address and Social', async () => {
     const user = userEvent.setup();
-    render(<HomeDark />);
+    renderWithRouter(<HomeDark />);
 
     await user.click(screen.getByRole('tab', { name: menuLabels.contact }));
 
@@ -62,7 +63,7 @@ describe('HomeDark', () => {
 
   it('shows the About tab content after clicking it', async () => {
     const user = userEvent.setup();
-    render(<HomeDark />);
+    renderWithRouter(<HomeDark />);
 
     await user.click(screen.getByRole('tab', { name: menuLabels.profile }));
 
@@ -72,10 +73,16 @@ describe('HomeDark', () => {
 
   it('shows the Blog tab content after clicking it', async () => {
     const user = userEvent.setup();
-    render(<HomeDark />);
+    renderWithRouter(<HomeDark />);
 
     await user.click(screen.getByRole('tab', { name: menuLabels.writing }));
 
     expect(screen.getByText('Explore more posts on', { exact: false })).toBeInTheDocument();
+  });
+
+  it('selects Work and opens the project from a shared URL', () => {
+    renderWithRouter(<HomeDark />, { project: 'job-buddy' });
+    expect(screen.getByRole('tab', { name: menuLabels.work })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('dialog', { name: 'Job Buddy' })).toBeInTheDocument();
   });
 });
