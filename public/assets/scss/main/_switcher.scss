@@ -45,7 +45,7 @@
         }
     }
 
-    &:focus-within {
+    &:has(.theme-switcher:focus-visible) {
         outline: 2px solid var(--main-primary-color);
         outline-offset: 4px;
     }
