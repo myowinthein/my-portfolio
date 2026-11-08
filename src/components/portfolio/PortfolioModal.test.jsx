@@ -24,6 +24,7 @@ describe('PortfolioModal', () => {
     expect(screen.getByRole('heading', { name: 'Job Buddy' })).toBeInTheDocument();
     expect(screen.getByText('Acme Co')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead')).toBeInTheDocument();
+    expect(screen.getByText('Technical Lead').closest('.modal__details')).not.toBeNull();
     expect(screen.getByText('SaaS')).toBeInTheDocument();
     expect(screen.getAllByText('N/A')).toHaveLength(3); // industry, type, preview
     expect(screen.getByText('First paragraph.')).toBeInTheDocument();
@@ -133,14 +134,15 @@ describe('PortfolioModal', () => {
     expect(closeProject).toHaveBeenCalledWith(false);
   });
 
-  it('gives visitors native video controls and waits for user playback', () => {
+  it('autoplays the first video on open with muted inline playback and native controls', () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
     render(<PortfolioModal modalCategory="SaaS" modalProject={{ ...baseProject, media: [{ type: 'video', url: '/demo.mp4' }] }} setGetModal={vi.fn()} />);
     const video = document.querySelector('video');
     expect(video).toHaveAttribute('controls');
     expect(video).toHaveAttribute('playsinline');
-    expect(video).not.toHaveAttribute('autoplay');
-    expect(play).not.toHaveBeenCalled();
+    expect(video).toHaveAttribute('autoplay');
+    expect(video.muted).toBe(true);
+    expect(play).toHaveBeenCalled();
     play.mockRestore();
   });
 

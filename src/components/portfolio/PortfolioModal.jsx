@@ -21,6 +21,7 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [enlargedImage, setEnlargedImage] = useState(null);
   const videoRefs = useRef([]);
+  const isFirstPlayback = useRef(true);
   const modalContentRef = useRef(null);
   const closeButtonRef = useRef(null);
   const imageTriggerRef = useRef(null);
@@ -44,6 +45,7 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
         <video
           ref={(element) => { videoRefs.current[index] = element; }}
           controls
+          autoPlay={index === 0}
           playsInline
           muted
           loop
@@ -103,6 +105,17 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
         video.currentTime = 0;
       }
     });
+
+    const video = videoRefs.current[activeIndex];
+    if (!video) return;
+
+    video.play().catch(() => {});
+    if (isFirstPlayback.current) {
+      isFirstPlayback.current = false;
+      // Retry once after the slider entrance settles for iOS Safari.
+      const timer = setTimeout(() => video.play().catch(() => {}), 600);
+      return () => clearTimeout(timer);
+    }
   }, [activeIndex]);
 
   return createPortal(
@@ -134,10 +147,6 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
         <div className="modal__body" hidden={Boolean(enlargedImage)}>
         <div>
           <h2 id="portfolio-modal-title" className="heading mb-2">{modalProject.product}</h2>
-          <div className="portfolio-primary-role">
-            <span className="detail-label">Role</span>
-            <span className="ft-wt-600">{modalProject.role}</span>
-          </div>
 
           {modalProject.description[0] && (
             <p className="modal__description portfolio-context">{modalProject.description[0]}</p>
@@ -175,6 +184,9 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
               </DetailField>
               <DetailField iconClass="fa-solid fa-layer-group" label="Type">
                 {modalProject.productType || "N/A"}
+              </DetailField>
+              <DetailField iconClass="fa-solid fa-user" label="Role">
+                {modalProject.role}
               </DetailField>
               <DetailField iconClass="fa-solid fa-sitemap" label="Category">
                 {modalCategory}
