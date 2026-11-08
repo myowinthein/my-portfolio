@@ -77,34 +77,30 @@ import lukkyImg2 from "../../../public/assets/portfolio/lukky/2.webp";
 import businessLicenseBan from "../../../public/assets/portfolio/business_license/banner.webp";
 import businessLicenseImg1 from "../../../public/assets/portfolio/business_license/1.webp";
 import businessLicenseImg2 from "../../../public/assets/portfolio/business_license/2.webp";
-import businessLicenseImg3 from "../../../public/assets/portfolio/business_license/3.webp";
-import businessLicenseImg4 from "../../../public/assets/portfolio/business_license/4.webp";
+// Shared municipal service slides used by all three municipal projects.
+import municipalServicesImg1 from "../../../public/assets/portfolio/business_license/3.webp";
+import municipalServicesImg2 from "../../../public/assets/portfolio/business_license/4.webp";
 
 // Building Permit
 import buildingPermitBan from "../../../public/assets/portfolio/building_permit/banner.webp";
 import buildingPermitImg1 from "../../../public/assets/portfolio/building_permit/1.webp";
 import buildingPermitImg2 from "../../../public/assets/portfolio/building_permit/2.webp";
-import buildingPermitImg3 from "../../../public/assets/portfolio/building_permit/3.webp";
-import buildingPermitImg4 from "../../../public/assets/portfolio/building_permit/4.webp";
 
 // Revenue Station
 import revenueStationBan from "../../../public/assets/portfolio/revenue_station/banner.webp";
 import revenueStationImg1 from "../../../public/assets/portfolio/revenue_station/1.webp";
 import revenueStationImg2 from "../../../public/assets/portfolio/revenue_station/2.webp";
-import revenueStationImg3 from "../../../public/assets/portfolio/revenue_station/3.webp";
-import revenueStationImg4 from "../../../public/assets/portfolio/revenue_station/4.webp";
 
 // Smart Card System
 import smartCardSystemBan from "../../../public/assets/portfolio/smart_card_system/banner.webp";
 import smartCardSystemImg1 from "../../../public/assets/portfolio/smart_card_system/1.webp";
-import smartCardSystemImg2 from "../../../public/assets/portfolio/smart_card_system/2.webp";
-import smartCardSystemImg3 from "../../../public/assets/portfolio/smart_card_system/3.webp";
+// Shared smart-city overview slides also shown in the land document tracking project.
+import smartCityOverviewImg1 from "../../../public/assets/portfolio/smart_card_system/2.webp";
+import smartCityOverviewImg2 from "../../../public/assets/portfolio/smart_card_system/3.webp";
 import smartCardSystemImg4 from "../../../public/assets/portfolio/smart_card_system/4.webp";
 
 // Land Document Tracking System
 import documentLocaterSystemBan from "../../../public/assets/portfolio/document_locater_system/banner.webp";
-import documentLocaterSystemImg1 from "../../../public/assets/portfolio/document_locater_system/1.webp";
-import documentLocaterSystemImg2 from "../../../public/assets/portfolio/document_locater_system/2.webp";
 import documentLocaterSystemImg3 from "../../../public/assets/portfolio/document_locater_system/3.webp";
 import documentLocaterSystemImg4 from "../../../public/assets/portfolio/document_locater_system/4.webp";
 
@@ -335,8 +331,8 @@ const PortfolioData = [
         'media': [
           {'type': 'image', 'url': businessLicenseImg1},
           {'type': 'image', 'url': businessLicenseImg2},
-          {'type': 'image', 'url': businessLicenseImg3},
-          {'type': 'image', 'url': businessLicenseImg4},
+          {'type': 'image', 'url': municipalServicesImg1},
+          {'type': 'image', 'url': municipalServicesImg2},
         ],
         'preview': [
           {'platform': 'Web', 'url': 'https://obls.ycdc.gov.mm/'},
@@ -359,8 +355,8 @@ const PortfolioData = [
           {'type': 'video', 'url': '/assets/portfolio/building_permit/v1.mp4'},
           {'type': 'image', 'url': buildingPermitImg1},
           {'type': 'image', 'url': buildingPermitImg2},
-          {'type': 'image', 'url': buildingPermitImg3},
-          {'type': 'image', 'url': buildingPermitImg4},
+          {'type': 'image', 'url': municipalServicesImg1},
+          {'type': 'image', 'url': municipalServicesImg2},
         ],
         'preview': [
           {'platform': 'Web', 'url': 'https://ybps.ycdc.gov.mm/'},
@@ -382,8 +378,8 @@ const PortfolioData = [
         'media': [
           {'type': 'image', 'url': revenueStationImg1},
           {'type': 'image', 'url': revenueStationImg2},
-          {'type': 'image', 'url': revenueStationImg3},
-          {'type': 'image', 'url': revenueStationImg4},
+          {'type': 'image', 'url': municipalServicesImg1},
+          {'type': 'image', 'url': municipalServicesImg2},
         ],
         'preview': [
           {'platform': 'Web', 'url': 'https://app.ycdc.gov.mm/revenue_station/index.php'},
@@ -404,8 +400,8 @@ const PortfolioData = [
         'banner': smartCardSystemBan,
         'media': [
           {'type': 'image', 'url': smartCardSystemImg1},
-          {'type': 'image', 'url': smartCardSystemImg2},
-          {'type': 'image', 'url': smartCardSystemImg3},
+          {'type': 'image', 'url': smartCityOverviewImg1},
+          {'type': 'image', 'url': smartCityOverviewImg2},
           {'type': 'image', 'url': smartCardSystemImg4},
         ],
         'preview': [
@@ -425,8 +421,8 @@ const PortfolioData = [
         ],
         'banner': documentLocaterSystemBan,
         'media': [
-          {'type': 'image', 'url': documentLocaterSystemImg1},
-          {'type': 'image', 'url': documentLocaterSystemImg2},
+          {'type': 'image', 'url': smartCityOverviewImg1},
+          {'type': 'image', 'url': smartCityOverviewImg2},
           {'type': 'image', 'url': documentLocaterSystemImg3},
           {'type': 'image', 'url': documentLocaterSystemImg4},
         ],
