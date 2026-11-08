@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { handleSwitchValue } from "../../../utils/theme";
 
 const SwitchDark = () => {
   const [isLightTheme, setIsLightTheme] = useState(false);
+  const [isTooltipDismissed, setIsTooltipDismissed] = useState(false);
+  const tooltipId = useId();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -11,6 +13,12 @@ const SwitchDark = () => {
       handleSwitchValue(false);
       setIsLightTheme(true);
     }
+
+    const dismissTooltip = (event) => {
+      if (event.key === "Escape") setIsTooltipDismissed(true);
+    };
+    document.addEventListener("keydown", dismissTooltip);
+    return () => document.removeEventListener("keydown", dismissTooltip);
   }, []);
 
   const handleToggle = () => {
@@ -21,10 +29,15 @@ const SwitchDark = () => {
   };
 
   return (
-    <label className={`theme-switcher-label d-flex  ${isLightTheme ? "active" : ""}`}>
+    <label
+      className={`theme-switcher-label d-flex  ${isLightTheme ? "active" : ""}`}
+      onMouseEnter={() => setIsTooltipDismissed(false)}
+    >
       <input
         type="checkbox"
         aria-label="Light theme"
+        aria-describedby={tooltipId}
+        onFocus={() => setIsTooltipDismissed(false)}
         checked={isLightTheme}
         onChange={handleToggle}
         className="theme-switcher"
@@ -37,6 +50,14 @@ const SwitchDark = () => {
           <i className="fa fa-moon" aria-hidden="true"></i>
         </span>
       </div>
+      <span
+        id={tooltipId}
+        role="tooltip"
+        className="theme-switcher-tooltip"
+        hidden={isTooltipDismissed}
+      >
+        {isLightTheme ? "Switch to dark mode" : "Switch to light mode"}
+      </span>
     </label>
   );
 };

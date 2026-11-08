@@ -49,6 +49,46 @@
         outline: 2px solid var(--main-primary-color);
         outline-offset: 4px;
     }
+    .theme-switcher-tooltip {
+        position: absolute;
+        right: 100%;
+        top: 50%;
+        z-index: 2;
+        width: max-content;
+        max-width: calc(100vw - 110px);
+        margin-right: 12px;
+        padding: 9px 12px;
+        border: 1px solid var(--control-hover-background);
+        border-radius: 8px;
+        background: var(--control-background);
+        color: var(--control-text-color);
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.4;
+        text-align: center;
+        transform: translateY(-50%);
+        visibility: hidden;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 100%;
+            width: 12px;
+            height: 100%;
+        }
+    }
+
+    &:has(.theme-switcher:focus-visible) .theme-switcher-tooltip {
+        visibility: visible;
+    }
+
+    @media (hover: hover) {
+        &:hover .theme-switcher-tooltip {
+            visibility: visible;
+        }
+    }
+
     .theme-switcher {
         position: absolute;
         inset: 0;
