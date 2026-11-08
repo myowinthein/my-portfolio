@@ -8,8 +8,8 @@ import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 
 const FOCUSABLE = 'button, [href], input, [tabindex]:not([tabindex="-1"])';
 
-const DetailField = ({ iconClass, label, children }) => (
-  <div>
+const DetailField = ({ iconClass, label, children, className }) => (
+  <div className={className}>
     <dt className="detail-label">
       <i className={`${iconClass} pr-1`} aria-hidden="true"></i>{" "}{label}
     </dt>
@@ -17,7 +17,7 @@ const DetailField = ({ iconClass, label, children }) => (
   </div>
 );
 
-const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
+const PortfolioModal = ({ modalProject, setGetModal }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [enlargedImage, setEnlargedImage] = useState(null);
   const videoRefs = useRef([]);
@@ -194,10 +194,7 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
               <DetailField iconClass="fa-solid fa-layer-group" label="Type">
                 {modalProject.productType || "N/A"}
               </DetailField>
-              <DetailField iconClass="fa-solid fa-sitemap" label="Category">
-                {modalCategory}
-              </DetailField>
-              <DetailField iconClass="fa fa-arrow-up-right-from-square" label="Preview">
+              <DetailField iconClass="fa fa-arrow-up-right-from-square" label="Preview" className="portfolio-preview-field">
                 {modalProject.preview?.length ? (
                   modalProject.preview.map((preview, i, origin) => (
                     <span key={preview.url}>

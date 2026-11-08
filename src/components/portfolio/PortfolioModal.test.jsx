@@ -25,7 +25,6 @@ describe('PortfolioModal', () => {
     expect(screen.getByText('Acme Co')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead').closest('.modal__details')).not.toBeNull();
-    expect(screen.getByText('SaaS')).toBeInTheDocument();
     expect(screen.getAllByText('N/A')).toHaveLength(3); // industry, type, preview
     expect(screen.getByText('First paragraph.')).toBeInTheDocument();
     expect(screen.getByText('Second paragraph.')).toBeInTheDocument();
