@@ -207,6 +207,30 @@ describe("Nyo always-on visibility", () => {
     expect(cancelAnimationFrame).toHaveBeenCalled();
   });
 
+  it.each([false, true])("keeps Nyo above Work content with desktop pointer %s", (desktopPointer) => {
+    media.desktop = desktopPointer;
+    const root = document.createElement("main"); root.className = "tab-panel_list";
+    root.innerHTML = '<section class="portfolio"><div class="title-section"><h1></h1></div></section>';
+    const heading = root.querySelector("h1");
+    heading.getBoundingClientRect = () => ({ left: 15, top: 80 - window.scrollY });
+    heading.getClientRects = () => [heading.getBoundingClientRect()];
+    document.body.appendChild(root);
+    render(<Nyo sceneKey={1} />);
+    loadSprite();
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    const sprite = document.querySelector(".nyo-sprite");
+    expect(sprite.style.transform).toContain("translate3d(23.00px, -23.00px, 0) scale(0.65, 0.65)");
+    act(() => { pendingFrame(now + 1000); });
+    expect(sprite.dataset.animation).toBe("idle");
+
+    vi.stubGlobal("scrollY", 400);
+    act(() => { window.dispatchEvent(new Event("scroll")); pendingFrame(now + 1600); });
+    expect(sprite).toHaveStyle({ opacity: "0" });
+    expect(screen.getByRole("button", { name: "Pet Nyo" })).toHaveAttribute("tabindex", "-1");
+    root.remove();
+  });
+
   it("keeps the pet stationary when reduced motion is requested", () => {
     media.reduced = true;
     render(<Nyo sceneKey={0} />);

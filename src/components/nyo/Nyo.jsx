@@ -135,7 +135,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         dirty = false;
       }
       if (!pet) pet = createPet(world, viewport());
-      const roaming = desktop.matches && !reducedMotion.matches && !world.homePortrait?.mobile;
+      const roaming = desktop.matches && !reducedMotion.matches && !world.homePortrait?.mobile && !world.workPerch;
       // Only geometry is retained; selected text is never read or transmitted.
       world.platforms = world.platforms.filter((p) => p.id !== "selection");
       const selected = selectionSurface(selection, pet);
@@ -190,8 +190,12 @@ export default function Nyo({ sceneKey, lost = false }) {
           x = world.homePortrait.right - window.scrollX - NYO_WIDTH - 16;
           y = world.homePortrait.bottom - window.scrollY - NYO_HEIGHT;
         }
+        if (world.workPerch) {
+          x = world.workPerch.left - window.scrollX;
+          y = world.workPerch.top - window.scrollY - NYO_HEIGHT;
+        }
       }
-      const scale = desktop.matches && !world.homePortrait?.mobile ? 1 : 0.65;
+      const scale = desktop.matches && !world.homePortrait?.mobile && !world.workPerch ? 1 : 0.65;
       // Climbing art is drawn at a slightly different internal scale than the
       // rest of the atlas; walk/idle/wave/etc. all already agree at 1 without
       // a correction, so only climb needs one. Easing avoids a scale pop when
@@ -229,7 +233,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       sprite.style.zIndex = backgroundLayer;
       bubble.style.zIndex = backgroundLayer;
       hitbox.style.zIndex = backgroundLayer;
-      const visible = !world.homePortrait || (y + NYO_HEIGHT > 0 && y < window.innerHeight);
+      const visible = !(world.homePortrait || world.workPerch) || (y + NYO_HEIGHT > 0 && y < window.innerHeight);
       sprite.style.opacity = visible ? "1" : "0";
       const bounds = sprite.getBoundingClientRect();
       const emoji = pet.emoteUntil > pet.clock ? pet.emote : pet.mode === "sleep" ? "Zzz" : "";

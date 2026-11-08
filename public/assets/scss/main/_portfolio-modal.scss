@@ -125,6 +125,7 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
     }
     .modal__details {
         margin-bottom: 20px;
+        overflow-wrap: anywhere;
         .text {
             color: #fff;
         }
@@ -170,7 +171,7 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             inset: 0;
             width: 100% !important;
             height: 100% !important;
-            object-fit: cover;
+            object-fit: contain;
         }
         // AwesomeSlider hides its controls at ≤520px — restore for modal
         .awssld__controls {

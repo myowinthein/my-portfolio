@@ -13,7 +13,7 @@ const settings = {
 };
 
 const DetailField = ({ iconClass, label, children }) => (
-  <div className="col-12 col-sm-4 mb-3">
+  <div className="col-6 col-sm-4 mb-3">
     <span className="detail-label">
       <i className={`${iconClass} pr-1`}></i>{" "}{label}
     </span>
@@ -34,6 +34,7 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
   useEffect(() => {
     const modal = modalContentRef.current;
     if (!modal) return;
+    const previousFocus = document.activeElement;
     const focusables = [...modal.querySelectorAll(FOCUSABLE)];
     if (focusables.length) focusables[0].focus();
     const onKeyDown = (e) => {
@@ -48,7 +49,10 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+    };
   }, [setGetModal]);
 
   useEffect(() => {

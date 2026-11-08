@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import PortfolioData from "./portfolioData";
 import Image from "next/image";
@@ -6,17 +6,26 @@ import PortfolioModal from "./PortfolioModal";
 
 const Portfolio = () => {
   const [modal, setModal] = useState(null);
+  const [categoryIndex, setCategoryIndex] = useState(0);
 
   const handleModal = (category, project) => {
     setModal({ category, project });
   };
 
-  const closeModal = () => setModal(null);
+  const closeModal = useCallback(() => setModal(null), []);
 
   return (
     <>
       <div className="portfolio-main">
-        <Tabs>
+        <Tabs selectedIndex={categoryIndex} onSelect={setCategoryIndex}>
+          <div className="portfolio-category-picker">
+            <select aria-label="Category" value={categoryIndex} onChange={(event) => setCategoryIndex(Number(event.target.value))}>
+              {PortfolioData.map((portfolio, index) => (
+                <option key={portfolio.title} value={index}>{portfolio.title}</option>
+              ))}
+            </select>
+            <i className="fa fa-chevron-down" aria-hidden="true"></i>
+          </div>
           <TabList className="portfolio-tab-list" data-aos="fade-up">
             {PortfolioData.map((portfolio) => (
               <Tab key={portfolio.title} data-nyo-platform="">{portfolio.title}</Tab>

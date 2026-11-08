@@ -1,4 +1,7 @@
 .portfolio-main {
+    .portfolio-category-picker {
+        display: none;
+    }
     .portfolio-tab-list {
         margin-bottom: 25px !important;
     }
@@ -69,6 +72,7 @@
             cursor: pointer;
             border-radius: 1rem;
             overflow: hidden;
+            min-width: 0;
             display: flex;
             flex-direction: column;
 
@@ -88,24 +92,22 @@
             border-radius: 0;
 
             &__product {
-                font-size: 13px;
+                font-size: 16px;
                 font-weight: 600;
                 color: #eee;
                 margin: 0 0 2px;
                 line-height: 1.4;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
+                overflow-wrap: anywhere;
             }
 
             &__role {
-                font-size: 12px;
-                color: #aaa;
+                font-size: 14px;
+                color: var(--muted-text-color);
                 margin: 0 0 1px;
             }
 
             &__company {
-                font-size: 11px;
+                font-size: 13px;
                 color: var(--muted-text-color);
                 margin: 0;
             }
@@ -197,5 +199,48 @@ body.light {
     }
     .modal_portfolio .modal__img {
         background: #fff;
+    }
+}
+
+@media (max-width: 767px) {
+    .portfolio-main {
+        .portfolio-tab-list {
+            display: none;
+        }
+
+        .portfolio-category-picker {
+            display: block;
+            position: relative;
+            max-width: 420px;
+            margin: 0 auto 25px;
+            padding: 0 16px;
+
+            select {
+                width: 100%;
+                min-height: 48px;
+                padding: 10px 42px 10px 14px;
+                border: 1px solid var(--main-primary-color);
+                border-radius: 10px;
+                background: var(--control-background);
+                color: var(--control-text-color);
+                font: inherit;
+                font-size: 16px;
+                appearance: none;
+
+                &:focus-visible {
+                    outline: 2px solid var(--main-primary-color);
+                    outline-offset: 4px;
+                }
+            }
+
+            i {
+                position: absolute;
+                right: 32px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--control-text-color);
+                pointer-events: none;
+            }
+        }
     }
 }
