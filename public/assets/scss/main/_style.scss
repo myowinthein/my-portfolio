@@ -493,6 +493,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   border-radius: 50%;
   background: var(--control-background);
   cursor: pointer;
+  outline: none;
 }
 .header ul.icon-menu li.icon-box,
 .portfolio-tab-list li {
@@ -561,13 +562,13 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 
 a:focus-visible,
 button:focus-visible,
-.header ul.icon-menu li.icon-box:focus-visible,
+.header[data-keyboard-navigation="true"] ul.icon-menu li.icon-box:focus-visible,
 .portfolio-tab-list li:focus-visible {
   outline: 2px solid var(--main-primary-color);
   outline-offset: 4px;
 }
 
-.header .icon-box:focus-visible span {
+.header[data-keyboard-navigation="true"] .icon-box:focus-visible span {
   opacity: 1;
   right: 27px;
 }

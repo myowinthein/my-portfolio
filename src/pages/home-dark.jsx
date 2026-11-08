@@ -35,6 +35,12 @@ const TabTitle = ({ bg, children }) => (
 const HomeDark = () => {
   const router = useRouter();
   const [nyoScene, setNyoScene] = useState(0);
+  const [isKeyboardNavigation, setIsKeyboardNavigation] = useState(true);
+  useEffect(() => {
+    const handleKeyboardNavigation = () => setIsKeyboardNavigation(true);
+    window.addEventListener("keydown", handleKeyboardNavigation);
+    return () => window.removeEventListener("keydown", handleKeyboardNavigation);
+  }, []);
   useEffect(() => {
     if (router.isReady && projectEntries.some((entry) => entry.slug === router.query.project)) {
       setNyoScene(1);
@@ -53,8 +59,11 @@ const HomeDark = () => {
         <SwitchDark />
         {/* End Switcher */}
         <Tabs selectedIndex={nyoScene} onSelect={handleTabSelect}>
-          <div className="header">
-            <TabList className=" icon-menu  revealator-slideup revealator-once revealator-delay1">
+          <div className="header" data-keyboard-navigation={isKeyboardNavigation}>
+            <TabList
+              className=" icon-menu  revealator-slideup revealator-once revealator-delay1"
+              onClickCapture={() => setIsKeyboardNavigation(false)}
+            >
               {menuItem.map((item) => (
                 <Tab className="icon-box" key={item.menuName} aria-label={item.menuName}>
                   <i className={`fa ${item.icon}`} aria-hidden="true"></i>

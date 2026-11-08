@@ -42,6 +42,31 @@ describe('HomeDark', () => {
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
+  it('tracks pointer and keyboard navigation while preserving tab focus', async () => {
+    const user = userEvent.setup();
+    renderWithRouter(<HomeDark />);
+    const work = screen.getByRole('tab', { name: menuLabels.work });
+    const header = work.closest('.header');
+
+    await user.click(work);
+    expect(header).toHaveAttribute('data-keyboard-navigation', 'false');
+    expect(work).toHaveFocus();
+
+    await user.keyboard('{ArrowRight}');
+    const profile = screen.getByRole('tab', { name: menuLabels.profile });
+    expect(header).toHaveAttribute('data-keyboard-navigation', 'true');
+    expect(profile).toHaveAttribute('aria-selected', 'true');
+    expect(profile).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(header).toHaveAttribute('data-keyboard-navigation', 'true');
+
+    await user.click(screen.getByRole('tab', { name: menuLabels.home }));
+    expect(header).toHaveAttribute('data-keyboard-navigation', 'false');
+    await user.click(screen.getByRole('heading', { level: 1 }));
+    await user.keyboard('{Tab}');
+    expect(header).toHaveAttribute('data-keyboard-navigation', 'true');
+  });
+
   it('preserves the scroll position when selecting the current section', async () => {
     const user = userEvent.setup();
     renderWithRouter(<HomeDark />);
