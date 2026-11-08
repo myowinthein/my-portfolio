@@ -17,7 +17,7 @@ const DetailField = ({ iconClass, label, children }) => (
   </div>
 );
 
-const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
+const PortfolioModal = ({ modalProject, setGetModal }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [enlargedImage, setEnlargedImage] = useState(null);
   const videoRefs = useRef([]);
@@ -147,6 +147,26 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
         </button>
         <header className="portfolio-modal-header" hidden={Boolean(enlargedImage)}>
           <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
+          <nav className="portfolio-header-preview open-sans-font" aria-label="Preview">
+            {modalProject.preview?.length ? (
+              modalProject.preview.map((preview, i, origin) => (
+                <span key={preview.url}>
+                  <a
+                    className="preview-link"
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    href={preview.url}
+                  >
+                    <span className="preview-link-label">{preview.platform}</span>
+                    <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                  </a>
+                  {i !== origin.length - 1 && " · "}
+                </span>
+              ))
+            ) : (
+              "N/A"
+            )}
+          </nav>
         </header>
         <div className="modal__body" hidden={Boolean(enlargedImage)}>
         <div>
@@ -193,28 +213,6 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
               </DetailField>
               <DetailField iconClass="fa-solid fa-layer-group" label="Type">
                 {modalProject.productType || "N/A"}
-              </DetailField>
-              <DetailField iconClass="fa-solid fa-sitemap" label="Category">
-                {modalCategory}
-              </DetailField>
-              <DetailField iconClass="fa fa-arrow-up-right-from-square" label="Preview">
-                {modalProject.preview?.length ? (
-                  modalProject.preview.map((preview, i, origin) => (
-                    <span key={preview.url}>
-                      <a
-                        className="preview-link"
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                        href={preview.url}
-                      >
-                        {preview.platform}
-                      </a>
-                      {i !== origin.length - 1 && " · "}
-                    </span>
-                  ))
-                ) : (
-                  "N/A"
-                )}
               </DetailField>
             </dl>
           </div>

@@ -25,7 +25,6 @@ describe('PortfolioModal', () => {
     expect(screen.getByText('Acme Co')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead').closest('.modal__details')).not.toBeNull();
-    expect(screen.getByText('SaaS')).toBeInTheDocument();
     expect(screen.getAllByText('N/A')).toHaveLength(3); // industry, type, preview
     expect(screen.getByText('First paragraph.')).toBeInTheDocument();
     expect(screen.getByText('Second paragraph.')).toBeInTheDocument();
@@ -61,6 +60,7 @@ describe('PortfolioModal', () => {
       />
     );
 
+    expect(screen.getByText('App Store').closest('.portfolio-modal-header')).not.toBeNull();
     expect(screen.getByText('App Store').closest('a')).toHaveAttribute('href', 'https://apps.apple.com/x');
     expect(screen.getByText('Google Play').closest('a')).toHaveAttribute('href', 'https://play.google.com/x');
     expect(screen.getByText('·')).toBeInTheDocument();
