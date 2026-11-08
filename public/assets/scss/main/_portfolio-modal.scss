@@ -133,6 +133,12 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             font-weight: 500;
             text-decoration: none;
 
+            .preview-link-label {
+                text-decoration: underline;
+                text-decoration-thickness: 1px;
+                text-underline-offset: 3px;
+            }
+
             i {
                 font-size: 9px;
             }
