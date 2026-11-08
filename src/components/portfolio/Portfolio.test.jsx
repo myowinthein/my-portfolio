@@ -125,11 +125,14 @@ describe('Portfolio', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('features projects across categories with their existing role and company copy', () => {
+  it('renders each project once in the selected category', () => {
     renderPortfolio();
-    const featured = within(screen.getByRole('region', { name: 'Featured projects' }));
-    expect(featured.getAllByRole('link')).toHaveLength(3);
-    expect(featured.getByRole('link', { name: 'Job Buddy' })).toHaveAttribute('href', '/?project=job-buddy');
-    expect(featured.getByText('Sole Developer')).toBeInTheDocument();
+    const projects = projectEntries.filter((entry) => entry.categoryIndex === 0);
+    expect(screen.queryByRole('region', { name: 'Featured projects' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(projects.length);
+    projects.forEach((entry) => {
+      expect(screen.getByRole('link', { name: entry.project.product, exact: true }))
+        .toHaveAttribute('href', `/?project=${entry.slug}`);
+    });
   });
 });

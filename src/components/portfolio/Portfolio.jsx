@@ -4,7 +4,7 @@ import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import PortfolioData from "./portfolioData";
 import PortfolioModal from "./PortfolioModal";
 import ProjectCard from "./ProjectCard";
-import { featuredEntries, projectEntries } from "./projectEntries";
+import { projectEntries } from "./projectEntries";
 
 const Portfolio = () => {
   const router = useRouter();
@@ -36,14 +36,6 @@ const Portfolio = () => {
     <>
       <div className="portfolio-main">
         <Tabs selectedIndex={categoryIndex} onSelect={setCategoryIndex}>
-          <section className="portfolio-featured container" aria-labelledby="featured-projects-title">
-            <h2 id="featured-projects-title">Featured projects</h2>
-            <div className="portfolio-featured-grid">
-              {featuredEntries.map((entry) => (
-                <ProjectCard key={entry.slug} entry={entry} onOpen={handleOpen} priority />
-              ))}
-            </div>
-          </section>
           <div className="portfolio-category-picker">
             <select
               aria-label="Category"

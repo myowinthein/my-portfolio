@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
-export default function ProjectCard({ entry, onOpen, priority = false }) {
+export default function ProjectCard({ entry, onOpen }) {
   const router = useRouter();
   const { project, slug } = entry;
 
@@ -23,7 +23,6 @@ export default function ProjectCard({ entry, onOpen, priority = false }) {
           src={project.banner}
           alt={project.product}
           sizes="(max-width: 575px) 100vw, (max-width: 992px) 50vw, 33vw"
-          priority={priority}
         />
         <h3><span className="content-title">View Case Study</span></h3>
       </div>

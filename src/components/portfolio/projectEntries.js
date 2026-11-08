@@ -8,6 +8,3 @@ export const projectEntries = PortfolioData.flatMap((category, categoryIndex) =>
     slug: project.slug,
   })),
 );
-
-const featuredSlugs = ['studyme-portal', 'wellspring-portal', 'job-buddy'];
-export const featuredEntries = featuredSlugs.map((slug) => projectEntries.find((entry) => entry.slug === slug));
