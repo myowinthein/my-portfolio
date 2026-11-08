@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { parseISO, format } from "date-fns";
 import { toast } from "react-toastify";
-import { rssAPIKey, mediumFeedURL, toastOptions } from "../config";
+import { toastOptions } from "../config";
 
 const useAllBlogData = () => {
   const [blogsData, setBlogsData] = useState([]);
@@ -11,8 +11,11 @@ const useAllBlogData = () => {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`https://api.rss2json.com/v1/api.json?rss_url=${mediumFeedURL}&api_key=${rssAPIKey}&count=9`, { signal: controller.signal })
-      .then(res => res.json())
+    fetch('/api/writing', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Writing endpoint returned HTTP ${res.status}`);
+        return res.json();
+      })
       .then(
         (data) => {
           if (!data?.items) {

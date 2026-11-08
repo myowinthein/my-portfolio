@@ -61,7 +61,6 @@ export const emailjsPublicKey = 'qf-Hdel_0um8Wj7YK';
 export const recaptchaSiteKey = '6LcJXnAtAAAAAFpkoXk-BCJevn9CMXoxwjMKXWEY';
 
 // blog
-export const rssAPIKey = 'wsbd0emvqw0uvzb3hthc07qrovqki0jmdmxqs2z6'
 export const mediumFeedURL = 'https://medium.com/feed/@myowinthein/'
 
 // toast

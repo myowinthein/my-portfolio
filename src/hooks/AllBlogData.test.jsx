@@ -7,7 +7,7 @@ vi.mock('react-toastify', () => ({
   toast: { error: vi.fn() },
 }));
 
-const jsonResponse = (data) => ({ json: () => Promise.resolve(data) });
+const jsonResponse = (data) => ({ ok: true, json: () => Promise.resolve(data) });
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn());
@@ -34,6 +34,7 @@ describe('useAllBlogData', () => {
 
     const { result } = renderHook(() => useAllBlogData());
     expect(result.current.isLoading).toBe(true);
+    expect(fetch).toHaveBeenCalledWith('/api/writing', { signal: expect.any(AbortSignal) });
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
@@ -166,6 +167,16 @@ describe('useAllBlogData', () => {
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+    expect(toast.error).toHaveBeenCalledWith('Failed to fetch blogs!', expect.anything());
+  });
+
+  it('shows the existing error message when the writing endpoint returns an HTTP error', async () => {
+    fetch.mockResolvedValueOnce({ ok: false, status: 502 });
+
+    const { result } = renderHook(() => useAllBlogData());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    expect(result.current.blogsData).toEqual([]);
     expect(toast.error).toHaveBeenCalledWith('Failed to fetch blogs!', expect.anything());
   });
 
