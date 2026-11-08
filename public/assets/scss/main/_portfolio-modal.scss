@@ -130,14 +130,6 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             > div {
                 min-width: 0;
             }
-
-            @media (max-width: 479px) {
-                grid-template-columns: minmax(0, 1fr);
-            }
-        }
-
-        .portfolio-preview-field {
-            grid-column: 1 / -1;
         }
 
         .detail-value {
