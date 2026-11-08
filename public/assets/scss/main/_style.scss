@@ -635,6 +635,7 @@ button:focus-visible,
 }
 
 .home .home-details h1 .hero-position {
+  font-weight: 600;
   font-size: min(0.7em, 4.5vw);
   font-size: min(1em, 7cqi);
   line-height: 1.25;
@@ -654,6 +655,11 @@ button:focus-visible,
   line-height: 28px;
 }
 
+.home .home-details p:not(.hero-intro) {
+  color: var(--muted-text-color);
+  font-weight: 400;
+}
+
 .hero-credentials {
   display: flex;
   flex-wrap: wrap;
@@ -663,6 +669,14 @@ button:focus-visible,
 
   @media (min-width: 992px) {
     justify-content: flex-start;
+  }
+
+  @media (max-width: 576px) {
+    gap: 6px;
+  }
+
+  @media (max-width: 374px) {
+    max-width: 200px;
   }
 }
 
@@ -675,6 +689,10 @@ button:focus-visible,
   padding: 3px 12px;
   letter-spacing: 0.03em;
   white-space: nowrap;
+
+  @media (max-width: 576px) {
+    padding-inline: 7px;
+  }
 }
 
 body.light .credential-item {
