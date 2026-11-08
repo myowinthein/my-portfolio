@@ -24,7 +24,7 @@ const Hero = () => {
           />
           <h1 className="poppins-font">
             <span className="d-block text-uppercase">{fullName}</span>
-            <span>{position}</span>
+            <span className="hero-position">{position}</span>
           </h1>
           <div className="hero-credentials open-sans-font">
             {roleTags.map((tag, i) => (

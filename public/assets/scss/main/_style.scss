@@ -592,6 +592,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 }
 
 .home .home-details h1 {
+  container-type: inline-size;
   font-size: 51px;
   line-height: 62px;
   font-weight: 700;
@@ -613,6 +614,13 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 .home .home-details h1 span {
   color: #fff;
   display: block;
+}
+
+.home .home-details h1 .hero-position {
+  font-size: min(0.7em, 4.5vw);
+  font-size: min(1em, 7cqi);
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .home .home-details h6 {
