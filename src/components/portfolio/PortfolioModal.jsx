@@ -9,11 +9,11 @@ import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 const FOCUSABLE = 'button, [href], input, [tabindex]:not([tabindex="-1"])';
 
 const DetailField = ({ iconClass, label, children }) => (
-  <div className="col-6 col-sm-4 mb-3">
-    <span className="detail-label">
-      <i className={`${iconClass} pr-1`}></i>{" "}{label}
-    </span>
-    <span className="ft-wt-600 d-block">{children}</span>
+  <div>
+    <dt className="detail-label">
+      <i className={`${iconClass} pr-1`} aria-hidden="true"></i>{" "}{label}
+    </dt>
+    <dd className="ft-wt-600 detail-value">{children}</dd>
   </div>
 );
 
@@ -181,7 +181,10 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
           )}
 
           <div className="modal__details">
-            <div className="row open-sans-font">
+            <dl className="portfolio-details-grid open-sans-font">
+              <DetailField iconClass="fa-solid fa-user" label="Role">
+                {modalProject.role}
+              </DetailField>
               <DetailField iconClass="fa-solid fa-building" label="Company">
                 {modalProject.company}
               </DetailField>
@@ -190,9 +193,6 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
               </DetailField>
               <DetailField iconClass="fa-solid fa-layer-group" label="Type">
                 {modalProject.productType || "N/A"}
-              </DetailField>
-              <DetailField iconClass="fa-solid fa-user" label="Role">
-                {modalProject.role}
               </DetailField>
               <DetailField iconClass="fa-solid fa-sitemap" label="Category">
                 {modalCategory}
@@ -216,7 +216,7 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
                   "N/A"
                 )}
               </DetailField>
-            </div>
+            </dl>
           </div>
 
         </div>

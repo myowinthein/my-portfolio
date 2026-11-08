@@ -121,9 +121,30 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             color: #fff;
         }
 
+        .portfolio-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px 32px;
+            margin: 0;
+
+            > div {
+                min-width: 0;
+            }
+
+            @media (max-width: 479px) {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .detail-value {
+            margin: 0;
+            line-height: 1.5;
+        }
+
         .detail-label {
             display: block;
             font-size: 11px;
+            font-weight: 400;
             color: var(--muted-text-color);
             margin-bottom: 3px;
             text-transform: uppercase;
