@@ -527,9 +527,11 @@ body.light .header ul.icon-menu li.icon-box:hover i {
 
 /*** Navigation ***/
 .home-details-container {
-  @media (max-width: 991px) {
-    height: 100vh;
-  }
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
 }
 .header {
   position: fixed;
@@ -554,6 +556,9 @@ body.light .header ul.icon-menu li.icon-box:hover i {
     display: block;
     background: #2b2a2a;
     padding: 8px;
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    padding-left: max(8px, env(safe-area-inset-left));
     z-index: 10;
 
     ul.icon-menu {
@@ -714,7 +719,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   font-weight: 700;
   margin: 18px 0 10px;
   position: relative;
-  white-space: nowrap
+  overflow-wrap: anywhere;
 }
 
 .home .home-details h1:before {
@@ -1778,9 +1783,15 @@ h4.info-title {
 }
 
 @media (min-width: 992px) {
-  .home .home-details-container {
-    width: 100%;
-    height: 100vh;
+  .home .home-details {
+    padding: 40px 110px 40px 40px;
+  }
+
+  .tab-panel_list > .portfolio,
+  .tab-panel_list > .about,
+  .tab-panel_list > .blog,
+  .tab-panel_list > .contact {
+    padding: 0 110px 0 30px;
   }
 
   body.home {
@@ -1804,7 +1815,12 @@ h4.info-title {
   }
 
   .home .home-details {
-    padding: 0;
+    padding: 72px 24px 24px;
+  }
+
+  .contact .contactform input,
+  .contact .contactform textarea {
+    font-size: 16px;
   }
 
   .main-img-mobile {
@@ -2081,7 +2097,7 @@ h4.info-title {
     height: 230px;
   }
   .title-section {
-    padding: 40px 15px;
+    padding: 80px 15px 40px;
   }
   .home .home-details h1 {
     font-size: 29px;
@@ -2209,7 +2225,7 @@ h4.info-title {
 .tab-panel_list {
   overflow: hidden;
   @media screen and (max-width: 991px) {
-    padding-bottom: 60px;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
 

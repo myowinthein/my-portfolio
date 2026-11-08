@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomeDark from '../../pages/home-dark';
@@ -16,6 +16,14 @@ vi.mock('../../hooks/useData', () => ({
 }));
 
 describe('HomeDark', () => {
+  beforeEach(() => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('renders a tab for every menu item', () => {
     render(<HomeDark />);
     Object.values(menuLabels).forEach((label) => {
@@ -30,6 +38,16 @@ describe('HomeDark', () => {
     await user.click(screen.getByRole('tab', { name: menuLabels.work }));
 
     expect(screen.getByText('selected')).toBeInTheDocument();
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
+  });
+
+  it('preserves the scroll position when selecting the current section', async () => {
+    const user = userEvent.setup();
+    render(<HomeDark />);
+
+    await user.click(screen.getByRole('tab', { name: menuLabels.home }));
+
+    expect(window.scrollTo).not.toHaveBeenCalled();
   });
 
   it('shows the Contact tab content, including Address and Social', async () => {

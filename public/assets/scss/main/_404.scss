@@ -12,7 +12,9 @@
   }
   .hero {
     width: 100%;
-    height: 100vh;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 24px;
     position: relative;
     display: flex;
     align-items: center;

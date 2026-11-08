@@ -32,6 +32,11 @@ const TabTitle = ({ bg, children }) => (
 
 const HomeDark = () => {
   const [nyoScene, setNyoScene] = useState(0);
+  const handleTabSelect = (index, previousIndex) => {
+    if (index === previousIndex) return;
+    setNyoScene(index);
+    window.scrollTo(0, 0);
+  };
   return (
     <Wrapper>
       <SEO pageTitle={`${firstName} ${lastName}`} />
@@ -39,12 +44,12 @@ const HomeDark = () => {
       <div className="yellow">
         <SwitchDark />
         {/* End Switcher */}
-        <Tabs onSelect={setNyoScene}>
+        <Tabs onSelect={handleTabSelect}>
           <div className="header">
             <TabList className=" icon-menu  revealator-slideup revealator-once revealator-delay1">
               {menuItem.map((item) => (
-                <Tab className="icon-box" key={item.menuName}>
-                  <i className={`fa ${item.icon}`}></i>
+                <Tab className="icon-box" key={item.menuName} aria-label={item.menuName}>
+                  <i className={`fa ${item.icon}`} aria-hidden="true"></i>
                   <span>{item.menuName}</span>
                 </Tab>
               ))}
@@ -95,7 +100,7 @@ const HomeDark = () => {
                 data-aos-duration="1200"
               >
                 {/*  Articles Starts  */}
-                <div className="row pb-50">
+                <div className="pb-50">
                   <Blog />
                 </div>
                 {/* Articles Ends */}

@@ -26,6 +26,7 @@ $mbl-port: 30em; //480px / 16px = 30em
 $mbl-small: 23.75em; //380px / 16px = 23.75em
 .modal_portfolio {
     height: 100vh;
+    height: 100dvh;
     width: 100%;
     position: fixed;
     top: 0;
@@ -38,6 +39,7 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         top: 0;
         left: 0;
         height: 100vh;
+        height: 100dvh;
         width: 100%;
         background-color: rgba(0, 0, 0, 0.9);
         z-index: 3;

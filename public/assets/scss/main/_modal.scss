@@ -28,6 +28,7 @@
   .box_inner {
     height: 75vh;
     width: 750px;
+    max-width: calc(100vw - 96px);
     overflow-y: auto;
 
     @media (max-width: 1400px) {
@@ -83,6 +84,7 @@
 
     .box_inner {
       width: 100% !important;
+      max-width: none;
       height: 100%;
       box-sizing: border-box;
       overflow-y: auto;
