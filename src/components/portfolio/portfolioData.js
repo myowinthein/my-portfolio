@@ -136,8 +136,8 @@ const PortfolioData = [
         'productType': 'Multi-sided Marketplace',
         'role': 'Technical Lead',
         'description': [
-          `StudyMe is an international student recruitment and enrollment platform connecting students, education agencies, and partner institutions. Students create academic profiles, discover eligible programs, and progress through a structured application pipeline. Universities search and engage prospective students, while agencies manage applications on behalf of clients. The platform also includes a school management module powered by the Wellspring International institution database, with companion iOS and Android apps. Institutional access is subscription-based via Stripe and Square.`,
-          `As Technical Lead, I owned the backend API and platform architecture. The system is a headless Laravel 7 REST API with JWT authentication and seven role-based access levels. It uses PostgreSQL as the primary database and MySQL as a read-only source for the Wellspring catalogue. Integrations include HubSpot CRM, AWS S3, AWS SQS, Stripe, ELSA, and VTest. The platform was deployed on AWS Elastic Beanstalk with GitHub Actions powering staging and production releases.`
+          `StudyMe is an international student recruitment platform connecting students, education agencies, and universities. Students build academic profiles and discover eligible programs, agencies manage applications for their clients, and universities find and engage prospective students. The platform also supports school management and companion iOS and Android apps.`,
+          `As Technical Lead, I owned the backend API and platform architecture, building a headless Laravel API with JWT authentication and seven role-based access levels. PostgreSQL stores the platform’s data, while a read-only MySQL connection supplies the Wellspring institution catalogue. I integrated CRM, payments, and assessment services, with deployment on AWS Elastic Beanstalk and GitHub Actions pipelines for staging and production.`
         ],
         'banner': studymeBan,
         'media': [
