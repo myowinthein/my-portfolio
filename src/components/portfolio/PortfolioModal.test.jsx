@@ -29,6 +29,21 @@ describe('PortfolioModal', () => {
     expect(screen.getAllByText('N/A')).toHaveLength(3); // industry, type, preview
     expect(screen.getByText('First paragraph.')).toBeInTheDocument();
     expect(screen.getByText('Second paragraph.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'My contribution' })).toBeInTheDocument();
+  });
+
+  it('focuses the project title in a header outside the scrolling body', () => {
+    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={vi.fn()} />);
+    const title = screen.getByRole('heading', { name: 'Job Buddy' });
+    expect(title).toHaveFocus();
+    expect(title.closest('.portfolio-modal-header')).not.toBeNull();
+    expect(title.closest('.modal__body')).toBeNull();
+    expect(screen.getByAltText('close icon').closest('.modal__body')).toBeNull();
+  });
+
+  it('omits the contribution section when there is only a context paragraph', () => {
+    render(<PortfolioModal modalCategory="SaaS" modalProject={{ ...baseProject, description: ['First paragraph.'] }} setGetModal={vi.fn()} />);
+    expect(screen.queryByRole('heading', { name: 'My contribution' })).not.toBeInTheDocument();
   });
 
   it('renders preview links joined with a separator when present', () => {

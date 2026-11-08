@@ -54,21 +54,14 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         left: 50%;
         transform: translate(-50%, -50%);
         background-color: #1E2D2F;
-        padding: 1rem 2rem;
+        padding: 0;
         border-radius: 1rem;
         z-index: 5;
-
-        // Cap height so the modal never overflows the viewport and the close
-        // button (top: -52px above the box) always remains reachable.
-        // 120px headroom → modal top sits ~60px from the viewport edge,
-        // keeping the close button at ~8px from the top.
-        // Horizontal padding is moved to modal__body so the scrollbar sits
-        // flush with the modal's right inner edge instead of 2rem inset.
-        @media (min-width: 768px) {
-            max-height: calc(100vh - 120px);
-            padding-left: 0;
-            padding-right: 0;
-        }
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 64px);
+        max-height: calc(100dvh - 64px);
+        overflow: hidden;
 
         @media (max-width: 767px) {
             top: 0;
@@ -76,53 +69,51 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             width: 100%;
             max-width: 100%;
             height: 100%;
+            max-height: 100%;
             transform: none;
             border-radius: 0;
-            padding: 0;
-            overflow: hidden;
         }
+    }
+
+    .portfolio-modal-header {
+        flex-shrink: 0;
+        padding: 20px 76px 20px 50px;
 
         h2 {
             color: var(--main-primary-color);
             text-transform: uppercase;
-            padding: 10px 0 20px;
             font-weight: 700;
-            text-align: center;
-            font-size: 31px;
+            text-align: left;
+            font-size: 26px;
+            line-height: 1.35;
             margin: 0;
-            @media (max-width: 767px) {
+            overflow-wrap: anywhere;
+
+            &:focus {
+                outline: none;
+            }
+        }
+
+        @media (max-width: 767px) {
+            padding: calc(16px + env(safe-area-inset-top, 0px)) 72px 16px 16px;
+
+            h2 {
                 font-size: 22px;
             }
         }
     }
 
     .modal__body {
-        height: auto !important;    // prevent .react-tabs__tab-panel div { height: 100% }
-        border-radius: 0 !important; // prevent .react-tabs__tab-panel div { border-radius: 1rem }
-
-        > div {
-            height: auto !important;
-            border-radius: 0 !important;
-        }
-
-        // 2rem in max-height = modal__content's 1rem top + 1rem bottom padding.
-        // Horizontal padding lives here (not on modal__content) so the scrollbar
-        // reaches the modal's right inner edge rather than being inset by 2rem.
-        @media (min-width: 768px) {
-            overflow-y: auto;
-            max-height: calc(100vh - 120px - 2rem);
-            padding-left: 50px;
-            padding-right: 50px;
-        }
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 50px 24px;
 
         @media (max-width: 767px) {
-            height: 100% !important;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            box-sizing: border-box;
-            padding: calc(env(safe-area-inset-top, 0px) + 56px) 16px calc(60px + env(safe-area-inset-bottom, 0px));
+            padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px));
         }
     }
+
     .modal__details {
         margin-bottom: 20px;
         overflow-wrap: anywhere;
@@ -150,7 +141,8 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         width: 100%;
         position: relative;
         aspect-ratio: 16 / 10;
-        max-height: 420px;
+        max-height: min(360px, 40vh);
+        max-height: min(360px, 40dvh);
         border-radius: 10px;
         overflow: hidden;
         background: #1E2D2F;
@@ -185,24 +177,18 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
     }
     .close-modal {
         position: absolute;
-        top: -40px;
-        right: -40px;
-        background-color: transparent;
-        height: 45px;
-        width: 45px;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        right: 16px;
+        background: var(--control-background);
+        height: 44px;
+        width: 44px;
+        padding: 8px;
+        z-index: 6;
         border-radius: 50%;
         display: flex;
         justify-content: center;
         align-items: center;
         cursor: pointer;
-
-        @media (max-width: 767px) {
-            top: calc(env(safe-area-inset-top, 0px) + 8px);
-            right: 16px;
-            width: 36px;
-            height: 36px;
-            z-index: 6;
-        }
 
         img {
             @include img-size;
@@ -243,7 +229,14 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
     }
 
     .portfolio-contribution {
-        margin: 24px 0 32px;
+        margin: 28px 0 32px;
+
+        h3 {
+            margin: 0 0 12px;
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
     }
 
     .portfolio-gallery-count {

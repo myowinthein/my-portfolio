@@ -23,6 +23,7 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
   const videoRefs = useRef([]);
   const isFirstPlayback = useRef(true);
   const modalContentRef = useRef(null);
+  const titleRef = useRef(null);
   const closeButtonRef = useRef(null);
   const imageTriggerRef = useRef(null);
 
@@ -65,7 +66,7 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
 
   useEffect(() => {
     const previousFocus = document.activeElement;
-    closeButtonRef.current?.focus();
+    titleRef.current?.focus({ preventScroll: true });
     return () => {
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
@@ -144,9 +145,11 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={CloseImg.src} alt="close icon" />
         </button>
+        <header className="portfolio-modal-header" hidden={Boolean(enlargedImage)}>
+          <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
+        </header>
         <div className="modal__body" hidden={Boolean(enlargedImage)}>
         <div>
-          <h2 id="portfolio-modal-title" className="heading mb-2">{modalProject.product}</h2>
 
           {modalProject.description[0] && (
             <p className="modal__description portfolio-context">{modalProject.description[0]}</p>
@@ -168,11 +171,14 @@ const PortfolioModal = ({ modalCategory, modalProject, setGetModal }) => {
             </div>
           )}
 
-          <div className="modal__description portfolio-contribution">
-            {modalProject.description.slice(1).map((text, index) => (
-              <p key={index}>{text}</p>
-            ))}
-          </div>
+          {modalProject.description.length > 1 && (
+            <section className="modal__description portfolio-contribution" aria-labelledby="portfolio-contribution-title">
+              <h3 id="portfolio-contribution-title">My contribution</h3>
+              {modalProject.description.slice(1).map((text, index) => (
+                <p key={index}>{text}</p>
+              ))}
+            </section>
+          )}
 
           <div className="modal__details">
             <div className="row open-sans-font">
