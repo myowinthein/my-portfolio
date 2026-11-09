@@ -1229,9 +1229,10 @@ body.light .edu-row {
     margin: 0;
     object-fit: contain;
   }
-
-  &--light { background-color: #eef3f4; }
 }
+
+.skill-group .skill-logo__monochrome { filter: brightness(0) invert(1); }
+body.light .skill-group .skill-logo__monochrome { filter: none; }
 
 .skill-crown-badge {
   position: absolute;
@@ -1258,8 +1259,6 @@ body.light .skill-crown-badge { color: #85610d; }
     transform: translateY(-2px);
     background-color: var(--control-hover-background);
   }
-
-  .skill-item:hover .skill-logo--light { background-color: #fff; }
 }
 
 @media (prefers-reduced-motion: reduce) {

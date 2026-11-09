@@ -21,13 +21,15 @@ const Skills = ({skillSets}) => {
                   key={skill.name}
                   style={{ "--skill-icon-scale": skill.iconScale || 1 }}
                 >
-                  <div className={`pLogo skill-logo${skill.lightSurface ? " skill-logo--light" : ""}`}>
+                  <div className="pLogo skill-logo">
                     {skill.core && (
                       <span className="skill-crown-badge" role="img" aria-label="Primary expertise" title="Primary expertise">
                         <i className="fa-solid fa-crown" aria-hidden="true"></i>
                       </span>
                     )}
-                    {skill.icon && <Image src={skill.icon} alt="" />}
+                    {skill.icon && (
+                      <Image src={skill.icon} alt="" className={skill.darkMonochrome ? "skill-logo__monochrome" : undefined} />
+                    )}
                   </div>
                   <small className="open-sans-font skill-name">{skill.name}</small>
                 </li>
