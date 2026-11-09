@@ -133,8 +133,9 @@ const Blog = () => {
             </div>
           ))}
           {hasMoreArticles && (
-            <div className="col-12 justify-content-center">
+            <div className="col-12 d-flex justify-content-center">
               <button type="button" className="writing-load-more" onClick={showRemainingArticles}>
+                <i className="fa fa-chevron-down" aria-hidden="true"></i>
                 Load more
               </button>
             </div>
