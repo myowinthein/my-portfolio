@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PortfolioModal from './PortfolioModal';
 
@@ -133,18 +133,18 @@ describe('PortfolioModal', () => {
     expect(screen.getByText('1 / 1')).toBeInTheDocument();
   });
 
-  it('closes an enlarged image before the project and restores focus to its trigger', async () => {
+  it('closes expanded media before the project and returns focus to the shared expand button', async () => {
     const user = userEvent.setup();
     const closeProject = vi.fn();
     render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={closeProject} />);
     const enlarge = screen.getByRole('button', { name: 'Enlarge image' });
     await user.click(enlarge);
-    expect(screen.getByRole('button', { name: 'Close image' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Close media' })).toHaveFocus();
     expect(document.querySelector('.modal_portfolio--image-expanded img')).toHaveAttribute('src', '/media/1.webp');
 
     await user.keyboard('{Escape}');
     expect(document.querySelector('.modal_portfolio--image-expanded')).toBeNull();
-    expect(enlarge).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Expand media' })).toHaveFocus();
     expect(closeProject).not.toHaveBeenCalled();
     await user.keyboard('{Escape}');
     expect(closeProject).toHaveBeenCalledWith(false);
@@ -154,9 +154,11 @@ describe('PortfolioModal', () => {
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
     render(<PortfolioModal modalCategory="SaaS" modalProject={{ ...baseProject, media: [{ type: 'video', url: '/demo.mp4' }] }} setGetModal={vi.fn()} />);
     const video = document.querySelector('video');
+    fireEvent.volumeChange(video); // Browsers emit this when the initial muted prop is applied.
+    Object.defineProperty(video, 'readyState', { configurable: true, value: 1 });
+    fireEvent.loadedMetadata(video);
     expect(video).toHaveAttribute('controls');
     expect(video).toHaveAttribute('playsinline');
-    expect(video).toHaveAttribute('autoplay');
     expect(video.muted).toBe(true);
     expect(play).toHaveBeenCalled();
     play.mockRestore();

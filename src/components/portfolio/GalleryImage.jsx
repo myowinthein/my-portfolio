@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const FIT = { scale: 1, x: 0, y: 0 };
 
-export default function GalleryImage({ src, alt, expanded, active, buttonRef, onExpand }) {
+export default function GalleryImage({ src, alt, expanded, active, onExpand }) {
   const [view, setView] = useState(FIT);
   const drag = useRef(null);
   const dragged = useRef(false);
@@ -24,7 +24,6 @@ export default function GalleryImage({ src, alt, expanded, active, buttonRef, on
 
   return (
     <button
-      ref={buttonRef}
       type="button"
       className={`portfolio-image-preview${zoomed ? ' is-zoomed' : ''}`}
       aria-label="Enlarge image"
@@ -62,7 +61,6 @@ export default function GalleryImage({ src, alt, expanded, active, buttonRef, on
     >
       <Image src={src} alt={alt} sizes={expanded ? '100vw' : '(max-width: 1023px) 100vw, 560px'}
         style={{ transform: zoomed ? `translate(${view.x}px, ${view.y}px) scale(${view.scale})` : undefined }} />
-      {!expanded && <i className="fa fa-expand portfolio-image-enlarge" aria-hidden="true"></i>}
     </button>
   );
 }

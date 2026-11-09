@@ -1,15 +1,15 @@
 import React, { forwardRef, useImperativeHandle } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PortfolioModal from './PortfolioModal';
 
-const slider = vi.hoisted(() => ({ props: null, goTo: vi.fn() }));
+const slider = vi.hoisted(() => ({ props: null, goTo: vi.fn(), renderIndex: null }));
 vi.mock('@rcaferati/react-awesome-slider', () => ({
   default: forwardRef(function Slider(props, ref) {
     slider.props = props;
     useImperativeHandle(ref, () => ({ goTo: slider.goTo }));
-    return <div>{props.children}</div>;
+    return <div>{slider.renderIndex === null ? props.children : props.children[slider.renderIndex]}</div>;
   }),
 }));
 
@@ -20,7 +20,16 @@ const project = {
     { type: 'image', url: '/three.webp' }, { type: 'image', url: '/four.webp' }],
 };
 
-afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); slider.goTo.mockReset(); });
+let readyState;
+beforeEach(() => {
+  readyState = vi.spyOn(HTMLMediaElement.prototype, 'readyState', 'get').mockReturnValue(1);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  slider.goTo.mockReset();
+  slider.renderIndex = null;
+});
 
 describe('project gallery interactions', () => {
   it('pauses outgoing audio at transition start and starts only the incoming video, muted, at the end', () => {
@@ -31,10 +40,11 @@ describe('project gallery interactions', () => {
     const [first, second] = document.querySelectorAll('video');
     first.muted = false;
     first.currentTime = 12;
+    Object.defineProperty(first, 'paused', { configurable: true, value: false });
     play.mockClear();
     act(() => slider.props.onTransitionStart());
     expect(pause.mock.contexts).toContain(first);
-    expect(first.currentTime).toBe(0);
+    expect(first.currentTime).toBe(12);
     act(() => vi.advanceTimersByTime(650));
     expect(play).not.toHaveBeenCalled();
     act(() => slider.props.onTransitionEnd({ currentIndex: 1 }));
@@ -52,8 +62,8 @@ describe('project gallery interactions', () => {
     render(<PortfolioModal modalProject={project} setGetModal={close} />);
     act(() => slider.props.onTransitionStart());
     act(() => slider.props.onTransitionEnd({ currentIndex: 2 }));
-    await user.click(screen.getAllByRole('button', { name: 'Enlarge image' })[0]);
-    expect(screen.getByRole('button', { name: 'Close image' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Expand media' }));
+    expect(screen.getByRole('button', { name: 'Close media' })).toHaveFocus();
     const next = screen.getByRole('button', { name: 'next' });
     await user.click(next);
     expect(slider.goTo).toHaveBeenLastCalledWith({ index: 3, direction: true });
@@ -65,9 +75,70 @@ describe('project gallery interactions', () => {
     expect(slider.goTo).toHaveBeenLastCalledWith({ index: 0, direction: true });
     await user.keyboard('{Escape}');
     expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: 'Enlarge image' })[1]).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Expand media' })).toHaveFocus();
     expect(screen.getByText('4 / 4')).toBeInTheDocument();
     expect(close).not.toHaveBeenCalled();
+  });
+
+  it('respects a manual pause before the initial playback retry', () => {
+    vi.useFakeTimers();
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+    render(<PortfolioModal modalProject={project} setGetModal={vi.fn()} />);
+    fireEvent.pause(document.querySelector('video'));
+    play.mockClear();
+    act(() => vi.advanceTimersByTime(650));
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('restores video state after its slide unmounts, including a manual pause and delayed metadata', async () => {
+    const user = userEvent.setup();
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+    slider.renderIndex = 0;
+    render(<PortfolioModal modalProject={project} setGetModal={vi.fn()} />);
+    const first = document.querySelector('video');
+    first.currentTime = 12;
+    first.muted = false;
+    first.volume = 0.4;
+    first.playbackRate = 1.5;
+    Object.defineProperty(first, 'paused', { configurable: true, value: false });
+    act(() => slider.props.onTransitionStart());
+    slider.renderIndex = 1;
+    act(() => slider.props.onTransitionEnd({ currentIndex: 1 }));
+    expect(first).not.toBeInTheDocument();
+
+    const second = document.querySelector('video');
+    second.currentTime = 8;
+    fireEvent.pause(second);
+    act(() => slider.props.onTransitionStart());
+    readyState.mockReturnValue(0);
+    slider.renderIndex = 0;
+    play.mockClear();
+    act(() => slider.props.onTransitionEnd({ currentIndex: 0 }));
+    const resumed = document.querySelector('video');
+    fireEvent.volumeChange(resumed);
+    expect(play).not.toHaveBeenCalled();
+    readyState.mockReturnValue(1);
+    fireEvent.loadedMetadata(resumed);
+    expect(resumed.currentTime).toBe(12);
+    expect(resumed.muted).toBe(false);
+    expect(resumed.volume).toBe(0.4);
+    expect(resumed.playbackRate).toBe(1.5);
+    expect(play.mock.contexts).toEqual([resumed]);
+
+    await user.click(screen.getByRole('button', { name: 'Expand media' }));
+    expect(screen.getByRole('button', { name: 'Collapse media' })).toBeInTheDocument();
+    expect(document.querySelector('video')).toBe(resumed);
+    await user.click(screen.getByRole('button', { name: 'Collapse media' }));
+    expect(resumed.currentTime).toBe(12);
+    expect(play).toHaveBeenCalledTimes(1);
+
+    Object.defineProperty(resumed, 'paused', { configurable: true, value: false });
+    act(() => slider.props.onTransitionStart());
+    slider.renderIndex = 1;
+    play.mockClear();
+    act(() => slider.props.onTransitionEnd({ currentIndex: 1 }));
+    expect(document.querySelector('video').currentTime).toBe(8);
+    expect(play).not.toHaveBeenCalled();
   });
 
   it('zooms an expanded image, pans within its bounds, and resets zoom on return', async () => {

@@ -22,15 +22,62 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
   const [transitioning, setTransitioning] = useState(false);
   const sliderRef = useRef(null);
   const videoRefs = useRef([]);
-  const imageRefs = useRef([]);
-  const previousSlideRef = useRef(null);
+  const videoStates = useRef([]);
+  const transitionInProgress = useRef(false);
+  const expandButtonRef = useRef(null);
   const playbackTimer = useRef(null);
   const isFirstPlayback = useRef(true);
   const modalContentRef = useRef(null);
   const titleRef = useRef(null);
   const closeButtonRef = useRef(null);
-  const imageTriggerRef = useRef(null);
   const wasExpanded = useRef(false);
+
+  const rememberVideo = useCallback((video, index) => {
+    videoStates.current[index] = {
+      currentTime: video.currentTime,
+      paused: video.paused,
+      muted: video.muted,
+      volume: video.volume,
+      playbackRate: video.playbackRate,
+    };
+  }, []);
+
+  const restoreVideo = useCallback((index) => {
+    const video = videoRefs.current[index];
+    if (!video || video.readyState < 1 || transitionInProgress.current) return;
+
+    const saved = videoStates.current[index];
+    if (saved) {
+      video.currentTime = saved.currentTime;
+      video.muted = saved.muted;
+      video.volume = saved.volume;
+      video.playbackRate = saved.playbackRate;
+    } else {
+      video.muted = true;
+    }
+
+    if (saved?.paused) return;
+    video.play().catch(() => {});
+    if (isFirstPlayback.current) {
+      isFirstPlayback.current = false;
+      // Retry after the entrance animation, while respecting a manual pause.
+      playbackTimer.current = setTimeout(() => {
+        if (
+          !transitionInProgress.current &&
+          !videoStates.current[index]?.paused &&
+          videoRefs.current[index] === video
+        ) {
+          video.play().catch(() => {});
+        }
+      }, 600);
+    }
+  }, []);
+
+  const trackVideo = useCallback((event, index) => {
+    if (!transitionInProgress.current && index === activeIndex) {
+      rememberVideo(event.currentTarget, index);
+    }
+  }, [activeIndex, rememberVideo]);
 
   const slides = useMemo(() => (modalProject.media || []).map((media, index) => (
     <div key={typeof media.url === 'string' ? media.url : media.url.src}>
@@ -40,27 +87,28 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
           alt={modalProject.product}
           expanded={expanded}
           active={index === activeIndex}
-          buttonRef={(element) => { imageRefs.current[index] = element; }}
-          onExpand={(event) => {
-            imageTriggerRef.current = event.currentTarget;
-            setExpanded(true);
-          }}
+          onExpand={() => setExpanded(true)}
         />
       ) : (
         <video
           ref={(element) => { videoRefs.current[index] = element; }}
           controls
-          autoPlay={index === activeIndex && !transitioning}
+          controlsList="nofullscreen"
           playsInline
           muted
           loop
           preload="metadata"
+          onLoadedMetadata={() => {
+            if (index === activeIndex) restoreVideo(index);
+          }}
+          onPlay={(event) => trackVideo(event, index)}
+          onPause={(event) => trackVideo(event, index)}
         >
           <source src={media.url} type="video/mp4" />
         </video>
       )}
     </div>
-  )), [modalProject, expanded, activeIndex, transitioning]);
+  )), [modalProject, expanded, activeIndex, restoreVideo, trackVideo]);
 
   useBodyScrollLock();
   const handleClose = useCallback(() => {
@@ -73,7 +121,6 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
     videoRefs.current.forEach((video) => {
       if (!video) return;
       video.pause();
-      video.currentTime = 0;
     });
   }, []);
 
@@ -95,12 +142,8 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
     if (wasExpanded.current === expanded) return;
     wasExpanded.current = expanded;
     if (expanded) closeButtonRef.current?.focus();
-    else if (imageTriggerRef.current) {
-      const target = imageRefs.current[activeIndex] || previousSlideRef.current || titleRef.current;
-      target?.focus({ preventScroll: true });
-      imageTriggerRef.current = null;
-    }
-  }, [expanded, activeIndex]);
+    else expandButtonRef.current?.focus({ preventScroll: true });
+  }, [expanded]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -130,18 +173,9 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
 
   useEffect(() => {
     if (transitioning) return;
-    const video = videoRefs.current[activeIndex];
-    if (!video) return;
-
-    video.muted = true;
-    video.play().catch(() => {});
-    if (isFirstPlayback.current) {
-      isFirstPlayback.current = false;
-      // Retry once after the slider entrance settles for iOS Safari.
-      playbackTimer.current = setTimeout(() => video.play().catch(() => {}), 600);
-    }
+    restoreVideo(activeIndex);
     return () => clearTimeout(playbackTimer.current);
-  }, [activeIndex, transitioning]);
+  }, [activeIndex, transitioning, restoreVideo]);
 
   useEffect(() => pauseVideos, [pauseVideos]);
 
@@ -166,7 +200,7 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
         <button
           ref={closeButtonRef}
           className="close-modal"
-          aria-label={expanded ? 'Close image' : undefined}
+          aria-label={expanded ? 'Close media' : undefined}
           onClick={handleClose}
         >
           <svg
@@ -214,22 +248,44 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
                       fillParent
                       bullets={false}
                       buttons={false}
-                      onTransitionStart={() => { pauseVideos(); setTransitioning(true); }}
-                      onTransitionEnd={({ currentIndex }) => { setActiveIndex(currentIndex); setTransitioning(false); }}
+                      onTransitionStart={() => {
+                        const currentVideo = videoRefs.current[activeIndex];
+                        if (currentVideo) rememberVideo(currentVideo, activeIndex);
+                        transitionInProgress.current = true;
+                        pauseVideos();
+                        setTransitioning(true);
+                      }}
+                      onTransitionEnd={({ currentIndex }) => {
+                        transitionInProgress.current = false;
+                        setActiveIndex(currentIndex);
+                        setTransitioning(false);
+                      }}
                     >
                       {slides}
                     </AwesomeSlider>
                   </figure>
                   <div className="portfolio-gallery-controls">
-                    {slides.length > 1 && <button type="button" ref={previousSlideRef} className="portfolio-gallery-arrow" aria-label="previous"
+                    {slides.length > 1 && <button type="button" className="portfolio-gallery-arrow portfolio-gallery-arrow--previous" aria-label="previous"
                       aria-disabled={transitioning} onClick={() => navigate(-1)}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
                     </button>}
                     <div className="portfolio-gallery-count" aria-live="polite" aria-atomic="true">{activeIndex + 1} / {slides.length}</div>
-                    {slides.length > 1 && <button type="button" className="portfolio-gallery-arrow" aria-label="next"
+                    {slides.length > 1 && <button type="button" className="portfolio-gallery-arrow portfolio-gallery-arrow--next" aria-label="next"
                       aria-disabled={transitioning} onClick={() => navigate(1)}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
                     </button>}
+                    <button
+                      ref={expandButtonRef}
+                      type="button"
+                      className="portfolio-gallery-expand"
+                      aria-label={expanded ? 'Collapse media' : 'Expand media'}
+                      aria-expanded={expanded}
+                      onClick={() => setExpanded((current) => !current)}
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d={expanded ? 'M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6' : 'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6'} />
+                      </svg>
+                    </button>
                   </div>
                 </div>
               )}

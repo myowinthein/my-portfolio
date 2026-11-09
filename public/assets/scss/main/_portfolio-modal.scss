@@ -365,7 +365,11 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         }
     }
 
+    .portfolio-gallery { position: relative; }
+
     .portfolio-gallery-controls {
+        position: relative;
+        padding: 0 48px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -382,7 +386,8 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         text-align: center;
     }
 
-    .portfolio-gallery-arrow {
+    .portfolio-gallery-arrow,
+    .portfolio-gallery-expand {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -434,19 +439,16 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         img { user-select: none; }
     }
 
-    .portfolio-image-enlarge {
+    .portfolio-gallery-expand {
         position: absolute;
-        right: 12px;
-        top: 12px;
-        padding: 8px;
-        border-radius: 6px;
-        background: var(--control-background);
-        color: var(--control-text-color);
-        font-size: 16px;
+        right: 0;
+        top: 0;
     }
 
     .modal__img video {
         object-fit: contain;
+
+        &::-webkit-media-controls-fullscreen-button { display: none; }
     }
 
     .awssld button:focus-visible {
@@ -497,7 +499,32 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             background: transparent;
         }
 
-        .portfolio-gallery-controls { flex-shrink: 0; }
+        .portfolio-gallery-controls {
+            position: static;
+            flex-shrink: 0;
+        }
+
+        .portfolio-gallery-expand {
+            top: auto;
+            bottom: 0;
+        }
+
+        .portfolio-gallery-arrow {
+            position: absolute;
+            top: calc(50% - 26px);
+            transform: translateY(-50%);
+            z-index: 4;
+            background: var(--control-background);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .portfolio-gallery-arrow--previous { left: 12px; }
+        .portfolio-gallery-arrow--next { right: 12px; }
+
+        @media (max-width: 767px) {
+            .portfolio-gallery-arrow--previous { left: 4px; }
+            .portfolio-gallery-arrow--next { right: 4px; }
+        }
     }
 
 }
