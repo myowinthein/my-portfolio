@@ -37,7 +37,8 @@ describe('useAllBlogData', () => {
     expect(post.id).toBe('post-1');
     expect(post.link).toBe('post-1');
     expect(post.title).toBe('My Post');
-    expect(post.tag).toBe('Backend, AWS');
+    expect(post.tags).toEqual(['Backend', 'AWS']);
+    expect(post.date).toBe('5 Mar 2026 · 12:00 PM');
     expect(post.description).toBe('<p>Hello world</p>');
     expect(post.preview).toBe('Hello world');
   });
@@ -204,17 +205,15 @@ describe('useAllBlogData', () => {
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.blogsData[0].preview).toBe('Intro & scope');
-    expect(result.current.blogsData[0].bodyPreview).toBe('Read this.');
   });
 
-  it('uses a separate body paragraph when the opening paragraph is already the preview', async () => {
+  it('preserves the publication instant when the feed includes a timezone offset', async () => {
     fetch.mockResolvedValueOnce(jsonResponse({ items: [{
-      guid: 'paragraphs', description: '<p>Opening paragraph.</p><p>Body <strong>extract</strong>.</p>',
+      guid: 'zoned', pubDate: '2026-03-05T12:00:00+07:00', description: '<p>Body</p>',
     }] }));
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.blogsData[0].preview).toBe('Opening paragraph.');
-    expect(result.current.blogsData[0].bodyPreview).toBe('Body extract.');
+    expect(result.current.blogsData[0].dateTime).toBe('2026-03-05T05:00:00.000Z');
   });
 
   it('recovers from a failed request through retry', async () => {

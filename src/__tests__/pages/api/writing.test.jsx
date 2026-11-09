@@ -64,7 +64,7 @@ describe('/api/writing', () => {
       guid: 'https://medium.com/p/story',
       title: 'မြန်မာစာ & RSS',
       author: 'Martin',
-      pubDate: '2026-03-05 12:00:00',
+      pubDate: '2026-03-05T12:00:00.000Z',
       categories: ['Backend', 'AWS'],
       description: '<p>Hello &amp; welcome</p><img src="https://example.com/cover.png">',
     }] });

@@ -32,7 +32,7 @@ describe('Blog', () => {
       blogsData: [
         {
           id: '1', title: 'Post One', preview: 'Preview one', img: '/a.png',
-          bodyPreview: 'An extract from the article body.',
+          date: '5 Mar 2026 · 12:00 PM', dateTime: '2026-03-05T12:00:00Z',
         },
         { id: '2', title: 'Post Two', preview: 'Preview two', img: '/b.png' },
       ],
@@ -41,7 +41,7 @@ describe('Blog', () => {
     expect(screen.getByText('Post One')).toBeInTheDocument();
     expect(screen.getByText('Post Two')).toBeInTheDocument();
     expect(screen.getByText('Preview one')).toBeInTheDocument();
-    expect(screen.getByText('An extract from the article body.')).toBeInTheDocument();
+    expect(screen.getByText('5 Mar 2026 · 12:00 PM')).toHaveAttribute('datetime', '2026-03-05T12:00:00Z');
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Medium' })).toBeInTheDocument();
   });
@@ -134,8 +134,8 @@ describe('Blog', () => {
       singleData: {
         title: 'My Post',
         author: 'Martin',
-        date: '5 March 2026, 12:00 PM',
-        tag: 'Backend',
+        date: '5 Mar 2026 · 12:00 PM',
+        tags: ['Backend', 'AWS'],
         description: '<p>Hello</p>',
         link: 'https://myowinthein.medium.com/my-post',
       },

@@ -123,8 +123,10 @@ const Blog = () => {
                   <div className="entry-content open-sans-font">
                     <p>{item?.preview}</p>
                   </div>
-                  {item.bodyPreview && (
-                    <p className="post-body-preview open-sans-font">{item.bodyPreview}</p>
+                  {item.date && (
+                    <time className="post-published open-sans-font" dateTime={item.dateTime}>
+                      {item.date}
+                    </time>
                   )}
                 </div>
               </article>
@@ -173,38 +175,35 @@ const Blog = () => {
               <header className="article-header">
                 <h1 id={titleId} ref={titleRef} tabIndex={-1}>{singleData?.title}</h1>
                 <div className="meta open-sans-font">
-                  {singleData?.author && (
-                    <div><i className="fa fa-user" aria-hidden="true"></i> {singleData.author}</div>
-                  )}
+                  {singleData?.author && <span>{singleData.author}</span>}
+                  {singleData?.author && singleData?.date && <span aria-hidden="true">·</span>}
                   {singleData?.date && (
-                    <div>
-                      <i className="fa fa-calendar" aria-hidden="true"></i>{" "}
-                      <time dateTime={singleData.dateTime}>{singleData.date}</time>
-                    </div>
+                    <time dateTime={singleData.dateTime}>{singleData.date}</time>
                   )}
                 </div>
+                <p className="article-source">
+                  <a
+                    className="preview-link"
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    href={singleData?.link}
+                  >
+                    Read on Medium<i className="fa fa-external-link-alt" aria-hidden="true"></i>
+                  </a>
+                </p>
               </header>
               <div
                 className="blog-excerpt open-sans-font"
                 ref={setExcerptRef}
                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(singleData?.description) || '' }}
               />
-              {singleData?.tag && (
-                <div className="article-tags open-sans-font">
-                  <i className="fa fa-tags" aria-hidden="true"></i> {singleData.tag}
-                </div>
+              {singleData?.tags?.length > 0 && (
+                <ul className="article-tags open-sans-font">
+                  {singleData.tags.map((tag, index) => (
+                    <li key={`${tag}-${index}`}>{tag}</li>
+                  ))}
+                </ul>
               )}
-
-              <p className="article-source">
-                <a
-                  className="preview-link"
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  href={singleData?.link}
-                >
-                  Read on Medium
-                </a>
-              </p>
             </article>
             {/* Article Ends */}
           </div>

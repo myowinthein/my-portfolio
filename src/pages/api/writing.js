@@ -24,7 +24,7 @@ async function refreshFeed() {
     guid: item.guid || item.link,
     title: item.title || '',
     author: item.creator || item.author || '',
-    pubDate: item.isoDate ? item.isoDate.slice(0, 19).replace('T', ' ') : '',
+    pubDate: item.isoDate || '',
     categories: item.categories || [],
     description: item['content:encoded'] || item.content || '',
   }));

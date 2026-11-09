@@ -34,22 +34,18 @@ const useAllBlogData = () => {
           const plainText = template.content.textContent.replace(/\s+/g, ' ').trim();
           const openingBlock = template.content.querySelector('h1, h2, h3, h4, h5, h6, p');
           const openingText = openingBlock?.textContent.replace(/\s+/g, ' ').trim();
-          const bodyParagraph = Array.from(template.content.querySelectorAll('p'))
-            .find(paragraph => paragraph !== openingBlock && paragraph.textContent.trim());
-          const bodyText = bodyParagraph?.textContent.replace(/\s+/g, ' ').trim() || '';
           const publishedAt = item.pubDate ? parseISO(item.pubDate) : null;
           return {
             id: item.guid,
             img: item.thumbnail ? item.thumbnail : item.description.match(/<img[^>]+src="([^">]+)"/)?.[1],
             title: item.title,
             author: item.author,
-            date: publishedAt ? format(publishedAt, 'd MMMM yyyy, pp') : '',
+            date: publishedAt ? format(publishedAt, 'd MMM yyyy · h:mm a') : '',
             dateTime: publishedAt ? publishedAt.toISOString() : '',
-            tag: (item.categories || []).join(', '),
+            tags: item.categories || [],
             link: item.guid,
             description: item.description,
             preview: Array.from(openingText || plainText).slice(0, 200).join(''),
-            bodyPreview: Array.from(bodyText).slice(0, 200).join(''),
           };
         });
         if (!controller.signal.aborted) setBlogsData(items);
