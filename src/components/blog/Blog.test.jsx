@@ -32,8 +32,7 @@ describe('Blog', () => {
       blogsData: [
         {
           id: '1', title: 'Post One', preview: 'Preview one', img: '/a.png',
-          tags: ['ielts', 'english-learning'],
-          shortDate: '5 Mar 2026', dateTime: '2026-03-05T12:00:00.000Z',
+          bodyPreview: 'An extract from the article body.',
         },
         { id: '2', title: 'Post Two', preview: 'Preview two', img: '/b.png' },
       ],
@@ -42,9 +41,7 @@ describe('Blog', () => {
     expect(screen.getByText('Post One')).toBeInTheDocument();
     expect(screen.getByText('Post Two')).toBeInTheDocument();
     expect(screen.getByText('Preview one')).toBeInTheDocument();
-    expect(screen.getByText('ielts')).toBeInTheDocument();
-    expect(screen.getByText('english-learning')).toBeInTheDocument();
-    expect(screen.getByText('5 Mar 2026')).toHaveAttribute('dateTime', '2026-03-05T12:00:00.000Z');
+    expect(screen.getByText('An extract from the article body.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Medium' })).toBeInTheDocument();
   });
