@@ -46,15 +46,21 @@ describe('SiteCursor', () => {
     expect(document.documentElement).not.toHaveClass('has-cursor-halo');
   });
 
-  it('uses native cursors for reading, editing and image zoom, including newly mounted content', () => {
+  it('hides the halo over controls, text and image zoom, including newly mounted content', () => {
     const { rerender } = render(<SiteCursor />);
     fireEvent.pointerMove(document.body);
     rerender(<><SiteCursor /><div className="blog-excerpt">Article</div><input aria-label="Name" />
       <button className="portfolio-image-preview">Enlarge image</button><button>Close article</button></>);
-    for (const target of [screen.getByText('Article'), screen.getByRole('textbox'), screen.getByText('Enlarge image')]) {
+    const targets = [
+      screen.getByText('Article'),
+      screen.getByRole('textbox'),
+      screen.getByText('Enlarge image'),
+      screen.getByText('Close article'),
+    ];
+    for (const target of targets) {
       fireEvent.pointerOver(target);
       expect(document.documentElement).not.toHaveClass('has-cursor-halo');
-      fireEvent.pointerOver(screen.getByText('Close article'));
+      fireEvent.pointerOver(document.body);
       expect(document.documentElement).toHaveClass('has-cursor-halo');
     }
   });
@@ -67,6 +73,8 @@ describe('SiteCursor', () => {
     expect(document.documentElement).not.toHaveClass('has-cursor-halo');
     fireEvent.pointerUp(screen.getByText('Outside'));
     expect(document.documentElement).not.toHaveClass('has-native-text-drag');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
+    fireEvent.pointerMove(document.body);
     expect(document.documentElement).toHaveClass('has-cursor-halo');
   });
 

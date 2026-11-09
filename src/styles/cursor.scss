@@ -4,10 +4,6 @@
   z-index: 3000;
   pointer-events: none;
   visibility: hidden;
-
-  &[data-interactive="true"] {
-    --cursor-ring-scale: 1.12;
-  }
 }
 
 html.has-cursor-halo .site-cursor {

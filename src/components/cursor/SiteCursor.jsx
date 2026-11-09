@@ -3,7 +3,7 @@ import AnimatedCursor from 'react-animated-cursor';
 
 const nativeTargets = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), .blog-excerpt, .portfolio-image-preview, video, audio, [draggable="true"]';
 const interactiveTargets = 'a, button, label[for], [role="button"], [role="tab"], .link';
-// Hover feedback is delegated so it also covers newly opened dialogs.
+// Pointer visibility is delegated so it also covers newly opened dialogs.
 const clickables = [':not(*)'];
 const innerStyle = { display: 'none' };
 const outerStyle = {
@@ -12,8 +12,8 @@ const outerStyle = {
   border: '1px solid var(--main-primary-color)',
   boxSizing: 'border-box',
   boxShadow: '0 0 0 1px rgba(255,255,255,0.55), 0 0 2px 2px rgba(0,0,0,0.3)',
-  transform: 'translate(-50%, -50%) scale(var(--cursor-ring-scale, 1))',
-  transition: 'opacity 0.15s ease, width 0.12s ease, height 0.12s ease, transform 0.12s ease',
+  transform: 'translate(-50%, -50%)',
+  transition: 'opacity 0.15s ease, width 0.12s ease, height 0.12s ease',
 };
 
 export default function SiteCursor() {
@@ -41,11 +41,11 @@ export default function SiteCursor() {
     const updatePointer = (event) => {
       const target = event.target;
       if (!eligible || !visualRef.current || !(target instanceof Element) ||
-          (event.pointerType && event.pointerType !== 'mouse') || nativeDrag || target.closest(nativeTargets)) {
+          (event.pointerType && event.pointerType !== 'mouse') || nativeDrag ||
+          target.closest(`${nativeTargets}, ${interactiveTargets}`)) {
         root.classList.remove('has-cursor-halo');
         return;
       }
-      visualRef.current.dataset.interactive = Boolean(target.closest(interactiveTargets));
       root.classList.add('has-cursor-halo');
     };
     const startDrag = (event) => {
