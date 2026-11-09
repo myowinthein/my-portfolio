@@ -49,3 +49,13 @@
   pointer-events: none;
   &:focus-visible { outline: 2px dashed #ffc06b; outline-offset: 5px; }
 }
+
+@media (min-width: 768px) and (pointer: fine) {
+  .nyo-hitbox { cursor: grab !important; }
+}
+
+html.has-nyo-drag,
+html.has-nyo-drag * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}

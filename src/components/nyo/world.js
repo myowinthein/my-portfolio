@@ -10,7 +10,7 @@ export function createWorldReader() {
     if (!ids.has(element)) ids.set(element, `surface-${sequence++}`);
     return ids.get(element);
   };
-  return ({ includeProfilePerch = false } = {}) => {
+  return ({ includeProfilePerch = false, freePlacement = false } = {}) => {
     const root = document.querySelector(".tab-panel_list, .error_page");
     const portraits = [...(root?.querySelectorAll(".home .bg, .home .main-img-mobile") ?? [])];
     const portrait = portraits.find((element) => element.getClientRects().length);
@@ -38,7 +38,7 @@ export function createWorldReader() {
     }
     // Home's portrait column gives Nyo room without crossing the introduction
     // or resume link. Other sections retain their full rendered world.
-    const width = portrait?.classList.contains("bg")
+    const width = !freePlacement && portrait?.classList.contains("bg")
       ? Math.min(document.documentElement.clientWidth, portraitRect.right + window.scrollX)
       : document.documentElement.clientWidth;
     const height = Math.max(document.documentElement.scrollHeight, window.innerHeight);
@@ -78,12 +78,12 @@ export function createWorldReader() {
     platforms.push({ id: "floor", left: 24, right: width - 24, top: window.scrollY + window.innerHeight - 12 });
     platforms.sort((a, b) => a.top - b.top);
     // The ceiling blocks the head; it is not a landing/walking platform.
-    const homePortrait = portraitRect ? {
+    const homePortrait = !freePlacement && portraitRect ? {
       right: portraitRect.right + window.scrollX,
       bottom: portraitRect.bottom + window.scrollY,
       mobile: portrait.classList.contains("main-img-mobile"),
     } : null;
-    const headingPerch = perchRect ? {
+    const headingPerch = !freePlacement && perchRect ? {
       left: perchRect.left + window.scrollX,
       top: perchRect.top + window.scrollY,
     } : null;

@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { CORE_COLS, CORE_ROWS, createPet, EXTRA_COLS, EXTRA_ROWS, footOffset, gazeCell, NYO_HEIGHT, NYO_WIDTH, petCell, stepPet, stepRestingPet } from "../../../utils/nyo";
 import { createWorldReader } from "./world";
 import { petReaction, requestInterest, startleFromTheme } from "../../../utils/nyo-behavior";
-import { CONTROL, safePetHitbox, selectedRange, selectionSurface } from "./interactions";
+import { CONTROL, dropSurface, safePetHitbox, selectedRange, selectionSurface } from "./interactions";
 
 // Two atlases: "core" (idle/walk/jump/fall/land/wait) is needed the instant
 // Nyo can appear at all; "extra" (wave/sad/proud/confused/startled/gaze/climb/
@@ -11,6 +11,10 @@ import { CONTROL, safePetHitbox, selectedRange, selectionSurface } from "./inter
 // after core, rather than blocking first paint.
 const CORE_ASSET = "/assets/nyo/spritesheet-core.webp";
 const EXTRA_ASSET = "/assets/nyo/spritesheet-extra.webp";
+const CARRIED_ASSET = "/assets/nyo/carried.webp";
+const CARRIED_GRIP = { x: 60, y: 40 };
+const CARRIED_FEET = 83;
+const CARRIED_SCALE = 1.25;
 const SLEEP_FOOT_OFFSET = 72;
 const CLIMB_ART_SCALE = 1.06;
 const RESTING_MODES = ["idle", "wait", "wave", "proud", "sad", "sit", "sleepy", "sleep", "stretch"];
@@ -22,12 +26,15 @@ export default function Nyo({ sceneKey, lost = false }) {
   const wakeRef = useRef(() => {});
   const reactRef = useRef(() => {});
   const extraReadyRef = useRef(false);
+  const carriedAssetRef = useRef(null);
+  const prepareCarryRef = useRef(() => {});
   const sceneRef = useRef(sceneKey);
   useEffect(() => { sceneRef.current = sceneKey; wakeRef.current(); }, [sceneKey]);
 
   useEffect(() => {
     let disposed = false;
     let stopExtra = () => {};
+    let stopCarried = null;
     // Retry a single image URL with exponential backoff, capped at 30s, and
     // resuming immediately when connectivity returns. `decode` waits for the
     // image to finish decoding before calling onReady - core skips this and
@@ -64,18 +71,27 @@ export default function Nyo({ sceneKey, lost = false }) {
         window.removeEventListener("online", load);
       };
     };
+    prepareCarryRef.current = () => {
+      stopCarried ??= loadWithRetry(CARRIED_ASSET, (url) => {
+        if (!disposed) { carriedAssetRef.current = url; wakeRef.current(); }
+      }, { decode: true });
+    };
     const stopCore = loadWithRetry(CORE_ASSET, (url) => {
       if (disposed) return;
       setLoaded(url);
       stopExtra = loadWithRetry(EXTRA_ASSET, () => {
         if (!disposed) { extraReadyRef.current = true; wakeRef.current(); }
       }, { decode: true });
+      if (window.matchMedia("(min-width: 768px) and (pointer: fine)").matches) prepareCarryRef.current();
     });
     return () => {
       disposed = true;
       stopCore();
       stopExtra();
+      stopCarried?.();
+      prepareCarryRef.current = () => {};
       extraReadyRef.current = false;
+      carriedAssetRef.current = null;
     };
   }, []);
 
@@ -109,6 +125,12 @@ export default function Nyo({ sceneKey, lost = false }) {
     let wasQuiet = false;
     let currentDialog = null;
     let displayArtScale = 1;
+    let pickup = null;
+    let userPlaced = false;
+    let dropTarget = null;
+    let restUntil = 0;
+    let renderScale = 1;
+    let suppressClick = false;
     const bubble = reactionRef.current;
     const hitbox = hitboxRef.current;
     const schedule = (delay = 0) => {
@@ -119,8 +141,65 @@ export default function Nyo({ sceneKey, lost = false }) {
       else frameId = requestAnimationFrame(tick);
     };
     const measure = () => { dirty = true; schedule(); };
-    const reset = () => { measure(); pet = null; };
+    const reset = () => { finishPickup(true); userPlaced = false; dropTarget = null; restUntil = 0; measure(); pet = null; };
     const viewport = () => ({ top: window.scrollY, bottom: window.scrollY + window.innerHeight });
+    const clearPickup = () => {
+      const previous = pickup;
+      pickup = null;
+      document.documentElement.classList.remove("has-nyo-drag");
+      if (previous && hitbox.hasPointerCapture?.(previous.pointerId)) hitbox.releasePointerCapture(previous.pointerId);
+      return previous;
+    };
+    const finishPickup = (cancelled = false) => {
+      const previous = clearPickup();
+      if (!previous) return;
+      suppressClick = previous.active || cancelled;
+      if (!previous.active || !pet) return;
+      world = readWorld({ freePlacement: true });
+      controls = [...document.querySelectorAll(CONTROL)];
+      pet.x = Math.max(30, Math.min(world.width - 100,
+        previous.x + window.scrollX + (NYO_WIDTH / 2 - CARRIED_GRIP.x) * previous.scale));
+      pet.y = previous.y + window.scrollY + (CARRIED_FEET - CARRIED_GRIP.y) * previous.scale;
+      dropTarget = dropSurface(world, pet.x, pet.y, previous.scale, hitbox, controls);
+      if (!dropTarget) {
+        Object.assign(pet, previous.origin);
+        userPlaced = previous.wasPlaced;
+      } else {
+        pet.x = dropTarget.x;
+        Object.assign(pet, { mode: "fall", time: 0, ground: null, wall: null, target: null,
+          intent: null, jumpGoal: null, jumpPoint: null, poseOverride: null, vx: 0, vy: 0 });
+        if (reducedMotion.matches || Math.abs(dropTarget.top - pet.y) <= 12) {
+          pet.y = dropTarget.top; pet.ground = dropTarget.id;
+          pet.mode = reducedMotion.matches ? "idle" : "land";
+          pet.wait = 0.8; dropTarget = null; restUntil = pet.clock + 15;
+        }
+      }
+      dirty = true;
+      lastCell = "";
+      schedule();
+    };
+    const renderCarried = (dt) => {
+      pet.clock += dt;
+      pet.x = pickup.x + window.scrollX + (NYO_WIDTH / 2 - CARRIED_GRIP.x) * pickup.scale;
+      pet.y = pickup.y + window.scrollY + (CARRIED_FEET - CARRIED_GRIP.y) * pickup.scale;
+      pickup.swing *= Math.exp(-dt * 10);
+      sprite.style.transformOrigin = `${CARRIED_GRIP.x}px ${CARRIED_GRIP.y}px`;
+      sprite.style.transform = `translate3d(${pickup.x - CARRIED_GRIP.x}px, ${pickup.y - CARRIED_GRIP.y}px, 0) rotate(${reducedMotion.matches ? 0 : pickup.swing}deg) scale(${pickup.scale})`;
+      sprite.style.backgroundImage = `url("${carriedAssetRef.current}")`;
+      sprite.style.backgroundSize = `${NYO_WIDTH}px ${NYO_HEIGHT}px`;
+      sprite.style.backgroundPosition = "0px 0px";
+      sprite.style.opacity = "1";
+      sprite.dataset.animation = "carried";
+      sprite.dataset.art = "carried";
+      sprite.dataset.feet = pet.y.toFixed(2);
+      bubble.style.opacity = "0";
+      hitbox.style.transform = "translate3d(0, 0, 0)";
+      hitbox.style.width = `${window.innerWidth}px`;
+      hitbox.style.height = `${window.innerHeight}px`;
+      hitbox.style.pointerEvents = "auto";
+      lastCell = "";
+      if (!reducedMotion.matches) schedule();
+    };
     const tick = (now) => {
       frameId = null;
       if (disposed || document.hidden) { lastTime = null; return; }
@@ -132,7 +211,10 @@ export default function Nyo({ sceneKey, lost = false }) {
         return element.getClientRects().length && style.display !== "none" && style.visibility !== "hidden";
       });
       const dialog = currentDialog;
+      if (dialog && pickup) finishPickup(true);
       if (currentScene !== sceneRef.current) {
+        finishPickup(true);
+        userPlaced = false; dropTarget = null; restUntil = 0;
         currentScene = sceneRef.current;
         dirty = true;
         // Fade at the old position before settling into the next section.
@@ -149,11 +231,18 @@ export default function Nyo({ sceneKey, lost = false }) {
         schedule(16);
         return;
       }
+      if (pickup?.moved && carriedAssetRef.current && !pickup.active) {
+        pickup.active = true;
+        userPlaced = true;
+        dropTarget = null; restUntil = 0;
+        document.documentElement.classList.add("has-nyo-drag");
+        dirty = true;
+      }
       for (const element of movingElements) {
         if (!element.isConnected) movingElements.delete(element);
       }
       if (dirty || (movingElements.size && now - lastMeasure >= 1000 / 12) || (roaming && now - lastMeasure > 500)) {
-        world = readWorld({ includeProfilePerch: !desktop.matches });
+        world = readWorld({ includeProfilePerch: !desktop.matches, freePlacement: userPlaced });
         const view = viewport();
         world.platforms = world.platforms.filter((p) => p.id === "floor" || (p.top >= view.top + 95 && p.top < view.bottom - 12));
         world.walls = world.walls.filter((w) => world.platforms.some((p) => p.id === w.id));
@@ -164,6 +253,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         dirty = false;
       }
       if (!pet) pet = createPet(world, viewport());
+      if (pickup?.active) { renderCarried(dt); return; }
       roaming = desktop.matches && !reducedMotion.matches && !world.homePortrait?.mobile && !world.headingPerch;
       // Only geometry is retained; selected text is never read or transmitted.
       world.platforms = world.platforms.filter((p) => p.id !== "selection");
@@ -179,14 +269,29 @@ export default function Nyo({ sceneKey, lost = false }) {
       let y;
       let scaleX = 1;
       let scaleY = 1;
-      if (roaming) {
-        const restingBehindDialog = dialog && pet.ground && !["land", "sleep", "sleepy"].includes(pet.mode);
-        if (restingBehindDialog) {
+      if (roaming || userPlaced) {
+        let support = world.platforms.find((surface) => surface.id === pet.ground);
+        if (reducedMotion.matches && !support) {
+          const landing = dropSurface(world, pet.x, pet.y, renderScale, hitbox, controls);
+          if (landing) {
+            pet.x = landing.x; pet.y = landing.top; pet.ground = landing.id;
+            pet.mode = "idle"; pet.time = 0;
+            support = landing;
+          } else {
+            userPlaced = false; dirty = true; schedule(); return;
+          }
+        }
+        const restingBehindDialog = dialog && support && !["land", "sleep", "sleepy"].includes(pet.mode);
+        if (restingBehindDialog || (support && pet.clock < restUntil) || reducedMotion.matches) {
           pet.target = null; pet.intent = null; pet.vx = 0;
           if (["walk", "prepare"].includes(pet.mode)) { pet.mode = "idle"; pet.time = 0; }
+          if (support) pet.y = support.top;
           stepRestingPet(pet, dt);
-        } else if (document.activeElement !== hitbox || !hitbox.matches(":focus-visible")) stepPet(pet, world, dt);
-        else pet.clock += dt;
+        } else if (!pickup && (document.activeElement !== hitbox || !hitbox.matches(":focus-visible"))) {
+          const landing = dropTarget && world.platforms.find((surface) => surface.id === dropTarget.id);
+          stepPet(pet, landing ? { ...world, platforms: [landing], walls: [] } : world, dt);
+          if (dropTarget && pet.ground) { dropTarget = null; restUntil = pet.clock + 15; }
+        } else pet.clock += dt;
         const view = viewport();
         const outside = !Number.isFinite(pet.x) || !Number.isFinite(pet.y) ||
           (world.homePortrait && pet.x > world.width - 50) ||
@@ -232,7 +337,8 @@ export default function Nyo({ sceneKey, lost = false }) {
         pet.x = x + window.scrollX + NYO_WIDTH / 2;
         pet.y = y + window.scrollY + footOffset(cell.sheet, cell.row, cell.frame);
       }
-      const scale = desktop.matches && !world.homePortrait?.mobile && !world.headingPerch ? 1 : 0.65;
+      const scale = userPlaced ? renderScale : desktop.matches && !world.homePortrait?.mobile && !world.headingPerch ? 1 : 0.65;
+      renderScale = scale;
       // Climbing art is drawn at a slightly different internal scale than the
       // rest of the atlas; walk/idle/wave/etc. all already agree at 1 without
       // a correction, so only climb needs one. Easing avoids a scale pop when
@@ -299,11 +405,25 @@ export default function Nyo({ sceneKey, lost = false }) {
       } else if (visible || roaming) schedule(!roaming || RESTING_MODES.includes(pet.mode) ? 1000 / 12 : 0);
     };
     wakeRef.current = schedule;
-    reactRef.current = () => { if (pet && petReaction(pet)) schedule(); };
+    reactRef.current = (event) => {
+      if (suppressClick && event.detail !== 0) { suppressClick = false; return; }
+      if (pet && petReaction(pet)) schedule();
+    };
     const onPointer = (event) => {
       const now = performance.now();
       pointer = { x: event.clientX, y: event.clientY, time: now };
-      if (!pet || !roaming || dragging || wasQuiet || currentDialog || event.target?.closest?.(CONTROL)) return;
+      if (pickup && event.pointerId === pickup.pointerId) {
+        const x = Math.max(8 + CARRIED_GRIP.x * pickup.scale,
+          Math.min(window.innerWidth - 8 - (NYO_WIDTH - CARRIED_GRIP.x) * pickup.scale, event.clientX));
+        pickup.swing = Math.max(-6, Math.min(6, (x - pickup.x) * 0.4));
+        pickup.x = x;
+        pickup.y = Math.max(8 + CARRIED_GRIP.y * pickup.scale,
+          Math.min(window.innerHeight - 12 - (NYO_HEIGHT - CARRIED_GRIP.y) * pickup.scale, event.clientY));
+        pickup.moved ||= Math.hypot(event.clientX - pickup.startX, event.clientY - pickup.startY) >= 6;
+        schedule();
+        return;
+      }
+      if (!pet || !roaming || pet.clock < restUntil || dragging || wasQuiet || currentDialog || event.target?.closest?.(CONTROL)) return;
       const point = { x: pointer.x + window.scrollX, y: pointer.y + window.scrollY };
       if (Math.hypot(point.x - pet.x, point.y - (pet.y - 45)) > 220) return;
       if (now > nextLook) {
@@ -324,7 +444,7 @@ export default function Nyo({ sceneKey, lost = false }) {
     const onSelection = () => {
       window.clearTimeout(selectionTimer);
       selectionTimer = window.setTimeout(() => {
-        if (document.hidden || dragging || currentDialog || !pet || !roaming) return;
+        if (document.hidden || dragging || pickup || currentDialog || !pet || !roaming || pet.clock < restUntil) return;
         const range = selectedRange();
         const point = selectionSurface(range, pet);
         if (selection && (!range || range.compareBoundaryPoints(0, selection) !== 0 || range.compareBoundaryPoints(2, selection) !== 0)) {
@@ -336,9 +456,26 @@ export default function Nyo({ sceneKey, lost = false }) {
         }
       }, 350);
     };
-    const onDown = (event) => { dragging = event.target !== hitbox; };
-    const onUp = () => { dragging = false; onSelection(); };
+    const onDown = (event) => {
+      dragging = event.target !== hitbox;
+      if (event.target !== hitbox || !desktop.matches || !pet || currentDialog || event.button !== 0 ||
+          (event.pointerType && event.pointerType !== "mouse")) return;
+      event.preventDefault();
+      prepareCarryRef.current();
+      suppressClick = false;
+      pickup = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+        x: event.clientX, y: event.clientY, scale: renderScale * CARRIED_SCALE, swing: 0,
+        active: false, moved: false, origin: { ...pet }, wasPlaced: userPlaced };
+      hitbox.setPointerCapture?.(event.pointerId);
+      schedule();
+    };
+    const onUp = (event) => {
+      dragging = false;
+      if (pickup && event.pointerId === pickup.pointerId) finishPickup(event.type !== "pointerup");
+      else onSelection();
+    };
     const onVisibility = () => {
+      finishPickup(true);
       dragging = false;
       if (frameId !== null) cancelAnimationFrame(frameId);
       frameId = null;
@@ -347,7 +484,8 @@ export default function Nyo({ sceneKey, lost = false }) {
       lastTime = null;
       if (!document.hidden) measure();
     };
-    const onBlur = () => { dragging = false; };
+    const onBlur = () => { dragging = false; finishPickup(true); };
+    const onLostCapture = () => finishPickup(true);
     // A sudden light/dark flip is startling, same as a ceiling bump or a
     // missed jump - reuse that reaction rather than invent a new one.
     const onThemeChange = () => { if (pet && startleFromTheme(pet)) schedule(); };
@@ -376,7 +514,8 @@ export default function Nyo({ sceneKey, lost = false }) {
     document.addEventListener("transitionrun", onTransition, true);
     document.addEventListener("transitionend", onTransition, true);
     document.addEventListener("transitioncancel", onTransition, true);
-    window.addEventListener("resize", measure);
+    const onResize = () => { finishPickup(true); measure(); };
+    window.addEventListener("resize", onResize);
     // Scroll fires far more often than animation frames during a fling; rate-limit
     // it so it can't defeat readWorld()'s own ~500ms throttle in tick().
     let scrollDirtyAt = 0;
@@ -386,7 +525,8 @@ export default function Nyo({ sceneKey, lost = false }) {
     };
     window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
-    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerdown", onDown);
+    hitbox.addEventListener("lostpointercapture", onLostCapture);
     window.addEventListener("pointerup", onUp, { passive: true });
     window.addEventListener("pointercancel", onUp, { passive: true });
     window.addEventListener("blur", onBlur);
@@ -399,14 +539,16 @@ export default function Nyo({ sceneKey, lost = false }) {
     schedule();
     return () => {
       disposed = true;
+      clearPickup();
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameTimer);
       observer.disconnect();
       resizeObserver.disconnect();
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("pointerdown", onDown);
+      hitbox.removeEventListener("lostpointercapture", onLostCapture);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("blur", onBlur);
@@ -430,7 +572,7 @@ export default function Nyo({ sceneKey, lost = false }) {
     <>
       <div ref={spriteRef} className="nyo-sprite" style={{ backgroundImage: `url("${loaded}")` }} aria-hidden="true" />
       <span ref={reactionRef} className="nyo-reaction" aria-hidden="true" />
-      <button ref={hitboxRef} className="nyo-hitbox" type="button" aria-label="Pet Nyo" onClick={() => reactRef.current()} />
+      <button ref={hitboxRef} className="nyo-hitbox" type="button" aria-label="Pet Nyo" onClick={(event) => reactRef.current(event)} />
     </>, document.body
   );
 }

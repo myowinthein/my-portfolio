@@ -1,3 +1,5 @@
+import { NYO_HEIGHT, NYO_WIDTH } from "../../../utils/nyo";
+
 export const CONTROL = 'a, button, input, textarea, select, label, [role="button"], [role="tab"], [contenteditable]:not([contenteditable="false"])';
 
 export function selectedRange() {
@@ -38,4 +40,23 @@ export function safePetHitbox(button, left, top, width, height, controls) {
   return [[left + width / 2, top + height / 2], [left, top], [left + width, top],
     [left, top + height], [left + width, top + height]].every(([x, y]) =>
     !document.elementFromPoint(x, y)?.closest(CONTROL));
+}
+
+// Select a landing below the release point whose full sprite clears controls.
+// If that column is blocked, find the nearest clear part of the viewport floor.
+export function dropSurface(world, x, y, scale, button, controls) {
+  const clear = (left, top) => safePetHitbox(button, left - NYO_WIDTH * scale / 2,
+    top - NYO_HEIGHT * scale, NYO_WIDTH * scale, NYO_HEIGHT * scale, controls);
+  const floor = world.platforms.find((surface) => surface.id === "floor");
+  const beneath = world.platforms.filter((surface) => surface.top >= y - 12 &&
+    surface.top <= (floor?.top ?? world.height) &&
+    x >= surface.left && x <= surface.right).sort((a, b) => a.top - b.top);
+  const landing = beneath.find((surface) => clear(x, surface.top));
+  if (landing) return { ...landing, x };
+  if (!floor) return null;
+  const positions = [];
+  for (let candidate = 42; candidate <= world.width - 100; candidate += 24) positions.push(candidate);
+  const safeX = positions.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))
+    .find((candidate) => clear(candidate, floor.top));
+  return safeX === undefined ? null : { ...floor, x: safeX };
 }

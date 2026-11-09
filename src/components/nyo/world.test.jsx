@@ -32,6 +32,9 @@ describe("Nyo rendered surfaces", () => {
     expect(world.platforms.map((platform) => platform.id)).toEqual(["floor"]);
     expect(world.homePortrait).toEqual({ right: 360, bottom: 640, mobile: false });
 
+    expect(read({ freePlacement: true }).width).toBe(1000);
+    expect(read({ freePlacement: true }).homePortrait).toBeNull();
+
     home.remove();
     expect(read().width).toBe(1000);
     expect(read().homePortrait).toBeNull();
@@ -45,6 +48,7 @@ describe("Nyo rendered surfaces", () => {
       const title = root.querySelector(".title-section");
       const heading = surface(title, "h1", {}, rect(60, 140, 260, 40));
       expect(read().headingPerch).toEqual({ left: 60, top: 140 });
+      expect(read({ freePlacement: true }).headingPerch).toBeNull();
       heading.getClientRects = () => [];
       expect(read().headingPerch).toBeNull();
     }

@@ -108,7 +108,7 @@ describe("Nyo always-on visibility", () => {
     render(<Nyo sceneKey={0} />);
     expect(images).toHaveLength(1);
     loadSprite();
-    expect(images.slice(1).map((image) => image.src)).toEqual(["/assets/nyo/spritesheet-extra.webp"]);
+    expect(images.slice(1).map((image) => image.src)).toEqual(["/assets/nyo/spritesheet-extra.webp", "/assets/nyo/carried.webp"]);
   });
 
   it("retries failed artwork with backoff and renders the successful retry URL", () => {
@@ -424,5 +424,154 @@ describe("Nyo always-on visibility", () => {
     expect(sprite.style.zIndex).toBe("");
     expect(reaction.style.zIndex).toBe("");
     expect(hitbox.style.zIndex).toBe("");
+  });
+});
+
+function mousePointer(type, target, x, y, pointerType = "mouse") {
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y });
+  Object.defineProperties(event, { pointerId: { value: 7 }, pointerType: { value: pointerType } });
+  fireEvent(target, event);
+}
+
+async function draggablePet() {
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+  const view = render(<Nyo sceneKey={0} />);
+  loadSprite();
+  const carried = images.find((image) => image.src === "/assets/nyo/carried.webp");
+  if (carried) await act(async () => { carried.onload(); });
+  const now = performance.now();
+  act(() => { pendingFrame(now); });
+  const button = screen.getByRole("button", { name: "Pet Nyo" });
+  button.setPointerCapture = vi.fn();
+  button.hasPointerCapture = vi.fn(() => true);
+  button.releasePointerCapture = vi.fn();
+  return { view, button, sprite: document.querySelector(".nyo-sprite"), now };
+}
+
+describe("Nyo desktop carrying", () => {
+  it("keeps a short click as a pet reaction and waits for the drag threshold", async () => {
+    const { button, sprite, now } = await draggablePet();
+    mousePointer("pointerdown", button, 100, 150);
+    mousePointer("pointermove", button, 103, 151);
+    act(() => { pendingFrame(now + 16); });
+    expect(sprite.dataset.animation).not.toBe("carried");
+    mousePointer("pointerup", button, 103, 151);
+    fireEvent.click(button, { detail: 1 });
+    act(() => { pendingFrame(now + 32); });
+    expect(document.querySelector(".nyo-reaction").textContent).toMatch(/♥|✨|👋/);
+    expect(button.setPointerCapture).toHaveBeenCalledWith(7);
+    expect(button.releasePointerCapture).toHaveBeenCalledWith(7);
+  });
+
+  it("follows the captured pointer, suppresses the release click, and rests after landing", async () => {
+    const { button, sprite, now } = await draggablePet();
+    mousePointer("pointerdown", button, 100, 150);
+    mousePointer("pointermove", document.body, 300, 250);
+    act(() => { pendingFrame(now + 16); });
+    expect(sprite.dataset.animation).toBe("carried");
+    expect(sprite.style.backgroundImage).toContain("carried.webp");
+    expect(document.documentElement).toHaveClass("has-nyo-drag");
+    mousePointer("pointermove", document.body, 350, 300);
+    // The last movement can arrive between animation frames and pointer-up.
+    mousePointer("pointerup", button, 350, 300);
+    fireEvent.click(button, { detail: 1 });
+    act(() => { pendingFrame(now + 32); });
+    expect(document.documentElement).not.toHaveClass("has-nyo-drag");
+    expect(sprite.dataset.animation).toBe("fall");
+    expect(sprite.style.transform).toContain("285.50px");
+    for (let i = 3; i < 160; i++) act(() => { pendingFrame(now + i * 16); });
+    expect(sprite.dataset.surface).toBe("floor");
+    const position = sprite.style.transform;
+    for (let i = 160; i < 450; i++) act(() => { pendingFrame(now + i * 16); });
+    expect(sprite.style.transform).toBe(position);
+    expect(document.querySelector(".nyo-reaction").textContent).toBe("");
+    for (let i = 450; i < 1200; i++) act(() => { pendingFrame(now + i * 16); });
+    expect(sprite.style.transform).not.toBe(position);
+  });
+
+  it.each(["pointercancel", "lostpointercapture", "blur", "resize"])("cleans up when %s interrupts carrying", async (type) => {
+    const { button, sprite, now } = await draggablePet();
+    mousePointer("pointerdown", button, 100, 150);
+    mousePointer("pointermove", button, 300, 250);
+    act(() => { pendingFrame(now + 16); });
+    if (type === "blur" || type === "resize") fireEvent(window, new Event(type));
+    else mousePointer(type, button, 300, 250);
+    act(() => { pendingFrame(now + 32); });
+    expect(document.documentElement).not.toHaveClass("has-nyo-drag");
+    expect(sprite.dataset.animation).not.toBe("carried");
+  });
+
+  it("cancels carrying when a dialog opens or the scene changes", async () => {
+    const { view, button, sprite, now } = await draggablePet();
+    mousePointer("pointerdown", button, 100, 150);
+    mousePointer("pointermove", button, 300, 250);
+    act(() => { pendingFrame(now + 16); });
+    const dialog = document.createElement("div"); dialog.setAttribute("role", "dialog");
+    dialog.getClientRects = () => [{ width: 400, height: 400 }];
+    await act(async () => { document.body.appendChild(dialog); });
+    act(() => { pendingFrame(now + 32); });
+    expect(document.documentElement).not.toHaveClass("has-nyo-drag");
+    expect(sprite.style.zIndex).toBe("98");
+    expect(button.style.pointerEvents).toBe("none");
+    await act(async () => { dialog.remove(); });
+    act(() => { pendingFrame(now + 48); });
+    mousePointer("pointerdown", button, 300, 250);
+    mousePointer("pointermove", button, 400, 300);
+    act(() => { pendingFrame(now + 64); });
+    expect(sprite.dataset.animation).toBe("carried");
+    view.rerender(<Nyo sceneKey={1} />);
+    act(() => { pendingFrame(now + 80); });
+    expect(document.documentElement).not.toHaveClass("has-nyo-drag");
+    expect(sprite.style.opacity).toBe("0");
+  });
+
+  it("waits for the carried image to decode before changing the pose", async () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+    render(<Nyo sceneKey={0} />);
+    loadSprite();
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    const button = screen.getByRole("button", { name: "Pet Nyo" });
+    mousePointer("pointerdown", button, 100, 150);
+    mousePointer("pointermove", button, 300, 250);
+    act(() => { pendingFrame(now + 16); });
+    expect(document.querySelector(".nyo-sprite").dataset.animation).not.toBe("carried");
+    await act(async () => { images.find((image) => image.src === "/assets/nyo/carried.webp").onload(); });
+    act(() => { pendingFrame(now + 32); });
+    expect(document.querySelector(".nyo-sprite").dataset.animation).toBe("carried");
+  });
+
+  it("uses immediate placement and a stationary carried pose with reduced motion", async () => {
+    media.reduced = true;
+    const { button, sprite, now } = await draggablePet();
+    mousePointer("pointerdown", button, 100, 150);
+    mousePointer("pointermove", button, 300, 250);
+    act(() => { pendingFrame(now + 16); });
+    expect(sprite.style.transform).toContain("rotate(0deg)");
+    mousePointer("pointerup", button, 300, 250);
+    act(() => { pendingFrame(now + 32); });
+    expect(sprite.dataset.animation).toBe("idle");
+    expect(sprite.dataset.surface).toBe("floor");
+  });
+
+  it("leaves touch and mobile gestures outside desktop carrying", async () => {
+    media.desktop = false;
+    const { button, sprite, now } = await draggablePet();
+    mousePointer("pointerdown", button, 100, 150, "touch");
+    mousePointer("pointermove", button, 300, 250, "touch");
+    act(() => { pendingFrame(now + 16); });
+    expect(button.setPointerCapture).not.toHaveBeenCalled();
+    expect(sprite.dataset.animation).not.toBe("carried");
+    expect(images.some((image) => image.src === "/assets/nyo/carried.webp")).toBe(false);
+  });
+
+  it("releases capture and cursor state when unmounted", async () => {
+    const { view, button, now } = await draggablePet();
+    mousePointer("pointerdown", button, 100, 150);
+    mousePointer("pointermove", button, 300, 250);
+    act(() => { pendingFrame(now + 16); });
+    view.unmount();
+    expect(document.documentElement).not.toHaveClass("has-nyo-drag");
+    expect(button.releasePointerCapture).toHaveBeenCalledWith(7);
   });
 });

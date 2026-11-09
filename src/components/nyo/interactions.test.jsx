@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { safePetHitbox, selectedRange, selectionSurface } from "./interactions";
+import { dropSurface, safePetHitbox, selectedRange, selectionSurface } from "./interactions";
 
 afterEach(() => {
   window.getSelection().removeAllRanges();
@@ -67,5 +67,28 @@ describe("Nyo visitor interaction boundaries", () => {
     link.getClientRects = () => [{ left: 10, right: 50, top: 28, bottom: 32, width: 40, height: 4 }];
     document.body.appendChild(link);
     expect(safePetHitbox(button, 10, 20, 40, 60, [link])).toBe(false);
+  });
+});
+
+describe("Nyo safe drop surfaces", () => {
+  const floor = { id: "floor", left: 24, right: 976, top: 700 };
+  it("chooses the closest visible surface beneath the release point", () => {
+    const world = { width: 1000, platforms: [floor, { id: "ledge", left: 100, right: 400, top: 350 }] };
+    expect(dropSurface(world, 200, 250, 1, document.createElement("button"), [])).toMatchObject({ id: "ledge", x: 200 });
+  });
+  it("moves the landing away from controls and ignores surfaces below the viewport floor", () => {
+    const button = document.createElement("button");
+    const link = document.createElement("a");
+    link.getClientRects = () => [{ left: 150, right: 260, top: 300, bottom: 720, width: 110, height: 420 }];
+    const world = { width: 1000, platforms: [floor, { id: "hidden", left: 100, right: 400, top: 900 }] };
+    const landing = dropSurface(world, 200, 250, 1, button, [link]);
+    expect(landing.id).toBe("floor");
+    expect(landing.x + 42 <= 150 || landing.x - 42 >= 260).toBe(true);
+  });
+  it("rejects a drop when every visible floor position is blocked", () => {
+    const control = document.createElement("button");
+    control.getClientRects = () => [{ left: 0, right: 1000, top: 0, bottom: 800, width: 1000, height: 800 }];
+    expect(dropSurface({ width: 1000, platforms: [floor] }, 200, 250, 1,
+      document.createElement("button"), [control])).toBeNull();
   });
 });
