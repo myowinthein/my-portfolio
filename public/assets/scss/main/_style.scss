@@ -1728,16 +1728,17 @@ body.light .article-modal .blog-post h1 {
   align-items: center;
   justify-content: center;
   background: var(--control-background);
+  color: var(--muted-text-color);
 
-  img {
-    position: static;
-    width: 24px;
-    height: 24px;
+  i {
+    font-size: 20px;
+    line-height: 1;
   }
-}
 
-body.light .article-modal .close-modal img {
-  filter: none;
+  &:hover {
+    background: var(--control-hover-background);
+    color: var(--control-text-color);
+  }
 }
 
 @media (max-width: 767px) {

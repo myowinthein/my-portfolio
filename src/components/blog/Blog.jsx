@@ -1,6 +1,5 @@
 import React, { useEffect, useId, useRef } from "react";
 import Modal from "react-modal";
-import cancelImg from "../../../public/assets/img/cancel.svg";
 import { mediumURL } from "../../config";
 import useData from "../../hooks/useData";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
@@ -165,8 +164,7 @@ const Blog = () => {
             aria-label="Close article"
             onClick={handleClose}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cancelImg.src} alt="" aria-hidden="true" />
+            <i className="fa fa-times" aria-hidden="true"></i>
           </button>
           {/* End close icon */}
 
