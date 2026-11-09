@@ -12,9 +12,10 @@ describe('Social', () => {
 
   it('links to the configured URLs with an icon of the configured class', () => {
     render(<Social />);
-    socialLinks.forEach(({ link, iconName }) => {
+    socialLinks.forEach(({ link, iconName, label }) => {
       const anchor = document.querySelector(`a[href="${link}"]`);
-      expect(anchor).not.toBeNull();
+      expect(screen.getByRole('link', { name: label })).toBe(anchor);
+      expect(anchor.querySelector('i')).toHaveAttribute('aria-hidden', 'true');
       expect(anchor.querySelector('i')).toHaveClass(...iconName.split(' '));
     });
   });

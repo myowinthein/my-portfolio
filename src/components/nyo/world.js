@@ -14,8 +14,8 @@ export function createWorldReader() {
     const portraits = [...(root?.querySelectorAll(".home .bg, .home .main-img-mobile") ?? [])];
     const portrait = portraits.find((element) => element.getClientRects().length);
     const portraitRect = portrait?.getBoundingClientRect();
-    const workHeading = root?.querySelector(".portfolio .title-section h1");
-    const workRect = workHeading?.getClientRects().length ? workHeading.getBoundingClientRect() : null;
+    const perchHeading = root?.querySelector(".portfolio .title-section h1, .contact .title-section h1");
+    const perchRect = perchHeading?.getClientRects().length ? perchHeading.getBoundingClientRect() : null;
     // Home's portrait column gives Nyo room without crossing the introduction
     // or resume link. Other sections retain their full rendered world.
     const width = portrait?.classList.contains("bg")
@@ -63,10 +63,10 @@ export function createWorldReader() {
       bottom: portraitRect.bottom + window.scrollY,
       mobile: portrait.classList.contains("main-img-mobile"),
     } : null;
-    const workPerch = workRect ? {
-      left: workRect.left + window.scrollX + 8,
-      top: workRect.top + window.scrollY - 12,
+    const headingPerch = perchRect ? {
+      left: perchRect.left + window.scrollX + 8,
+      top: perchRect.top + window.scrollY - 12,
     } : null;
-    return { platforms, walls, width, height, ceiling: window.scrollY + 4, homePortrait, workPerch };
+    return { platforms, walls, width, height, ceiling: window.scrollY + 4, homePortrait, headingPerch };
   };
 }

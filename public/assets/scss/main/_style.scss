@@ -1247,7 +1247,57 @@ body.light .contact .custom-span-contact a {
   transition: 0.3s;
 }
 .contact .contactform .form-group {
-  margin-bottom: 30px;
+  margin-bottom: 24px;
+
+  label {
+    display: block;
+    margin: 0 0 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted-text-color);
+  }
+}
+
+.contact .contactform .contact-field-error,
+.contact .contactform .contact-feedback {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.contact .contactform .contact-field-error {
+  margin: 8px 14px 0;
+  color: #ffb4ab;
+}
+
+.contact .contactform .contact-feedback:not(:empty) {
+  margin-top: 16px;
+}
+
+.contact .contactform .contact-feedback.error {
+  color: #ffb4ab;
+}
+
+.contact .contactform .contact-feedback.success {
+  color: #87d9b0;
+}
+
+body.light .contact .contactform {
+  .contact-field-error,
+  .contact-feedback.error {
+    color: #a72b25;
+  }
+
+  .contact-feedback.success {
+    color: #216943;
+  }
+}
+
+body .contact .contactform input[type][aria-invalid="true"],
+body .contact .contactform textarea[aria-invalid="true"],
+body.light .contact .contactform input[type][aria-invalid="true"],
+body.light .contact .contactform textarea[aria-invalid="true"] {
+  border-color: #d75b52;
 }
 
 .contact .contactform input::placeholder,
@@ -1272,7 +1322,9 @@ body.light .contact .custom-span-contact a {
     width: 100%;
     padding: 12px 26px;
     height: 200px;
-    overflow: hidden;
+    min-height: 200px;
+    overflow-y: auto;
+    resize: vertical;
     border-radius: 30px;
     outline: none !important;
     transition: 0.3s;
@@ -1282,6 +1334,17 @@ body.light .contact .custom-span-contact a {
 .contact .contactform .form-message {
   margin: 24px 0;
 }
+@media (max-width: 991px) {
+  .contact .custom-span-contact {
+    margin-bottom: 14px;
+  }
+
+  .contact ul.social {
+    padding-top: 4px !important;
+    margin-bottom: 24px !important;
+  }
+}
+
 .contactform {
   padding-left: 30px;
   @media screen and (max-width: 991px) {
@@ -1335,7 +1398,7 @@ body.light .contact .custom-span-contact a {
 
 .recaptcha-disclaimer {
   margin-top: 12px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted-text-color);
 

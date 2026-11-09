@@ -3,17 +3,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import emailjs from '@emailjs/browser';
-import { toast } from 'react-toastify';
 import Contact from './Contact';
 
 vi.mock('@emailjs/browser', () => ({ default: { send: vi.fn() } }));
-vi.mock('react-toastify', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock('../config', () => ({
   emailjsServiceId: 'test-service',
   emailjsTemplateId: 'test-template',
   emailjsPublicKey: 'test-public-key',
   recaptchaSiteKey: 'test-site-key',
-  toastOptions: {},
 }));
 vi.mock('next/script', () => ({
   default: function MockScript(props) {
@@ -80,9 +77,16 @@ describe('Contact', () => {
     const fields = [['YOUR NAME', 100], ['YOUR EMAIL', 254], ['YOUR SUBJECT', 200], ['YOUR MESSAGE', 5000]];
     fields.forEach(([name, limit]) => {
       const field = screen.getByRole('textbox', { name });
+      expect(screen.getByLabelText(name)).toBe(field);
       expect(field).toBeRequired();
       expect(field).toHaveAttribute('maxlength', String(limit));
     });
+  });
+
+  it('provides autocomplete for personal information', () => {
+    render(<Contact />);
+    expect(screen.getByLabelText('YOUR NAME')).toHaveAttribute('autocomplete', 'name');
+    expect(screen.getByLabelText('YOUR EMAIL')).toHaveAttribute('autocomplete', 'email');
   });
 
   it('validates immediately and focuses an empty field before executing CAPTCHA', async () => {
@@ -93,11 +97,15 @@ describe('Contact', () => {
     expect(name).toHaveFocus();
     expect(name).toHaveAttribute('aria-invalid', 'true');
     expect(name.validationMessage).toBe('Please complete this field.');
+    expect(name).toHaveAccessibleDescription('Please complete this field.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Please complete this field.');
     expect(window.grecaptcha.execute).not.toHaveBeenCalled();
     expect(emailjs.send).not.toHaveBeenCalled();
     fireEvent.input(name, { target: { value: 'Jane' } });
     expect(name.validationMessage).toBe('');
     expect(name).not.toHaveAttribute('aria-invalid');
+    expect(name).not.toHaveAttribute('aria-describedby');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it.each([
@@ -132,7 +140,7 @@ describe('Contact', () => {
     render(<Contact />);
     fillForm();
     await submit();
-    expect(toast.error).toHaveBeenCalledWith('reCAPTCHA is still loading. Please try again.', expect.anything());
+    expect(screen.getByRole('status')).toHaveTextContent('reCAPTCHA is still loading. Please try again.');
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();
   });
@@ -147,7 +155,7 @@ describe('Contact', () => {
       time: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       'g-recaptcha-response': 'fake-token',
     }, 'test-public-key');
-    expect(toast.success).toHaveBeenCalledWith('Message Sent Successfully!', expect.anything());
+    expect(screen.getByRole('status')).toHaveTextContent('Message Sent Successfully!');
     expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
   });
@@ -199,7 +207,7 @@ describe('Contact', () => {
     render(<Contact />);
     fillForm();
     await submit();
-    expect(toast.error).toHaveBeenCalled();
+    expect(screen.getByRole('status')).not.toBeEmptyDOMElement();
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();
     expect(sessionStorage.getItem('contact-retry-at')).toBeNull();
@@ -212,7 +220,7 @@ describe('Contact', () => {
     render(<Contact />);
     fillForm();
     await submit();
-    expect(toast.error).toHaveBeenCalledWith('Failed to send message!', expect.anything());
+    expect(screen.getByRole('status')).toHaveTextContent('Failed to send message!');
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
     await submit();
@@ -231,7 +239,7 @@ describe('Contact', () => {
     fillForm();
     await submit();
     await act(async () => { vi.advanceTimersByTime(120000); });
-    expect(toast.error).toHaveBeenCalledWith('Verification timed out. Please try again.', expect.anything());
+    expect(screen.getByRole('status')).toHaveTextContent('Verification timed out. Please try again.');
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();
   });
@@ -242,7 +250,7 @@ describe('Contact', () => {
     fillForm();
     act(() => { vi.advanceTimersByTime(15000); });
     await submit();
-    expect(toast.error).toHaveBeenCalledWith('reCAPTCHA failed to load. Please refresh the page and try again.', expect.anything());
+    expect(screen.getByRole('status')).toHaveTextContent('reCAPTCHA failed to load. Please refresh the page and try again.');
     installGrecaptcha();
     act(() => { scriptCallbacks.onReady(); });
     await submit();
@@ -256,7 +264,7 @@ describe('Contact', () => {
     fillForm();
     act(() => { scriptCallbacks.onError(); });
     await submit();
-    expect(toast.error).toHaveBeenCalledWith('reCAPTCHA failed to load. Please refresh the page and try again.', expect.anything());
+    expect(screen.getByRole('status')).toHaveTextContent('reCAPTCHA failed to load. Please refresh the page and try again.');
     expect(emailjs.send).not.toHaveBeenCalled();
   });
 
@@ -292,7 +300,7 @@ describe('Contact', () => {
     render(<Contact />);
     expect(screen.getByRole('button', { name: /Try again in/ })).toBeDisabled();
     await act(async () => { finishSend(); });
-    expect(toast.success).not.toHaveBeenCalled();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
     expect(screen.getByRole('button', { name: /Try again in/ })).toBeDisabled();
   });
 

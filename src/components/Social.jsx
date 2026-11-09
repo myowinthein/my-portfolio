@@ -6,8 +6,8 @@ const Social = () => {
     <ul className="social list-unstyled pt-1 mb-5">
       {socialLinks.map((val) => (
         <li key={val.link}>
-          <a href={val.link} target="_blank" rel="noopener noreferrer">
-            <i className={val.iconName}></i>
+          <a aria-label={val.label} href={val.link} target="_blank" rel="noopener noreferrer">
+            <i className={val.iconName} aria-hidden="true"></i>
           </a>
         </li>
       ))}

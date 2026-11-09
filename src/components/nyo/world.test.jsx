@@ -37,6 +37,19 @@ describe("Nyo rendered surfaces", () => {
     expect(read().homePortrait).toBeNull();
   });
 
+  it("perches on the visible Work or Contact heading and clears the perch when hidden", () => {
+    const root = setup();
+    const read = createWorldReader();
+    for (const className of ["portfolio", "contact"]) {
+      root.innerHTML = `<section class="${className}"><div class="title-section"></div></section>`;
+      const title = root.querySelector(".title-section");
+      const heading = surface(title, "h1", {}, rect(60, 140, 260, 40));
+      expect(read().headingPerch).toEqual({ left: 68, top: 128 });
+      heading.getClientRects = () => [];
+      expect(read().headingPerch).toBeNull();
+    }
+  });
+
   it("pins the floor to the window bottom at every scroll position and height", () => {
     setup();
     vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(3000);

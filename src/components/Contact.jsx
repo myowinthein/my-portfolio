@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import { toast } from "react-toastify";
 import InvisibleRecaptcha from "./InvisibleRecaptcha";
-import { toastOptions, emailjsServiceId, emailjsTemplateId, emailjsPublicKey } from "../config";
+import { emailjsServiceId, emailjsTemplateId, emailjsPublicKey } from "../config";
 
 const FIELD_LIMITS = { name: 100, email: 254, subject: 200, message: 5000 };
 const COOLDOWN_KEY = "contact-retry-at";
@@ -17,6 +16,8 @@ const Contact = () => {
   const [status, setStatus] = useState("idle");
   const [retrySeconds, setRetrySeconds] = useState(0);
   const [invalidField, setInvalidField] = useState(null);
+  const [fieldError, setFieldError] = useState("");
+  const [feedback, setFeedback] = useState(null);
   const isLoading = status === "verifying" || status === "sending";
 
   const updateCountdown = () => {
@@ -58,19 +59,21 @@ const Contact = () => {
       if (error) {
         setInvalidField(name);
         field.setCustomValidity(error);
-        field.reportValidity();
+        setFieldError(error);
         field.focus();
         return null;
       }
       values[name] = value;
     }
     setInvalidField(null);
+    setFieldError("");
     return values;
   };
 
   const sendEmail = async (event) => {
     event.preventDefault();
     if (submitting.current || Date.now() < retryAt.current || form.current.elements.website.value) return;
+    setFeedback(null);
     const values = validateForm();
     if (!values) return;
 
@@ -83,7 +86,7 @@ const Contact = () => {
       submitting.current = false;
       if (mounted.current) {
         setStatus("idle");
-        if (error.name !== "AbortError") toast.error(error.message, toastOptions);
+        if (error.name !== "AbortError") setFeedback({ type: "error", message: error.message });
       }
       return;
     }
@@ -104,11 +107,11 @@ const Contact = () => {
         "g-recaptcha-response": token,
       }, emailjsPublicKey);
       if (mounted.current) {
-        toast.success("Message Sent Successfully!", toastOptions);
+        setFeedback({ type: "success", message: "Message Sent Successfully!" });
         form.current.reset();
       }
     } catch {
-      if (mounted.current) toast.error("Failed to send message!", toastOptions);
+      if (mounted.current) setFeedback({ type: "error", message: "Failed to send message!" });
     } finally {
       submitting.current = false;
       if (mounted.current) {
@@ -125,7 +128,10 @@ const Contact = () => {
 
   const clearFieldError = (event) => {
     event.target.setCustomValidity("");
-    if (event.target.name === invalidField) setInvalidField(null);
+    if (event.target.name === invalidField) {
+      setInvalidField(null);
+      setFieldError("");
+    }
   };
 
   return (
@@ -137,64 +143,84 @@ const Contact = () => {
         <div className="row">
           <div className="col-12 col-md-6">
             <div className="form-group">
+              <label htmlFor="contact-name">YOUR NAME</label>
               <input
                 type="text"
+                id="contact-name"
                 name="name"
-                placeholder="YOUR NAME"
+                autoComplete="name"
                 required
-                aria-label="YOUR NAME"
                 aria-invalid={invalidField === "name" || undefined}
+                aria-describedby={invalidField === "name" ? "contact-name-error" : undefined}
                 maxLength={FIELD_LIMITS.name}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
+              {invalidField === "name" && (
+                <p id="contact-name-error" className="contact-field-error" role="alert">{fieldError}</p>
+              )}
             </div>
           </div>
 
           <div className="col-12 col-md-6">
             <div className="form-group">
+              <label htmlFor="contact-email">YOUR EMAIL</label>
               <input
                 type="email"
+                id="contact-email"
                 name="email"
-                placeholder="YOUR EMAIL"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
-                aria-label="YOUR EMAIL"
                 aria-invalid={invalidField === "email" || undefined}
+                aria-describedby={invalidField === "email" ? "contact-email-error" : undefined}
                 maxLength={FIELD_LIMITS.email}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
+              {invalidField === "email" && (
+                <p id="contact-email-error" className="contact-field-error" role="alert">{fieldError}</p>
+              )}
             </div>
           </div>
 
           <div className="col-12">
             <div className="form-group">
+              <label htmlFor="contact-subject">YOUR SUBJECT</label>
               <input
                 type="text"
+                id="contact-subject"
                 name="subject"
-                placeholder="YOUR SUBJECT"
                 required
-                aria-label="YOUR SUBJECT"
                 aria-invalid={invalidField === "subject" || undefined}
+                aria-describedby={invalidField === "subject" ? "contact-subject-error" : undefined}
                 maxLength={FIELD_LIMITS.subject}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
+              {invalidField === "subject" && (
+                <p id="contact-subject-error" className="contact-field-error" role="alert">{fieldError}</p>
+              )}
             </div>
           </div>
 
           <div className="col-12">
             <div className="form-group">
+              <label htmlFor="contact-message">YOUR MESSAGE</label>
               <textarea
+                id="contact-message"
                 name="message"
-                placeholder="YOUR MESSAGE"
                 required
-                aria-label="YOUR MESSAGE"
                 aria-invalid={invalidField === "message" || undefined}
+                aria-describedby={invalidField === "message" ? "contact-message-error" : undefined}
                 maxLength={FIELD_LIMITS.message}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
+              {invalidField === "message" && (
+                <p id="contact-message-error" className="contact-field-error" role="alert">{fieldError}</p>
+              )}
             </div>
           </div>
 
@@ -210,6 +236,9 @@ const Contact = () => {
                 Cancel verification
               </button>
             )}
+            <div className={`contact-feedback ${feedback?.type || ""}`} role="status" aria-atomic="true">
+              {feedback?.message}
+            </div>
             <p className="recaptcha-disclaimer open-sans-font">
               This site is protected by reCAPTCHA and the Google{" "}
               <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</a>

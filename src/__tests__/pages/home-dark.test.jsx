@@ -83,7 +83,7 @@ describe('HomeDark', () => {
     await user.click(screen.getByRole('tab', { name: menuLabels.contact }));
 
     expect(screen.getByText(/LET.S CONNECT/)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('YOUR NAME')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toBeInTheDocument();
   });
 
   it('shows the About tab content after clicking it', async () => {
