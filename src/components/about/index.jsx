@@ -13,7 +13,7 @@ const About = () => {
       <div className="container">
         <div className="row align-items-center gy-4">
           {/* Personal Info Starts */}
-          <div className="col-lg-7 col-12">
+          <div className="col-lg-6 col-12">
             <div className="row">
               <div className="col-12">
                 <h3 className="text-uppercase custom-title mb-0 ft-wt-600">
@@ -39,7 +39,7 @@ const About = () => {
           {/*  Personal Info Ends */}
 
           {/*  Boxes Starts */}
-          <div className="col-lg-5 col-12">
+          <div className="col-lg-6 col-12">
             <Achievements />
           </div>
           {/* Achievements Ends */}

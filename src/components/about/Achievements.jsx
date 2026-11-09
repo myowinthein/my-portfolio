@@ -1,8 +1,11 @@
 import React from "react";
-import { totalExperiences, totalDeliveredProjects } from "../../config";
+import { careerSince, totalExperiences, totalDeliveredProjects } from "../../config";
+import { experienceContent } from "./Experience";
 
 const achievementsContent = [
   { value: totalExperiences, withPlus: true, label: "years of experience" },
+  { value: careerSince, withPlus: false, label: "career start" },
+  { value: experienceContent.length, withPlus: false, label: "companies" },
   { value: totalDeliveredProjects, withPlus: false, label: "selected projects" },
 ];
 

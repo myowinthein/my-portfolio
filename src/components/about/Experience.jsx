@@ -1,7 +1,7 @@
 import React, { useId } from "react";
 import useExpandableList from "../../hooks/useExpandableList";
 
-const experienceContent = [
+export const experienceContent = [
   // StudyMe
   {
     companyName: "StudyMe (Australia) · Bangkok, Thailand (Remote)",
