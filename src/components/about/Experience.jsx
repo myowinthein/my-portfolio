@@ -4,7 +4,8 @@ import useExpandableList from "../../hooks/useExpandableList";
 export const experienceContent = [
   // StudyMe
   {
-    companyName: "StudyMe (Australia) · Bangkok, Thailand (Remote)",
+    companyName: "StudyMe (Australia)",
+    location: "Bangkok, Thailand (Remote)",
     companyInfo: "Melbourne-based AI-driven platform matching students with universities, acquired by Wellspring International.",
     positions: [
       {"position": "Technical Lead", "year": "Dec 2021 – Aug 2025"},
@@ -26,7 +27,8 @@ export const experienceContent = [
 
   // Snappymob
   {
-    companyName: "Snappymob (Malaysia) · Yangon, Myanmar (Remote)",
+    companyName: "Snappymob (Malaysia)",
+    location: "Yangon, Myanmar (Remote)",
     companyInfo: `Kuala Lumpur-based technology consultancy building web and mobile software for enterprise clients.`,
     positions: [
       {"position": "Full Stack Developer", "year": "Sep 2021 – Dec 2021"},
@@ -39,7 +41,8 @@ export const experienceContent = [
 
   // Nexlabs
   {
-    companyName: "Nexlabs · Yangon, Myanmar (Hybrid)",
+    companyName: "Nexlabs",
+    location: "Yangon, Myanmar (Hybrid)",
     companyInfo: `Yangon-based digital consultancy delivering measurable solutions through strategy, engineering and UX.`,
     positions: [
       {"position": "Head of Engineering (FastForward, an e-commerce initiative)", "year": "Dec 2020 – Sep 2021"},
@@ -59,7 +62,8 @@ export const experienceContent = [
 
   // Global Wave Technology
   {
-    companyName: "Global Wave Technology · Yangon, Myanmar",
+    companyName: "Global Wave Technology",
+    location: "Yangon, Myanmar",
     companyInfo: `Yangon-based software company delivering retail and HR systems with web and multi-platform integration.`,
     positions: [
       {"position": "Senior Developer", "year": "Mar 2015 – Oct 2015"},
@@ -89,6 +93,10 @@ const ExperienceEntry = ({ company }) => {
       <h4 id={`${id}-company`} className="exp-company poppins-font">
         {company.companyName}
       </h4>
+      <p className="exp-location open-sans-font">
+        <i className="fa fa-map-marker-alt" aria-hidden="true"></i>
+        <span>{company.location}</span>
+      </p>
       {company.companyInfo && (
         <p className="open-sans-font exp-company-info">{company.companyInfo}</p>
       )}
@@ -96,7 +104,10 @@ const ExperienceEntry = ({ company }) => {
         {company.positions.map((item) => (
           <div key={item.year} className="exp-gutter">
             <h5 className="poppins-font">{item.position}</h5>
-            <small className="exp-year open-sans-font">{item.year}</small>
+            <small className="exp-year open-sans-font">
+              <i className="fa fa-calendar" aria-hidden="true"></i>
+              {item.year}
+            </small>
           </div>
         ))}
       </div>
@@ -142,7 +153,7 @@ const Experience = () => {
           onClick={toggleExperience}
         >
           {showAll ? (
-            <><i className="fa fa-chevron-up" aria-hidden="true"></i> Show less</>
+            <><i className="fa fa-chevron-up" aria-hidden="true"></i> Show less experience</>
           ) : (
             <><i className="fa fa-chevron-down" aria-hidden="true"></i> Show earlier experience</>
           )}

@@ -871,11 +871,24 @@ body.light .about hr.separator {
   color: #888;
 }
 .about .experience-timeline {
+  --experience-hover-line: rgba(44, 177, 188, 0.32);
+  --experience-hover-ring: rgba(44, 177, 188, 0.18);
+
   .exp-company {
     font-size: 18px;
     line-height: 1.5;
     font-weight: 600;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
+  }
+
+  .exp-location {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: #b3bec0;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0 0 12px;
   }
 
   .exp-company-info {
@@ -906,6 +919,9 @@ body.light .about hr.separator {
   }
 
   .exp-year {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: #b3bec0;
     font-size: 13px;
     white-space: nowrap;
@@ -926,18 +942,70 @@ body.light .about hr.separator {
     li::marker { color: var(--main-primary-color); }
   }
 
+  > ul > li:last-child { margin-bottom: 18px; }
+
+  &.resume-box > ul > li {
+    &::after { transition: border-color 180ms ease-out; }
+    > .icon { transition: box-shadow 180ms ease-out; }
+
+    &:focus-within {
+      &::after { border-left-color: var(--experience-hover-line); }
+      > .icon { box-shadow: 0 0 0 4px var(--experience-hover-ring); }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        &::after { border-left-color: var(--experience-hover-line); }
+        > .icon { box-shadow: 0 0 0 4px var(--experience-hover-ring); }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::after, > .icon { transition: none; }
+    }
+  }
+
+  .exp-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 24px;
+    color: var(--muted-text-color);
+    font-weight: 500;
+    line-height: 1.5;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out;
+
+    i { margin-right: 0; }
+
+    &:hover, &:focus-visible {
+      background-color: rgba(44, 177, 188, 0.08);
+      border-color: var(--main-primary-color);
+      color: var(--main-primary-color);
+    }
+
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+
   .exp-details-toggle { margin-top: 4px; }
 
   @media (max-width: 575px) {
     > ul > li { padding: 0 0 0 50px; }
     .exp-company { font-size: 17px; }
-    .exp-gutter h5 { font-size: 15px; }
+    .exp-gutter {
+      flex-direction: column;
+      align-items: flex-start;
+      h5 { font-size: 15px; }
+    }
   }
 }
 
 body.light .about .experience-timeline {
+  --experience-hover-line: rgba(15, 115, 124, 0.32);
+  --experience-hover-ring: rgba(15, 115, 124, 0.18);
+
   .exp-company { color: #222; }
-  .exp-company-info, .exp-year { color: #5f6b6d; }
+  .exp-company-info, .exp-location, .exp-year { color: #5f6b6d; }
   .exp-details { color: #444; }
 }
 

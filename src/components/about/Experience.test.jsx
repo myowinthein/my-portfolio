@@ -8,7 +8,7 @@ describe('Experience', () => {
     render(<Experience />);
     expect(screen.getByText(/StudyMe \(Australia\)/)).toBeInTheDocument();
     expect(screen.getByText(/Snappymob \(Malaysia\)/)).toBeInTheDocument();
-    expect(screen.getByText(/Nexlabs · Yangon/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Nexlabs', exact: true })).toBeInTheDocument();
     expect(screen.queryByText(/Global Wave Technology/)).not.toBeInTheDocument();
     expect(screen.getByText('Show earlier experience')).toBeInTheDocument();
   });
@@ -20,7 +20,7 @@ describe('Experience', () => {
     await user.click(screen.getByText('Show earlier experience'));
 
     expect(screen.getByText(/Global Wave Technology/)).toBeInTheDocument();
-    expect(screen.getByText('Show less')).toBeInTheDocument();
+    expect(screen.getByText('Show less experience')).toBeInTheDocument();
   });
 
   it('renders every position held at a multi-position company', () => {
@@ -36,7 +36,7 @@ describe('Experience', () => {
     render(<Experience />);
 
     await user.click(screen.getByText('Show earlier experience'));
-    await user.click(screen.getByText('Show less'));
+    await user.click(screen.getByText('Show less experience'));
 
     expect(screen.queryByText(/Global Wave Technology/)).not.toBeInTheDocument();
     expect(screen.getByText('Show earlier experience')).toBeInTheDocument();
@@ -52,6 +52,7 @@ describe('Experience', () => {
     expect(studyDetails.children).toHaveLength(4);
     expect(studyButton).toHaveAttribute('aria-expanded', 'false');
     expect(studyButton).toHaveAccessibleDescription(/StudyMe/);
+    expect(within(studyMe).getByText('Bangkok, Thailand (Remote)')).toBeInTheDocument();
 
     await user.click(studyButton);
     expect(studyDetails.children).toHaveLength(11);
