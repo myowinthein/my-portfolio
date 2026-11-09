@@ -50,6 +50,16 @@ describe("Nyo rendered surfaces", () => {
     }
   });
 
+  it("uses the Profile heading only when its mobile perch is requested", () => {
+    const root = setup();
+    root.innerHTML = '<section class="about"><div class="title-section"></div></section>';
+    surface(root.querySelector(".title-section"), "h1", {}, rect(30, 80, 260, 40));
+    const read = createWorldReader();
+    expect(read().headingPerch).toBeNull();
+    expect(read({ includeProfilePerch: true }).headingPerch).toEqual({ left: 30, top: 80 });
+    expect(read().headingPerch).toBeNull();
+  });
+
   it("anchors a centered heading to its first rendered text instead of its wide box", () => {
     const root = setup();
     root.innerHTML = '<section class="portfolio"><div class="title-section"></div></section>';

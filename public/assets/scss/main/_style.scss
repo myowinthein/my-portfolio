@@ -120,9 +120,6 @@ button {
   height: 40px;
   margin-top: 1.25em
 }
-.exp-gutter+.exp-gutter {
-  margin-top: 1.5em
-}
 .skill-crown-badge {
   top: -4px;
   right: -2px;
@@ -198,7 +195,7 @@ body.light .about .resume-box .place:before {
   background-color: #666;
 }
 
-body.light .about .resume-box li:after {
+body.light .about .resume-box > ul > li:after {
   border-left: 1px solid #bfbfbf;
 }
 
@@ -773,13 +770,13 @@ body.light .credential-item {
   list-style: none;
 }
 
-.about .resume-box li {
+.about .resume-box > ul > li {
   position: relative;
   padding: 0 20px 0 60px;
   margin: 0 0 50px;
 }
 
-.about .resume-box li:after {
+.about .resume-box > ul > li:after {
   content: "";
   position: absolute;
   top: 0;
@@ -828,8 +825,75 @@ body.light .credential-item {
 .resume-box p.text-gray {
   color: #888;
 }
-.exp-company-info {
-  opacity: 0.75;
+.about .experience-timeline {
+  .exp-company {
+    font-size: 18px;
+    line-height: 1.5;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+
+  .exp-company-info {
+    color: #b3bec0;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+
+  .exp-positions {
+    margin-bottom: 18px;
+  }
+
+  .exp-gutter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 20px;
+
+    & + .exp-gutter { margin-top: 12px; }
+
+    h5 {
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 0;
+    }
+  }
+
+  .exp-year {
+    color: #b3bec0;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .exp-details {
+    list-style: disc;
+    padding-left: 20px;
+    color: #d3dadd;
+    font-size: 15px;
+    line-height: 1.75;
+
+    li {
+      padding-left: 4px;
+      margin-bottom: 12px;
+    }
+
+    li::marker { color: var(--main-primary-color); }
+  }
+
+  .exp-details-toggle { margin-top: 4px; }
+
+  @media (max-width: 575px) {
+    > ul > li { padding: 0 0 0 50px; }
+    .exp-company { font-size: 17px; }
+    .exp-gutter h5 { font-size: 15px; }
+  }
+}
+
+body.light .about .experience-timeline {
+  .exp-company { color: #222; }
+  .exp-company-info, .exp-year { color: #5f6b6d; }
+  .exp-details { color: #444; }
 }
 
 .about .resume-box .place {
@@ -857,14 +921,14 @@ body.light .credential-item {
   align-items: center;
   gap: 5px;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
+  min-height: 44px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--main-primary-color);
   border: 1px solid var(--main-primary-color);
   border-radius: 3px;
-  padding: 2px 8px;
-  opacity: 0.7;
+  padding: 8px 12px;
   text-decoration: none;
   transition: opacity 0.2s ease, background-color 0.2s ease;
 
@@ -970,8 +1034,8 @@ body.light .credential-item {
   }
 
   .edu-row__year {
-    font-size: 11px;
-    color: #888;
+    font-size: 12px;
+    color: #b3bec0;
     letter-spacing: 0.04em;
     white-space: nowrap;
     padding-top: 3px;
@@ -1003,8 +1067,11 @@ body.light .edu-row {
   }
 
   .edu-row__year {
-    color: #999;
+    color: #666;
   }
+
+  &.edu-row--certification .edu-row__type { color: #85610d; }
+  &.edu-row--certification::before { background: #a27813; }
 }
 
 /* Skills */
@@ -1036,6 +1103,31 @@ body.light .edu-row {
   border-left: 3px solid var(--main-primary-color);
 }
 
+.skill-group {
+  .pLogo {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+
+    img { width: 36px; height: 36px; margin: 0; }
+  }
+
+  small { font-size: 13px; line-height: 1.5; }
+
+  @media (max-width: 767px) {
+    padding: 16px 12px 10px;
+    .pLogo {
+      width: 52px;
+      height: 52px;
+      img { width: 28px; height: 28px; }
+    }
+    small { font-size: 12px; overflow-wrap: anywhere; }
+  }
+}
+
+body.light .skill-crown-badge { color: #85610d; opacity: 1; }
+
 body.light .skill-group {
   background: rgba(44, 177, 188, 0.04);
   border-color: rgba(44, 177, 188, 0.18);
@@ -1052,9 +1144,10 @@ body.light .skill-group {
   background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 20px;
-  color: #aaa;
+  color: #bcc8ca;
   font-size: 13px;
-  padding: 6px 20px;
+  min-height: 44px;
+  padding: 10px 20px;
   cursor: pointer;
   transition: 0.25s;
 
@@ -1071,7 +1164,7 @@ body.light .skill-group {
 
 body.light .exp-toggle-btn {
   border-color: rgba(0, 0, 0, 0.18);
-  color: #777;
+  color: #5f6b6d;
 
   &:hover {
     border-color: var(--main-primary-color);
@@ -2034,7 +2127,7 @@ body.light .article-modal .blog-post h1 {
   display: block;
 }
 .tab-panel_list {
-  overflow: hidden;
+  overflow: clip;
   @media screen and (max-width: 991px) {
     padding-bottom: calc(98px + env(safe-area-inset-bottom));
   }
@@ -2060,6 +2153,7 @@ body.light .article-modal .blog-post h1 {
     top: 0px;
     left: 0px;
     background-color: #222;
+    pointer-events: none;
     z-index: 4;
   }
 }
@@ -2075,12 +2169,22 @@ body.light .tab-panel_list > div {
   bottom: 0px;
 }
 
+// Clip the transition in place so it cannot extend the panel's scroll area.
 @keyframes anim {
   0% {
-    transform: translateY(0);
+    clip-path: inset(0);
+    visibility: visible;
   }
   100% {
-    transform: translateY(100%);
+    clip-path: inset(100% 0 0);
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-panel_list > div.react-tabs__tab-panel--selected:after {
+    animation: none;
+    visibility: hidden;
   }
 }
 .about-list {

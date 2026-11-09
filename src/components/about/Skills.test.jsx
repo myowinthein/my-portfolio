@@ -26,7 +26,11 @@ describe('Skills', () => {
     const user = userEvent.setup();
     render(<Skills skillSets={skillSets} />);
 
-    await user.click(screen.getByText('Show more skills'));
+    const button = screen.getByRole('button', { name: 'Show more skills' });
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById(button.getAttribute('aria-controls'))).toHaveClass('skills-flat');
+    await user.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
 
     expect(screen.getByText('Group 5')).toBeInTheDocument();
     expect(screen.getByText('Show less')).toBeInTheDocument();
@@ -34,9 +38,11 @@ describe('Skills', () => {
 
   it('renders a crown badge only for skills flagged core', () => {
     render(<Skills skillSets={skillSets} />);
-    const skillA = screen.getByText('Skill A').closest('.col-6');
-    const skillB = screen.getByText('Skill B').closest('.col-6');
+    const skillA = screen.getByText('Skill A').closest('.col-4');
+    const skillB = screen.getByText('Skill B').closest('.col-4');
     expect(skillA.querySelector('.skill-crown-badge')).not.toBeNull();
     expect(skillB.querySelector('.skill-crown-badge')).toBeNull();
+    expect(screen.getByRole('img', { name: 'Core skill' })).toBeInTheDocument();
+    expect(skillA.querySelector('img')).toHaveAttribute('alt', '');
   });
 });

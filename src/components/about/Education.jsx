@@ -47,7 +47,7 @@ const Education = () => {
         <div key={val.degree} className={`edu-row edu-row--${val.type}`}>
           <div className="edu-row__left">
             <span className="edu-row__type open-sans-font">
-              <i className={`fa ${typeConfig[val.type].icon}`}></i>
+              <i className={`fa ${typeConfig[val.type].icon}`} aria-hidden="true"></i>
               {typeConfig[val.type].label}
             </span>
             <h5 className="poppins-font edu-row__degree">{val.degree}</h5>
@@ -62,7 +62,7 @@ const Education = () => {
                 target="_blank"
                 rel="noopener noreferrer nofollow"
               >
-                <i className="fa fa-arrow-up-right-from-square"></i>
+                <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 Verify Certificate
               </a>
             )}

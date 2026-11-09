@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import useExpandableList from "../../hooks/useExpandableList";
 
 const experienceContent = [
@@ -75,60 +75,76 @@ const experienceContent = [
 ];
 
 const VISIBLE_COUNT = 3;
+const DETAILS_COUNT = 4;
+
+const ExperienceEntry = ({ company }) => {
+  const { visible: details, showAll, toggle } = useExpandableList(company.details, DETAILS_COUNT);
+  const id = useId();
+
+  return (
+    <li>
+      <div className="icon" aria-hidden="true">
+        <i className="fa fa-briefcase"></i>
+      </div>
+      <h4 id={`${id}-company`} className="exp-company poppins-font">
+        {company.companyName}
+      </h4>
+      {company.companyInfo && (
+        <p className="open-sans-font exp-company-info">{company.companyInfo}</p>
+      )}
+      <div className="exp-positions">
+        {company.positions.map((item) => (
+          <div key={item.year} className="exp-gutter">
+            <h5 className="poppins-font">{item.position}</h5>
+            <small className="exp-year open-sans-font">{item.year}</small>
+          </div>
+        ))}
+      </div>
+      <ul id={`${id}-details`} className="exp-details open-sans-font">
+        {details.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
+      {company.details.length > DETAILS_COUNT && (
+        <button
+          type="button"
+          className="exp-toggle-btn exp-details-toggle open-sans-font"
+          aria-expanded={showAll}
+          aria-controls={`${id}-details`}
+          aria-describedby={`${id}-company`}
+          onClick={toggle}
+        >
+          <i className={`fa fa-chevron-${showAll ? "up" : "down"}`} aria-hidden="true"></i>
+          {showAll ? "Hide details" : "Show details"}
+        </button>
+      )}
+    </li>
+  );
+};
 
 const Experience = () => {
   const { visible: visibleContent, showAll, toggle: toggleExperience } = useExpandableList(experienceContent, VISIBLE_COUNT);
+  const id = useId();
 
   return (
     <>
-      <ul>
-        {visibleContent.map((val) => (
-          <li key={val.companyName}>
-            <div className="icon">
-              <i className="fa fa-briefcase"></i>
-            </div>
-
-            {val.positions.map((item) => (
-              <div key={item.year} className="exp-gutter">
-                <small className="d-block text-uppercase">
-                  {item.year}
-                </small>
-                <h5 className="poppins-font text-uppercase">
-                  {item.position}
-                </h5>
-              </div>
-            ))}
-
-            <p className="place open-sans-font">
-              {val.companyName}
-            </p>
-
-            {val.companyInfo && (
-              <p className="open-sans-font text-gray mb-3 exp-company-info">
-                {val.companyInfo}
-              </p>
-            )}
-
-            {val.details.map((text) => (
-              <p
-                key={text}
-                className="open-sans-font text-gray mb-3"
-              >
-                •&nbsp;&nbsp;{text}
-              </p>
-            ))}
-          </li>
+      <ul id={id}>
+        {visibleContent.map((company) => (
+          <ExperienceEntry key={company.companyName} company={company} />
         ))}
       </ul>
       <div className="exp-toggle-area">
         <button
+          type="button"
           className="exp-toggle-btn open-sans-font"
+          aria-expanded={showAll}
+          aria-controls={id}
           onClick={toggleExperience}
         >
           {showAll ? (
-            <><i className="fa fa-chevron-up"></i> Show less</>
+            <><i className="fa fa-chevron-up" aria-hidden="true"></i> Show less</>
           ) : (
-            <><i className="fa fa-chevron-down"></i> Show earlier experience</>
+            <><i className="fa fa-chevron-down" aria-hidden="true"></i> Show earlier experience</>
           )}
         </button>
       </div>

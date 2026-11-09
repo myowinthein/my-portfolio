@@ -30,7 +30,7 @@ const About = () => {
               <div className="col-12 mt-1">
                 <a className="button" href={resumeURL} target="_blank" rel="noreferrer">
                   <span className="button-text">View Resume</span>
-                  <span className="button-icon fa fa-download"></span>
+                  <span className="button-icon fa fa-arrow-up-right-from-square" aria-hidden="true"></span>
                 </a>
               </div>
               {/* End download button */}

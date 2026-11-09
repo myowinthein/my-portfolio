@@ -10,12 +10,14 @@ export function createWorldReader() {
     if (!ids.has(element)) ids.set(element, `surface-${sequence++}`);
     return ids.get(element);
   };
-  return () => {
+  return ({ includeProfilePerch = false } = {}) => {
     const root = document.querySelector(".tab-panel_list, .error_page");
     const portraits = [...(root?.querySelectorAll(".home .bg, .home .main-img-mobile") ?? [])];
     const portrait = portraits.find((element) => element.getClientRects().length);
     const portraitRect = portrait?.getBoundingClientRect();
-    const perchHeading = root?.querySelector(".portfolio .title-section h1, .contact .title-section h1");
+    const perchHeading = root?.querySelector(includeProfilePerch
+      ? ".portfolio .title-section h1, .contact .title-section h1, .about .title-section h1"
+      : ".portfolio .title-section h1, .contact .title-section h1");
     let perchRect = perchHeading?.getClientRects().length ? perchHeading.getBoundingClientRect() : null;
     if (perchRect) {
       const range = document.createRange();

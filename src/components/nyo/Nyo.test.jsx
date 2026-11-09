@@ -233,6 +233,27 @@ describe("Nyo always-on visibility", () => {
     root.remove();
   });
 
+  it("keeps mobile Profile content clear by scrolling away with its heading", () => {
+    media.desktop = false;
+    const root = document.createElement("main"); root.className = "tab-panel_list";
+    root.innerHTML = '<section class="about"><div class="title-section"><h1></h1></div></section>';
+    const heading = root.querySelector("h1");
+    heading.getBoundingClientRect = () => ({ left: 30, top: 80 - window.scrollY });
+    heading.getClientRects = () => [heading.getBoundingClientRect()];
+    document.body.appendChild(root);
+    render(<Nyo sceneKey={2} />);
+    loadSprite();
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    const sprite = document.querySelector(".nyo-sprite");
+    expect(sprite.style.transform).toContain("translate3d(15.30px, -8.81px, 0) scale(0.65, 0.65)");
+    vi.stubGlobal("scrollY", 500);
+    act(() => { window.dispatchEvent(new Event("scroll")); pendingFrame(now + 600); });
+    expect(sprite).toHaveStyle({ opacity: "0" });
+    expect(screen.getByRole("button", { name: "Pet Nyo" })).toHaveAttribute("tabindex", "-1");
+    root.remove();
+  });
+
   it("keeps the pet stationary when reduced motion is requested", () => {
     media.reduced = true;
     render(<Nyo sceneKey={0} />);
