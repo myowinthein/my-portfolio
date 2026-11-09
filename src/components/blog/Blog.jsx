@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import Modal from "react-modal";
 import cancelImg from "../../../public/assets/img/cancel.svg";
 import { mediumURL } from "../../config";
@@ -19,8 +19,10 @@ const stripTrackingImages = (node) => {
 };
 
 const Blog = () => {
-  const { singleData, isOpen, setIsOpen, blogsData, isLoading, handleBlogsData } = useData();
+  const { singleData, isOpen, setIsOpen, blogsData, isLoading, hasError, retryBlogs, handleBlogsData } = useData();
   const excerptRef = useRef(null);
+  const titleRef = useRef(null);
+  const titleId = useId();
   const handleClose = () => setIsOpen(false);
 
   useBodyScrollLock(isOpen);
@@ -45,7 +47,7 @@ const Blog = () => {
   }, [isOpen, singleData]);
   return (
     <>
-      <h4 className="info-title">
+      <h4 className="info-title writing-intro">
         Explore more posts on&nbsp;
         <a
           className="preview-link"
@@ -59,9 +61,17 @@ const Blog = () => {
       </h4>
 
       {isLoading ? (
-        <div className="blog-loading">
-          <span className="blog-spinner"></span>
+        <div className="blog-loading" role="status">
+          <span className="blog-spinner" aria-hidden="true"></span>
+          <span>Loading articles...</span>
         </div>
+      ) : hasError ? (
+        <div className="writing-state">
+          <p role="alert">Unable to load articles. Please try again.</p>
+          <button type="button" className="writing-retry" onClick={retryBlogs}>Try again</button>
+        </div>
+      ) : blogsData.length === 0 ? (
+        <p className="writing-state" role="status">No articles available.</p>
       ) : (
         <div className="row">
           {blogsData.map((item) => (
@@ -69,25 +79,39 @@ const Blog = () => {
               key={item.id}
               className="col-12 col-md-6 col-lg-6 col-xl-4 mb-30"
             >
-              <article
-                className="post-container"
-                onClick={() => handleBlogsData(item?.id)}
-              >
+              <article className="post-container">
                 <div className="post-thumb">
-                  <div className="d-block position-relative overflow-hidden">
-                    <Image
-                      loader={({ src }) => src}
-                      src={item?.img}
-                      width={500}
-                      height={500}
-                      alt={item?.title}
-                    />
+                  <div className="post-image">
+                    {item.img && (
+                      <Image
+                        loader={({ src }) => src}
+                        src={item.img}
+                        width={800}
+                        height={500}
+                        alt={item.title}
+                      />
+                    )}
                   </div>
                 </div>
                 <div className="post-content">
                   <div className="entry-header">
-                    <h3>{item?.title}</h3>
+                    <h3>
+                      <button
+                        type="button"
+                        className="post-open"
+                        aria-haspopup="dialog"
+                        onClick={(event) => {
+                          event.currentTarget.focus({ preventScroll: true });
+                          handleBlogsData(item.id);
+                        }}
+                      >
+                        {item.title}
+                      </button>
+                    </h3>
                   </div>
+                  {item.shortDate && (
+                    <time className="post-date" dateTime={item.dateTime}>{item.shortDate}</time>
+                  )}
                   <div className="entry-content open-sans-font">
                     <p>{item?.preview}</p>
                   </div>
@@ -101,53 +125,63 @@ const Blog = () => {
       <Modal
         isOpen={isOpen}
         onRequestClose={handleClose}
-        contentLabel="My dialog"
-        className="custom-modal dark"
+        aria={{ labelledby: titleId }}
+        onAfterOpen={() => titleRef.current?.focus({ preventScroll: true })}
+        preventScroll
+        className="custom-modal dark article-modal"
         overlayClassName="custom-overlay dark"
         closeTimeoutMS={300}
       >
         <div>
           <button
+            type="button"
             className="close-modal"
+            aria-label="Close article"
             onClick={handleClose}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={cancelImg.src} alt="close icon" />
+            <img src={cancelImg.src} alt="" aria-hidden="true" />
           </button>
           {/* End close icon */}
 
           <div className="box_inner blog-post">
             {/* Article Starts */}
             <article>
-              <h1>{singleData?.title}</h1>
-              <div className="blog-excerpt open-sans-font" ref={setExcerptRef}>
-                <p dangerouslySetInnerHTML={{ __html: sanitizeHtml(singleData?.description) || '' }} />
-              </div>
+              <header className="article-header">
+                <h1 id={titleId} ref={titleRef} tabIndex={-1}>{singleData?.title}</h1>
+                <div className="meta open-sans-font">
+                  {singleData?.author && (
+                    <div><i className="fa fa-user" aria-hidden="true"></i> {singleData.author}</div>
+                  )}
+                  {singleData?.date && (
+                    <div>
+                      <i className="fa fa-calendar" aria-hidden="true"></i>{" "}
+                      <time dateTime={singleData.dateTime}>{singleData.date}</time>
+                    </div>
+                  )}
+                </div>
+              </header>
+              <div
+                className="blog-excerpt open-sans-font"
+                ref={setExcerptRef}
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(singleData?.description) || '' }}
+              />
+              {singleData?.tag && (
+                <div className="article-tags open-sans-font">
+                  <i className="fa fa-tags" aria-hidden="true"></i> {singleData.tag}
+                </div>
+              )}
 
-              <div className="meta open-sans-font">
-                <div>
-                  <i className="fa fa-user"></i> {singleData?.author}
-                </div>
-                <div>
-                  <i className="fa fa-calendar"></i> {singleData?.date}
-                </div>
-                <div>
-                  <i className="fa fa-tags"></i> {singleData?.tag}
-                </div>
-              </div>
-
-              <h4 className="info-title">
-                Continue reading on&nbsp;
+              <p className="article-source">
                 <a
                   className="preview-link"
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   href={singleData?.link}
                 >
-                  Medium
+                  Read on Medium
                 </a>
-                .
-              </h4>
+              </p>
             </article>
             {/* Article Ends */}
           </div>

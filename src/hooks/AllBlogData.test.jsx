@@ -1,17 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { toast } from 'react-toastify';
 import useAllBlogData from './AllBlogData';
-
-vi.mock('react-toastify', () => ({
-  toast: { error: vi.fn() },
-}));
 
 const jsonResponse = (data) => ({ ok: true, json: () => Promise.resolve(data) });
 
 beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn());
-  toast.error.mockClear();
 });
 
 afterEach(() => {
@@ -129,17 +123,17 @@ describe('useAllBlogData', () => {
     expect(result.current.blogsData[0].preview).toHaveLength(200);
   });
 
-  it('shows an error toast and stops loading when the response has no items', async () => {
+  it('records an error and stops loading when the response has no items', async () => {
     fetch.mockResolvedValueOnce(jsonResponse({}));
 
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.blogsData).toEqual([]);
-    expect(toast.error).toHaveBeenCalledWith('Failed to fetch blogs!', expect.anything());
+    expect(result.current.hasError).toBe(true);
   });
 
-  it('shows an error toast and stops loading when an individual item is malformed', async () => {
+  it('records an error and stops loading when an individual item is malformed', async () => {
     // Regression test for the missing .catch(): a malformed item (no
     // description here) throws inside the map callback, which used to
     // become an unhandled rejection that left isLoading stuck true forever.
@@ -158,29 +152,29 @@ describe('useAllBlogData', () => {
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    expect(toast.error).toHaveBeenCalledWith('Failed to fetch blogs!', expect.anything());
+    expect(result.current.hasError).toBe(true);
   });
 
-  it('shows an error toast and stops loading when the fetch rejects', async () => {
+  it('records an error and stops loading when the fetch rejects', async () => {
     fetch.mockRejectedValueOnce(new Error('network down'));
 
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    expect(toast.error).toHaveBeenCalledWith('Failed to fetch blogs!', expect.anything());
+    expect(result.current.hasError).toBe(true);
   });
 
-  it('shows the existing error message when the writing endpoint returns an HTTP error', async () => {
+  it('records an error when the writing endpoint returns an HTTP error', async () => {
     fetch.mockResolvedValueOnce({ ok: false, status: 502 });
 
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.blogsData).toEqual([]);
-    expect(toast.error).toHaveBeenCalledWith('Failed to fetch blogs!', expect.anything());
+    expect(result.current.hasError).toBe(true);
   });
 
-  it('does not show an error toast when the fetch is aborted', async () => {
+  it('does not record an error when the fetch is aborted', async () => {
     const abortError = new Error('aborted');
     abortError.name = 'AbortError';
     fetch.mockRejectedValueOnce(abortError);
@@ -188,7 +182,7 @@ describe('useAllBlogData', () => {
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.blogsData).toEqual([]));
 
-    expect(toast.error).not.toHaveBeenCalled();
+    expect(result.current.hasError).toBe(false);
   });
 
   it('aborts the in-flight request on unmount', () => {
@@ -200,6 +194,43 @@ describe('useAllBlogData', () => {
 
     expect(abortSpy).toHaveBeenCalled();
     abortSpy.mockRestore();
+  });
+
+  it('preserves block spacing and decodes entities without splitting inline words', async () => {
+    fetch.mockResolvedValueOnce(jsonResponse({ items: [{
+      guid: 'formatted', title: 'Formatted', categories: [],
+      description: '<h4>Intro &amp; scope</h4><p>Read <strong>this</strong>.</p><p>Next<br>line &lt;example&gt;.</p>',
+    }] }));
+    const { result } = renderHook(() => useAllBlogData());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.blogsData[0].preview).toBe('Intro & scope Read this. Next line <example>.');
+  });
+
+  it('recovers from a failed request through retry', async () => {
+    fetch.mockRejectedValueOnce(new Error('offline'));
+    fetch.mockResolvedValueOnce(jsonResponse({ items: [{ guid: 'retried', description: 'Recovered' }] }));
+    const { result } = renderHook(() => useAllBlogData());
+    await waitFor(() => expect(result.current.hasError).toBe(true));
+    act(() => result.current.retryBlogs());
+    await waitFor(() => expect(result.current.blogsData[0]?.id).toBe('retried'));
+    expect(result.current.hasError).toBe(false);
+    expect(result.current.isLoading).toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a stale response when retry starts a newer request', async () => {
+    let finishOldRequest;
+    fetch.mockReturnValueOnce(new Promise((resolve) => { finishOldRequest = resolve; }));
+    fetch.mockResolvedValueOnce(jsonResponse({ items: [{ guid: 'new', description: 'Latest' }] }));
+    const { result } = renderHook(() => useAllBlogData());
+    const oldSignal = fetch.mock.calls[0][1].signal;
+    act(() => result.current.retryBlogs());
+    await waitFor(() => expect(result.current.blogsData[0]?.id).toBe('new'));
+    expect(oldSignal.aborted).toBe(true);
+    await act(async () => {
+      finishOldRequest(jsonResponse({ items: [{ guid: 'old', description: 'Stale' }] }));
+    });
+    expect(result.current.blogsData[0].id).toBe('new');
   });
 
   it('handleBlogsData selects the matching post and opens the modal', async () => {

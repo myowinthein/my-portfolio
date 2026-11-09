@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import useData from '../../hooks/useData';
 import Blog from './Blog';
@@ -23,7 +23,7 @@ describe('Blog', () => {
   it('shows a loading spinner while isLoading is true', () => {
     useData.mockReturnValue({ ...baseState, isLoading: true });
     render(<Blog />);
-    expect(document.querySelector('.blog-loading')).not.toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading articles...');
   });
 
   it('renders a card for each blog post once loaded', () => {
@@ -54,6 +54,43 @@ describe('Blog', () => {
     expect(handleBlogsData).toHaveBeenCalledWith('post-1');
   });
 
+  it('shows persistent feed errors and retries on request', async () => {
+    const retryBlogs = vi.fn();
+    useData.mockReturnValue({ ...baseState, hasError: true, retryBlogs });
+    render(<Blog />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Unable to load articles. Please try again.');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retryBlogs).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an empty-feed message after a successful empty response', () => {
+    render(<Blog />);
+    expect(screen.getByRole('status')).toHaveTextContent('No articles available.');
+  });
+
+  it('opens by keyboard, focuses the article title, and returns focus after Escape', async () => {
+    const post = { id: 'keyboard', title: 'Keyboard article', preview: 'Preview', description: '<p>Body</p>' };
+    const handleBlogsData = vi.fn();
+    const setIsOpen = vi.fn();
+    const closed = { ...baseState, blogsData: [post], handleBlogsData, setIsOpen, singleData: post };
+    useData.mockReturnValue(closed);
+    const { rerender } = render(<Blog />);
+    const user = userEvent.setup();
+    const trigger = screen.getByRole('button', { name: post.title });
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    expect(handleBlogsData).toHaveBeenCalledWith(post.id);
+    useData.mockReturnValue({ ...closed, isOpen: true });
+    rerender(<Blog />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: post.title })).toHaveFocus());
+    await user.keyboard('{Escape}');
+    expect(setIsOpen).toHaveBeenCalledWith(false);
+    useData.mockReturnValue(closed);
+    rerender(<Blog />);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+  });
+
   it('renders the open post\'s details in the modal', () => {
     useData.mockReturnValue({
       ...baseState,
@@ -69,10 +106,11 @@ describe('Blog', () => {
     });
     render(<Blog />);
 
+    expect(screen.getByRole('dialog', { name: 'My Post' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'My Post' })).toBeInTheDocument();
     expect(screen.getByText('Martin', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('Backend', { exact: false })).toBeInTheDocument();
-    expect(screen.getByText('Continue reading on', { exact: false }).querySelector('a')).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Read on Medium' })).toHaveAttribute(
       'href',
       'https://myowinthein.medium.com/my-post'
     );
@@ -89,7 +127,7 @@ describe('Blog', () => {
     const user = userEvent.setup();
     render(<Blog />);
 
-    await user.click(screen.getByAltText('close icon').closest('button'));
+    await user.click(screen.getByRole('button', { name: 'Close article' }));
     expect(setIsOpen).toHaveBeenCalledWith(false);
   });
 
