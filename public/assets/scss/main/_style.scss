@@ -874,11 +874,20 @@ body.light .about hr.separator {
   --experience-hover-line: rgba(44, 177, 188, 0.32);
   --experience-hover-ring: rgba(44, 177, 188, 0.18);
 
+  .exp-company-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-bottom: 12px;
+  }
+
   .exp-company {
     font-size: 18px;
     line-height: 1.5;
     font-weight: 600;
-    margin: 0 0 6px;
+    margin: 0;
   }
 
   .exp-location {
@@ -888,7 +897,7 @@ body.light .about hr.separator {
     color: #b3bec0;
     font-size: 13px;
     line-height: 1.5;
-    margin: 0 0 12px;
+    margin: 0;
   }
 
   .exp-company-info {

@@ -90,13 +90,15 @@ const ExperienceEntry = ({ company }) => {
       <div className="icon" aria-hidden="true">
         <i className="fa fa-briefcase"></i>
       </div>
-      <h4 id={`${id}-company`} className="exp-company poppins-font">
-        {company.companyName}
-      </h4>
-      <p className="exp-location open-sans-font">
-        <i className="fa fa-map-marker-alt" aria-hidden="true"></i>
-        <span>{company.location}</span>
-      </p>
+      <div className="exp-company-header">
+        <h4 id={`${id}-company`} className="exp-company poppins-font">
+          {company.companyName}
+        </h4>
+        <p className="exp-location open-sans-font">
+          <i className="fa fa-map-marker-alt" aria-hidden="true"></i>
+          <span>{company.location}</span>
+        </p>
+      </div>
       {company.companyInfo && (
         <p className="open-sans-font exp-company-info">{company.companyInfo}</p>
       )}
