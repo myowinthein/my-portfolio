@@ -175,21 +175,19 @@ const Blog = () => {
             <article>
               <header className="article-header">
                 <h1 id={titleId} ref={titleRef} tabIndex={-1}>{singleData?.title}</h1>
-                <div className="article-byline">
-                  <div className="meta open-sans-font">
-                    {singleData?.author && (
-                      <span>
-                        <i className="fa fa-user" aria-hidden="true"></i>{" "}
-                        {singleData.author}
-                      </span>
-                    )}
-                    {singleData?.date && (
-                      <time dateTime={singleData.dateTime}>
-                        <i className="fa fa-calendar" aria-hidden="true"></i>{" "}
-                        {singleData.date}
-                      </time>
-                    )}
-                  </div>
+                <div className="meta open-sans-font">
+                  {singleData?.author && (
+                    <span>
+                      <i className="fa fa-user" aria-hidden="true"></i>{" "}
+                      {singleData.author}
+                    </span>
+                  )}
+                  {singleData?.date && (
+                    <time dateTime={singleData.dateTime}>
+                      <i className="fa fa-calendar" aria-hidden="true"></i>{" "}
+                      {singleData.date}
+                    </time>
+                  )}
                   <p className="article-source">
                     <a
                       className="preview-link"
