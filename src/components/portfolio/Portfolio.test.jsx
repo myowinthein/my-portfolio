@@ -14,10 +14,10 @@ describe('Portfolio', () => {
     renderPortfolio();
     expect(screen.getByRole('tab', { name: 'Education' })).toHaveAttribute('data-nyo-platform');
     expect(screen.getByRole('tab', { name: 'Commerce Platforms' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'eGovernment Systems' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Civic Platforms' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Government Systems' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Community Platforms' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Business Applications' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Experiments & Hackathons' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Side Projects & Hackathons' })).toBeInTheDocument();
   });
 
   it('shows the first category\'s projects by default, with no modal open', () => {
@@ -55,9 +55,9 @@ describe('Portfolio', () => {
     const picker = screen.getByRole('combobox', { name: 'Category' });
 
     await user.selectOptions(picker, '2');
-    expect(screen.getByRole('tab', { name: 'eGovernment Systems' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Government Systems' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('YCDC Business License System')).toBeInTheDocument();
-    expect(within(screen.getByRole('tabpanel', { name: 'eGovernment Systems' })).queryByText('StudyMe Portal')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('tabpanel', { name: 'Government Systems' })).queryByText('StudyMe Portal')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'Commerce Platforms' }));
     expect(picker).toHaveValue('1');
@@ -87,13 +87,13 @@ describe('Portfolio', () => {
     const user = userEvent.setup();
     const { router } = renderPortfolio({ project: 'job-buddy', source: 'resume' });
     expect(screen.getByRole('dialog', { name: 'Job Buddy' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Experiments & Hackathons' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Side Projects & Hackathons' })).toHaveAttribute('aria-selected', 'true');
 
     await user.keyboard('{Escape}');
     expect(router.replace).toHaveBeenCalled();
     expect(router.query).toEqual({ source: 'resume' });
     expect(router.back).not.toHaveBeenCalled();
-    expect(within(screen.getByRole('tabpanel', { name: 'Experiments & Hackathons' }))
+    expect(within(screen.getByRole('tabpanel', { name: 'Side Projects & Hackathons' }))
       .getByRole('link', { name: 'Job Buddy', exact: true })).toHaveFocus();
   });
 

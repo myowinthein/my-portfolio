@@ -39,6 +39,11 @@
         font-size: 15px;
         line-height: 1.6;
         color: var(--muted-text-color);
+
+        @media (max-width: 767px) {
+            max-width: 34ch;
+            text-wrap: balance;
+        }
     }
 
     .react-tabs {

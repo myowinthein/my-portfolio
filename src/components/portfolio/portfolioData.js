@@ -124,7 +124,7 @@ const PortfolioData = [
   {
     // Education
     'title': 'Education',
-    'description': 'Education platforms supporting learning, student recruitment, and internal operations.',
+    'description': 'Platforms for learning, admissions and education management.',
     'projects': [
 
       // StudyMe
@@ -239,7 +239,7 @@ const PortfolioData = [
   // Commerce
   {
     'title': 'Commerce Platforms',
-    'description': 'Commerce platforms spanning SaaS store builders, marketplaces, and gamified shopping.',
+    'description': 'Platforms for online stores, marketplaces and shopping services.',
     'projects': [
 
       // fastforward
@@ -317,10 +317,10 @@ const PortfolioData = [
     ]
   },
 
-  // eGovernment Systems
+  // Government Systems
   {
-    'title': 'eGovernment Systems',
-    'description': 'Digital government systems improving public services, workflows, and regulatory operations.',
+    'title': 'Government Systems',
+    'description': 'Systems for public services and government operations.',
     'projects': [
 
       // YCDC Business License System
@@ -444,10 +444,10 @@ const PortfolioData = [
     ]
   },
 
-  // Civic Platforms
+  // Community Platforms
   {
-    'title': 'Civic Platforms',
-    'description': 'Platforms addressing community needs through scalable, real-world operational systems.',
+    'title': 'Community Platforms',
+    'description': 'Platforms connecting communities with services and resources.',
     'projects': [
 
       // Recycle Myanmar
@@ -484,7 +484,7 @@ const PortfolioData = [
   // Business Applications
   {
     'title': 'Business Applications',
-    'description': 'Internal systems supporting operations, sales, and enterprise business workflows.',
+    'description': 'Applications for sales, workflows and business operations.',
     'projects': [
 
       // First National Insurance
@@ -513,10 +513,10 @@ const PortfolioData = [
       },
     ]
   },
-  // Experiments & Hackathons
+  // Side Projects & Hackathons
   {
-    'title': 'Experiments & Hackathons',
-    'description': 'Side projects, prototypes, and hackathon builds exploring new ideas.',
+    'title': 'Side Projects & Hackathons',
+    'description': 'Independent projects and applications built at hackathons.',
     'projects': [
 
       // Job Buddy
