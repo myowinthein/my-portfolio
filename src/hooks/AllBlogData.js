@@ -44,7 +44,7 @@ const useAllBlogData = () => {
             shortDate: publishedAt ? format(publishedAt, 'd MMM yyyy') : '',
             dateTime: publishedAt ? publishedAt.toISOString() : '',
             tag: (item.categories || []).join(', '),
-            tags: [...new Set((item.categories || []).filter(Boolean))].slice(0, 4),
+            tags: [...new Set((item.categories || []).filter(Boolean))].slice(0, 2),
             link: item.guid,
             description: item.description,
             preview: Array.from(openingText || plainText).slice(0, 200).join(''),

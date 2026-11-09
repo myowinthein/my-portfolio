@@ -1530,7 +1530,6 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 8px 12px;
   margin-top: auto;
   color: var(--muted-text-color);
@@ -1540,8 +1539,9 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
 
 .blog .post-tags {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-wrap: wrap;
-  flex-basis: 100%;
   gap: 6px;
 }
 
