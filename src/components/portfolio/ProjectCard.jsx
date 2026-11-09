@@ -13,8 +13,10 @@ export default function ProjectCard({ entry, onOpen }) {
       scroll={false}
       prefetch={false}
       className="project-item"
-      data-aos="fade-right"
+      data-aos="fade-up"
+      data-aos-duration="400"
       aria-label={project.product}
+      aria-haspopup="dialog"
       data-project-slug={slug}
       onClick={onOpen}
     >
@@ -22,12 +24,15 @@ export default function ProjectCard({ entry, onOpen }) {
         <Image
           src={project.banner}
           alt={project.product}
+          style={{ objectFit: project.bannerFit }}
           sizes="(max-width: 575px) 100vw, (max-width: 992px) 50vw, 33vw"
         />
-        <h3><span className="content-title">View Case Study</span></h3>
+        <span className="project-card-cue open-sans-font" aria-hidden="true">
+          View Case Study<i className="fa fa-arrow-right" aria-hidden="true"></i>
+        </span>
       </div>
       <div className="project-meta">
-        <p className="project-meta__product poppins-font">{project.product}</p>
+        <h2 className="project-meta__product poppins-font">{project.product}</h2>
         <p className="project-meta__role open-sans-font">{project.role}</p>
         <p className="project-meta__company open-sans-font">{project.company}</p>
       </div>
