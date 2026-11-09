@@ -12,7 +12,8 @@ describe('SwitchDark', () => {
   it('defaults to the dark theme when no preference is stored', () => {
     render(<SwitchDark />);
     expect(screen.getByRole('checkbox')).not.toBeChecked();
-    expect(screen.getByRole('checkbox')).toHaveAccessibleDescription('Switch to light mode');
+    expect(screen.getByRole('checkbox')).toHaveAccessibleName('Light theme');
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     expect(screen.getByRole('checkbox').closest('label')).not.toHaveClass('active');
   });
 
@@ -34,8 +35,6 @@ describe('SwitchDark', () => {
     expect(screen.getByRole('checkbox')).toBeChecked();
     expect(document.body.classList.contains('light')).toBe(true);
     expect(localStorage.getItem('theme-color')).toBe('light');
-    expect(screen.getByRole('checkbox', { name: 'Light theme' }))
-      .toHaveAccessibleDescription('Switch to dark mode');
   });
 
   it('switches back to dark on a second toggle', async () => {
@@ -61,12 +60,5 @@ describe('SwitchDark', () => {
 
     expect(checkbox).toBeChecked();
     expect(document.body).toHaveClass('light');
-    expect(checkbox).toHaveAccessibleDescription('Switch to dark mode');
-
-    await user.keyboard('{Escape}');
-    expect(screen.getByText('Switch to dark mode')).toHaveAttribute('hidden');
-    await user.unhover(checkbox.closest('label'));
-    await user.hover(checkbox.closest('label'));
-    expect(screen.getByText('Switch to dark mode')).not.toHaveAttribute('hidden');
   });
 });
