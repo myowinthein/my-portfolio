@@ -696,6 +696,28 @@ body.light .credential-item {
   padding-bottom: 20px;
 }
 
+.about hr.separator {
+  width: 100%;
+  max-width: 640px;
+  margin: 48px auto 40px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 1;
+}
+
+body.light .about hr.separator {
+  border-top-color: rgba(0, 0, 0, 0.12);
+}
+
+.about .profile-section-title {
+  margin: 0;
+  padding-bottom: 32px;
+}
+
+@media (max-width: 767px) {
+  .about hr.separator { margin: 32px auto 24px; }
+  .about .profile-section-title { padding-bottom: 24px; }
+}
+
 /* Personal Info */
 
 .about .about-list {
@@ -1084,10 +1106,6 @@ body.light .edu-row {
 
 /* Skills */
 
-.skills-flat {
-  padding-top: 4px;
-}
-
 .skill-group {
   margin-bottom: 18px;
   background: rgba(44, 177, 188, 0.04);
@@ -1145,7 +1163,7 @@ body.light .skill-group {
 
 .exp-toggle-area {
   text-align: center;
-  padding: 10px 0 20px;
+  padding: 10px 0 0;
 }
 
 .exp-toggle-btn {

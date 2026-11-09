@@ -51,7 +51,7 @@ const About = () => {
         {/* Experience Starts */}
         <div className="row">
           <div className="col-12">
-            <h3 className="text-uppercase pb-4 pb-sm-5 mb-3 mb-sm-0 text-center custom-title ft-wt-600">
+            <h3 className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
               Experience
             </h3>
           </div>
@@ -68,7 +68,7 @@ const About = () => {
         {/* Skills Starts */}
         <div className="row">
           <div className="col-12">
-            <h3 className="text-uppercase pb-4 pb-sm-5 mb-3 mb-sm-0 text-center custom-title ft-wt-600">
+            <h3 className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
               Technical Skills
             </h3>
           </div>
@@ -81,7 +81,7 @@ const About = () => {
         {/* Education Starts */}
         <div className="row">
           <div className="col-12">
-            <h3 className="text-uppercase pb-4 pb-sm-5 mb-3 mb-sm-0 text-center custom-title ft-wt-600">
+            <h3 className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
               Education
             </h3>
           </div>
