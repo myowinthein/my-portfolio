@@ -34,7 +34,7 @@ import redisIcon from "../../../public/assets/img/programming/redis.svg";
 
 import dockerIcon from "../../../public/assets/img/programming/docker.svg";
 import landoIcon from "../../../public/assets/img/programming/lando.svg";
-import githubIcon from "../../../public/assets/img/programming/github.svg";
+import githubActionsIcon from "../../../public/assets/img/programming/github-actions.svg";
 import gitlabIcon from "../../../public/assets/img/programming/gitlab.svg";
 import herokuIcon from "../../../public/assets/img/programming/heroku.svg";
 import vercelIcon from "../../../public/assets/img/programming/vercel.svg";
@@ -75,7 +75,7 @@ const skillSets = [
     {
       title: 'Backend',
       skills: [
-        { icon: phpIcon, name: 'PHP', core: true },
+        { icon: phpIcon, name: 'PHP', iconScale: 1.125, core: true },
         { icon: laravelIcon, name: 'Laravel', core: true },
         { icon: nodeIcon, name: 'Node.js' },
         { icon: expressIcon, name: 'Express.js' },
@@ -87,7 +87,7 @@ const skillSets = [
       skills: [
         { icon: javaScriptIcon, name: 'JavaScript', core: true },
         { icon: vueIcon, name: 'Vue.js', core: true },
-        { icon: nuxtIcon, name: 'Nuxt.js', core: true },
+        { icon: nuxtIcon, name: 'Nuxt.js', iconScale: 1.125, core: true },
         { icon: reactIcon, name: 'React.js' },
         { icon: nextIcon, name: 'Next.js' },
         { icon: typescriptIcon, name: 'TypeScript' },
@@ -101,15 +101,16 @@ const skillSets = [
     {
       title: 'Databases',
       skills: [
-        { icon: mysqlIcon, name: 'MySQL', core: true },
+        { icon: mysqlIcon, name: 'MySQL', iconScale: 1.125, lightSurface: true, core: true },
         { icon: postgresqlIcon, name: 'PostgreSQL', core: true },
         { icon: mariadbIcon, name: 'MariaDB' },
-        { icon: microsoftSQLServerIcon, name: 'Microsoft SQL Server' },
+        { icon: microsoftSQLServerIcon, name: 'Microsoft SQL Server', iconScale: 1.125, lightSurface: true },
         { icon: redisIcon, name: 'Redis' },
       ]
     },
     {
       title: 'AWS',
+      compact: true,
       skills: [
         { icon: ec2Icon, name: 'EC2' },
         { icon: ebsIcon, name: 'EBS' },
@@ -130,31 +131,31 @@ const skillSets = [
       ]
     },
     {
-      title: 'Integrations & Platforms',
-      skills: [
-        { icon: stripeIcon, name: 'Stripe' },
-        { icon: ipay88Icon, name: 'iPay88' },
-        { icon: hubspotIcon, name: 'HubSpot' },
-        { icon: intercomIcon, name: 'Intercom' },
-        { icon: socketioIcon, name: 'Socket.io' },
-        { icon: pusherIcon, name: 'Pusher' },
-        { icon: firebaseIcon, name: 'Firebase' },
-      ]
-    },
-    {
       title: 'DevOps & Reliability',
       skills: [
         { icon: dockerIcon, name: 'Docker' },
-        { icon: githubIcon, name: 'GitHub Actions' },
+        { icon: githubActionsIcon, name: 'GitHub Actions', lightSurface: true },
         { icon: gitlabIcon, name: 'GitLab CI/CD' },
         { icon: bugsnagIcon, name: 'Bugsnag' },
         { icon: linuxIcon, name: 'Linux' },
         { icon: nginxIcon, name: 'Nginx' },
         { icon: apacheIcon, name: 'Apache' },
         { icon: landoIcon, name: 'Lando' },
-        { icon: vercelIcon, name: 'Vercel' },
+        { icon: vercelIcon, name: 'Vercel', lightSurface: true },
         { icon: netlifyIcon, name: 'Netlify' },
-        { icon: herokuIcon, name: 'Heroku' },
+        { icon: herokuIcon, name: 'Heroku', lightSurface: true },
+      ]
+    },
+    {
+      title: 'Integrations & Platforms',
+      skills: [
+        { icon: stripeIcon, name: 'Stripe' },
+        { icon: ipay88Icon, name: 'iPay88' },
+        { icon: hubspotIcon, name: 'HubSpot' },
+        { icon: intercomIcon, name: 'Intercom', lightSurface: true },
+        { icon: socketioIcon, name: 'Socket.io', lightSurface: true },
+        { icon: pusherIcon, name: 'Pusher' },
+        { icon: firebaseIcon, name: 'Firebase' },
       ]
     },
     {
@@ -167,7 +168,7 @@ const skillSets = [
       ]
     },
     {
-      title: 'CMS',
+      title: 'CMS & E-commerce',
       skills: [
         { icon: moodleIcon, name: 'Moodle' },
         { icon: opencartIcon, name: 'OpenCart' },

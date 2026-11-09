@@ -36,13 +36,14 @@ describe('Skills', () => {
     expect(screen.getByText('Show less')).toBeInTheDocument();
   });
 
-  it('renders a crown badge only for skills flagged core', () => {
+  it('identifies primary expertise only for skills flagged core', () => {
     render(<Skills skillSets={skillSets} />);
-    const skillA = screen.getByText('Skill A').closest('.col-4');
-    const skillB = screen.getByText('Skill B').closest('.col-4');
-    expect(skillA.querySelector('.skill-crown-badge')).not.toBeNull();
-    expect(skillB.querySelector('.skill-crown-badge')).toBeNull();
-    expect(screen.getByRole('img', { name: 'Core skill' })).toBeInTheDocument();
+    const skillA = screen.getByText('Skill A').closest('li');
+    const skillB = screen.getByText('Skill B').closest('li');
+    expect(skillA.querySelector('.skill-logo--core')).not.toBeNull();
+    expect(skillB.querySelector('.skill-logo--core')).toBeNull();
+    expect(skillA).toHaveAccessibleDescription('Primary expertise');
+    expect(skillB).not.toHaveAttribute('aria-describedby');
     expect(skillA.querySelector('img')).toHaveAttribute('alt', '');
   });
 });

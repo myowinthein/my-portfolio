@@ -120,14 +120,6 @@ button {
   height: 40px;
   margin-top: 1.25em
 }
-.skill-crown-badge {
-  top: -4px;
-  right: -2px;
-  font-size: 10px;
-  color: #f5c451;
-  opacity: 0.65;
-  pointer-events: none;
-}
 /*** Light Body ***/
 
 body.light {
@@ -1185,53 +1177,117 @@ body.light .edu-row {
 
 /* Skills */
 
+.skill-expertise {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 16px;
+  color: var(--muted-text-color);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.skill-expertise__marker {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--main-primary-color);
+  border-radius: 50%;
+}
+
 .skill-group {
   margin-bottom: 18px;
+  padding: 18px 20px;
   background: rgba(44, 177, 188, 0.04);
   border: 1px solid rgba(44, 177, 188, 0.09);
   border-radius: 10px;
-  padding: 18px 20px 12px;
 
-  &:last-child {
-    margin-bottom: 0;
-  }
+  &:last-child { margin-bottom: 0; }
 }
 
 .skill-group__label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--main-primary-color);
-  margin-bottom: 16px;
+  margin: 0 0 16px;
   padding-left: 10px;
   border-left: 3px solid var(--main-primary-color);
+  color: var(--main-primary-color);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
-.skill-group {
-  .pLogo {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-
-    img { width: 36px; height: 36px; margin: 0; }
-  }
-
-  small { font-size: 13px; line-height: 1.5; }
-
-  @media (max-width: 767px) {
-    padding: 16px 12px 10px;
-    .pLogo {
-      width: 52px;
-      height: 52px;
-      img { width: 28px; height: 28px; }
-    }
-    small { font-size: 12px; overflow-wrap: anywhere; }
-  }
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-body.light .skill-crown-badge { color: #85610d; opacity: 1; }
+.skill-item {
+  min-width: 0;
+  text-align: center;
+}
+
+.skill-group .skill-logo {
+  --skill-icon-size: 32px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  border: 1px solid transparent;
+  transition: transform 180ms ease-out, background-color 180ms ease-out, border-color 180ms ease-out;
+
+  img {
+    width: calc(var(--skill-icon-size) * var(--skill-icon-scale, 1));
+    height: calc(var(--skill-icon-size) * var(--skill-icon-scale, 1));
+    margin: 0;
+    object-fit: contain;
+  }
+
+  &--core { border-color: var(--main-primary-color); }
+  &--light { background-color: #eef3f4; }
+}
+
+.skill-name {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skill-item:hover .skill-logo {
+    transform: translateY(-2px);
+    background-color: var(--control-hover-background);
+    border-color: var(--main-primary-color);
+  }
+
+  .skill-item:hover .skill-logo--light { background-color: #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skill-group .skill-logo { transition: none; }
+  .skill-item:hover .skill-logo { transform: none; }
+}
+
+@media (min-width: 992px) {
+  .skill-group--compact .skill-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .skill-group { padding: 16px 12px; }
+  .skill-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
+  .skill-group .skill-logo {
+    --skill-icon-size: 28px;
+    width: 48px;
+    height: 48px;
+  }
+}
 
 body.light .skill-group {
   background: rgba(44, 177, 188, 0.04);
@@ -1279,6 +1335,7 @@ body.light .exp-toggle-btn {
 
 
 .about .experience-timeline .exp-toggle-btn,
+.technical-skills .exp-toggle-btn,
 .writing-load-more {
   display: inline-flex;
   align-items: center;
@@ -1312,6 +1369,7 @@ body.light .exp-toggle-btn {
 }
 
 body.light .about .experience-timeline .exp-toggle-btn,
+body.light .technical-skills .exp-toggle-btn,
 body.light .writing-load-more {
   border-color: rgba(0, 0, 0, 0.18);
 

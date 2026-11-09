@@ -9,26 +9,30 @@ const Skills = ({skillSets}) => {
   const id = useId();
 
   return (
-    <div className="col-12" data-aos="fade-up">
+    <div className="col-12 technical-skills" data-aos="fade-up">
+      <p id={`${id}-expertise`} className="skill-expertise open-sans-font">
+        <span className="skill-expertise__marker" aria-hidden="true"></span>
+        Primary expertise
+      </p>
       <div id={id} className="skills-flat">
         {visibleSets.map((skillSet) => (
-          <div className="skill-group" key={skillSet.title}>
+          <div className={`skill-group${skillSet.compact ? " skill-group--compact" : ""}`} key={skillSet.title}>
             <p className="skill-group__label open-sans-font">{skillSet.title}</p>
-            <div className="row justify-content-start">
+            <ul className="skill-grid">
               {skillSet.skills.map((skill) => (
-                <div className="col-4 col-md-2 mb-2 mb-sm-3" key={skill.name}>
-                  <div className="pLogo p25 position-relative">
-                    {skill.core && (
-                      <span className="position-absolute skill-crown-badge" role="img" aria-label="Core skill" title="Core skill">
-                        <i className="fa-solid fa-crown" aria-hidden="true" />
-                      </span>
-                    )}
+                <li
+                  className="skill-item"
+                  key={skill.name}
+                  aria-describedby={skill.core ? `${id}-expertise` : undefined}
+                  style={{ "--skill-icon-scale": skill.iconScale || 1 }}
+                >
+                  <div className={`pLogo skill-logo${skill.core ? " skill-logo--core" : ""}${skill.lightSurface ? " skill-logo--light" : ""}`}>
                     {skill.icon && <Image src={skill.icon} alt="" />}
                   </div>
-                  <small className="open-sans-font d-block text-center mt-2">{skill.name}</small>
-                </div>
+                  <small className="open-sans-font skill-name">{skill.name}</small>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))}
       </div>
