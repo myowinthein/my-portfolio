@@ -20,6 +20,4 @@ This is a personal portfolio. Issues and pull requests are not accepted. For que
 
 UNLICENSED. Copyright Myo Win Thein. All rights reserved.
 
-This source is published for reference and transparency only. It is not licensed for reuse, redistribution or derivative works. Third-party template assets, logos and portfolio media remain subject to their respective owners' rights. See the site's [Terms of Service](https://myowin.dev/legal/terms/) for the published intellectual-property policy.
-
 <!-- last-reviewed: 22df05f184fc0b73262e43e6b854e497dbdab5b3 -->
