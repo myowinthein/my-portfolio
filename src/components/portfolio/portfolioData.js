@@ -136,8 +136,8 @@ const PortfolioData = [
         'productType': 'Multi-sided Marketplace',
         'role': 'Technical Lead',
         'description': [
-          `StudyMe is an international student recruitment and enrollment platform connecting students, education agencies, and partner institutions. Students create academic profiles, discover eligible programs, and progress through a structured application pipeline. Universities search and engage prospective students, while agencies manage applications on behalf of clients. The platform also includes a school management module powered by the Wellspring International institution database, with companion iOS and Android apps. Institutional access is subscription-based via Stripe and Square.`,
-          `As Technical Lead, I owned the backend API and platform architecture. The system is a headless Laravel 7 REST API with JWT authentication and seven role-based access levels. It uses PostgreSQL as the primary database and MySQL as a read-only source for the Wellspring catalogue. Integrations include HubSpot CRM, AWS S3, AWS SQS, Stripe, ELSA, and VTest. The platform was deployed on AWS Elastic Beanstalk with GitHub Actions powering staging and production releases.`
+          `StudyMe is an international student recruitment platform connecting prospective students, universities and education agencies. Students build academic profiles, share documents and discuss study options with admissions teams. Universities search for suitable candidates and manage invitations and offers, while agencies support students throughout the process. Web and mobile apps keep profiles, conversations and recruitment activity connected.`,
+          `As Technical Lead, I owned the backend API and platform architecture supporting StudyMe’s web and mobile apps. My work covered authentication, student profiles, university search, messaging and offer workflows using Laravel and PostgreSQL, alongside the Wellspring institution catalogue through MySQL. I integrated CRM, payment and English-assessment services, including HubSpot, Stripe, RevenueCat, ELSA and VTest. AWS S3 supported document storage, while SQS handled background jobs. I also maintained staging and production delivery on AWS Elastic Beanstalk through GitHub Actions.`
         ],
         'banner': studymeBan,
         'media': [
@@ -149,7 +149,7 @@ const PortfolioData = [
           {'type': 'image', 'url': studymeImg5},
         ],
         'preview': [
-          {'platform': 'Web', 'url': 'https://www.studyme.com'},
+          {'platform': 'Web', 'url': 'https://portal.studyme.com/'},
           {"platform": "Android", "url": "https://play.google.com/store/apps/details?id=com.studyme"},
           {"platform": "iOS", "url": "https://apps.apple.com/us/app/studyme/id1556187658"}
         ],
