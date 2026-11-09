@@ -5,7 +5,8 @@ const educationContent = [
     type: "degree",
     year: "Jul 2023 – Jul 2024",
     degree: "BSc (Hons) Computing, First Class Honours",
-    institute: "University of Greenwich, London, UK",
+    institute: "University of Greenwich",
+    location: "London, UK",
     details: "",
     link: "",
   },
@@ -18,10 +19,11 @@ const educationContent = [
     link: "https://verifier.certificationforlaravel.org/bbc220bc-7159-4ff9-baf7-6289f3dcf4d3",
   },
   {
-    type: "degree",
+    type: "diploma",
     year: "Sep 2012 – Oct 2013",
     degree: "Level 5 Diploma in Computing",
-    institute: "NCC Education, Manchester, UK",
+    institute: "NCC Education",
+    location: "Manchester, UK",
     details: "",
     link: "",
   },
@@ -29,7 +31,8 @@ const educationContent = [
     type: "degree",
     year: "Dec 2007 – Nov 2011",
     degree: "Bachelor of Technology in Electrical Power Engineering",
-    institute: "Thanlyin Technological University, Yangon, Myanmar",
+    institute: "Thanlyin Technological University",
+    location: "Yangon, Myanmar",
     details: "",
     link: "",
   },
@@ -37,40 +40,52 @@ const educationContent = [
 
 const typeConfig = {
   degree: { icon: "fa-graduation-cap", label: "Degree" },
+  diploma: { icon: "fa-graduation-cap", label: "Diploma" },
   certification: { icon: "fa-certificate", label: "Certification" },
 };
 
 const Education = () => {
   return (
-    <div className="edu-timeline">
+    <ol className="edu-timeline">
       {educationContent.map((val) => (
-        <div key={val.degree} className={`edu-row edu-row--${val.type}`}>
-          <div className="edu-row__left">
-            <span className="edu-row__type open-sans-font">
-              <i className={`fa ${typeConfig[val.type].icon}`} aria-hidden="true"></i>
-              {typeConfig[val.type].label}
-            </span>
-            <h5 className="poppins-font edu-row__degree">{val.degree}</h5>
-            <p className="open-sans-font edu-row__meta">{val.institute}</p>
-            {val.details && (
-              <p className="open-sans-font edu-row__detail">{val.details}</p>
+        <li key={val.degree} className={`edu-row edu-row--${val.type}`}>
+          <span className="edu-row__type open-sans-font">
+            <i className={`fa ${typeConfig[val.type].icon}`} aria-hidden="true"></i>
+            {typeConfig[val.type].label}
+          </span>
+          <h4 className="poppins-font edu-row__degree">{val.degree}</h4>
+          <p className="open-sans-font edu-row__meta">
+            {val.institute}
+            {val.location && (
+              <>
+                {", "}
+                <span className="edu-row__location">
+                  {val.location}
+                </span>
+              </>
             )}
-            {val.link && (
-              <a
-                className="cert-verify-link open-sans-font"
-                href={val.link}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-              >
-                <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                Verify Certificate
-              </a>
-            )}
-          </div>
-          <small className="text-uppercase edu-row__year">{val.year}</small>
-        </div>
+          </p>
+          <small className="edu-row__year open-sans-font">
+            <i className="fa fa-calendar" aria-hidden="true"></i>
+            <span>{val.year}</span>
+          </small>
+          {val.details && (
+            <p className="open-sans-font edu-row__detail">{val.details}</p>
+          )}
+          {val.link && (
+            <a
+              className="cert-verify-link open-sans-font"
+              href={val.link}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+            >
+              Verify Certificate
+              <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          )}
+        </li>
       ))}
-    </div>
+    </ol>
   );
 };
 

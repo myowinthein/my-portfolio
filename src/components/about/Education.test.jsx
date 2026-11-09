@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import Education from './Education';
 
 describe('Education', () => {
@@ -9,6 +9,8 @@ describe('Education', () => {
     expect(screen.getByText('Certified Laravel Developer')).toBeInTheDocument();
     expect(screen.getByText('Level 5 Diploma in Computing')).toBeInTheDocument();
     expect(screen.getByText('Bachelor of Technology in Electrical Power Engineering')).toBeInTheDocument();
+    const diploma = screen.getByText('Level 5 Diploma in Computing').closest('.edu-row');
+    expect(within(diploma).getByText('Diploma')).toBeInTheDocument();
   });
 
   it('only renders a details paragraph when details is non-empty', () => {

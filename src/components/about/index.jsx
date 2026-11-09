@@ -82,7 +82,7 @@ const About = () => {
         <div className="row">
           <div className="col-12">
             <h3 className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
-              Education
+              Education &amp; Certifications
             </h3>
           </div>
           <div className="col-12">

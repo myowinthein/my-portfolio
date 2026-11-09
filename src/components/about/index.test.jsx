@@ -9,7 +9,7 @@ describe('About', () => {
     expect(screen.getByText('personal info')).toBeInTheDocument();
     expect(screen.getByText('Experience')).toBeInTheDocument();
     expect(screen.getByText('Technical Skills')).toBeInTheDocument();
-    expect(screen.getByText('Education')).toBeInTheDocument();
+    expect(screen.getByText('Education & Certifications')).toBeInTheDocument();
   });
 
   it('links the resume button to the configured resume URL', () => {
