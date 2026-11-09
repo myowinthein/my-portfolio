@@ -140,7 +140,7 @@ const Blog = () => {
             </div>
           )}
           {!hasMoreArticles && (
-            <div className="col-12 writing-more mb-30">{mediumLink}</div>
+            <div className="col-12 col-md-6 col-lg-6 col-xl-4 writing-more mb-30">{mediumLink}</div>
           )}
         </div>
       )}

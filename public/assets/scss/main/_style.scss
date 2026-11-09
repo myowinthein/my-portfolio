@@ -1428,11 +1428,6 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
     margin: 0;
     padding: 32px 24px;
   }
-
-  @media (min-width: 1200px) {
-    flex: 1 0 33.333333%;
-    width: auto;
-  }
 }
 
 .blog .main-content {
