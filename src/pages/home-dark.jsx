@@ -28,7 +28,7 @@ const menuItem = [
 const TabTitle = ({ bg, children }) => (
   <div className="title-section text-center" data-aos="fade-up" data-aos-duration="1200">
     <h1>{children}</h1>
-    <span className="title-bg">{bg}</span>
+    <span className="title-bg" aria-hidden="true">{bg}</span>
   </div>
 );
 
@@ -109,7 +109,7 @@ const HomeDark = () => {
             {/* Blog Content Starts */}
             <TabPanel className="blog">
               <TabTitle bg={menuLabels.writing}>
-                my <span>posts</span>
+                <span>Articles</span>
               </TabTitle>
               <div
                 className="container"
