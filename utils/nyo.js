@@ -90,6 +90,14 @@ export function createPet(world, viewport, random = Math.random) {
   };
 }
 
+export function stepRestingPet(pet, seconds) {
+  const dt = Math.min(Math.max(seconds, 0), 0.1);
+  pet.time += dt;
+  pet.clock += dt;
+  pet.energy = clamp(pet.energy + dt * 0.35, 0, 100);
+  if (pet.mode !== "idle" && pet.time >= pet.wait) enter(pet, "idle");
+}
+
 export function jumpVelocity(from, target) {
   const dy = target.y - from.y;
   const dx = target.x - from.x;

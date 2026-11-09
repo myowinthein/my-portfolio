@@ -129,7 +129,7 @@ describe("Nyo always-on visibility", () => {
     expect(images).toHaveLength(1);
   });
 
-  it("stays visible without restarting its controller when sections change", () => {
+  it("fades between sections without restarting its controller", () => {
     const view = render(<Nyo sceneKey={0} />);
     loadSprite();
     act(() => { pendingFrame(performance.now()); });
@@ -139,6 +139,8 @@ describe("Nyo always-on visibility", () => {
     expect(sprite).toHaveStyle({ opacity: "1", transform: position });
     expect(cancelAnimationFrame).not.toHaveBeenCalled();
     act(() => { pendingFrame(performance.now() + 16); });
+    expect(sprite).toHaveStyle({ opacity: "0" });
+    act(() => { pendingFrame(performance.now() + 220); });
     expect(sprite).toHaveStyle({ opacity: "1" });
   });
 
@@ -220,7 +222,7 @@ describe("Nyo always-on visibility", () => {
     const now = performance.now();
     act(() => { pendingFrame(now); });
     const sprite = document.querySelector(".nyo-sprite");
-    expect(sprite.style.transform).toContain("translate3d(23.00px, -23.00px, 0) scale(0.65, 0.65)");
+    expect(sprite.style.transform).toContain("translate3d(0.30px, -8.81px, 0) scale(0.65, 0.65)");
     act(() => { pendingFrame(now + 1000); });
     expect(sprite.dataset.animation).toBe("idle");
 
@@ -243,7 +245,137 @@ describe("Nyo always-on visibility", () => {
     expect(sprite.style.backgroundPosition).toBe("0px 0px");
   });
 
-  it("keeps the pet in place behind a dialog without changing his behavior", () => {
+  it.each([false, true])("plays a complete body reaction on a fixed perch with desktop pointer %s", async (desktopPointer) => {
+    media.desktop = desktopPointer;
+    const root = document.createElement("main"); root.className = "tab-panel_list";
+    root.innerHTML = '<section class="portfolio"><div class="title-section"><h1></h1></div></section>';
+    const heading = root.querySelector("h1");
+    heading.getClientRects = () => [{ left: 200, top: 140, width: 400, height: 70 }];
+    heading.getBoundingClientRect = () => heading.getClientRects()[0];
+    document.body.appendChild(root);
+    render(<Nyo sceneKey={1} />);
+    loadSprite();
+    await act(async () => { images[1].onload(); });
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    const sprite = document.querySelector(".nyo-sprite");
+    const feet = sprite.dataset.feet;
+    fireEvent.click(screen.getByRole("button", { name: "Pet Nyo" }));
+    act(() => { pendingFrame(now + 16); });
+    expect(sprite.dataset.animation).toBe("wave");
+    expect(sprite.dataset.art).toBe("extra");
+    expect(sprite.dataset.feet).toBe(feet);
+    for (let frame = 1; frame <= 20; frame++) act(() => { pendingFrame(now + 16 + frame * 83); });
+    expect(sprite.dataset.animation).toBe("idle");
+    expect(sprite.dataset.feet).toBe(feet);
+    root.remove();
+  });
+
+  it("schedules stationary artwork at twelve updates per second", () => {
+    media.desktop = false;
+    render(<Nyo sceneKey={0} />);
+    loadSprite();
+    act(() => { pendingFrame(performance.now()); });
+    requestAnimationFrame.mockClear();
+    act(() => { vi.advanceTimersByTime(82); });
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(2); });
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
+  });
+
+  it("sleeps between events with reduced motion and wakes for a reaction", () => {
+    media.reduced = true;
+    render(<Nyo sceneKey={0} />);
+    loadSprite();
+    act(() => { pendingFrame(performance.now()); });
+    requestAnimationFrame.mockClear();
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Pet Nyo" }));
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
+    act(() => { pendingFrame(performance.now()); });
+    expect(document.querySelector(".nyo-reaction").textContent).toMatch(/♥|✨|👋/);
+    expect(document.querySelector(".nyo-sprite").style.backgroundPosition).toBe("0px 0px");
+  });
+
+  it("cancels pending idle work while hidden and resumes without advancing through time away", () => {
+    media.desktop = false;
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+    render(<Nyo sceneKey={0} />);
+    loadSprite();
+    act(() => { pendingFrame(performance.now()); });
+    const sprite = document.querySelector(".nyo-sprite");
+    const energy = sprite.dataset.energy;
+    const pose = sprite.style.backgroundPosition;
+    hidden.mockReturnValue(true);
+    fireEvent(document, new Event("visibilitychange"));
+    requestAnimationFrame.mockClear();
+    act(() => { vi.advanceTimersByTime(60000); });
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    expect(sprite.dataset.energy).toBe(energy);
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event("visibilitychange"));
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
+    act(() => { pendingFrame(performance.now()); });
+    expect(sprite.dataset.energy).toBe(energy);
+    expect(sprite.style.backgroundPosition).toBe(pose);
+  });
+
+  it("tracks a heading during its entrance transform and caches the settled perch", () => {
+    const root = document.createElement("main"); root.className = "tab-panel_list";
+    root.innerHTML = '<section class="portfolio"><div class="title-section"><h1></h1></div></section>';
+    const heading = root.querySelector("h1");
+    const bounds = { left: 200, top: 140, width: 400, height: 70 };
+    heading.getClientRects = () => [bounds];
+    heading.getBoundingClientRect = () => bounds;
+    document.body.appendChild(root);
+    render(<Nyo sceneKey={1} />);
+    loadSprite();
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    const sprite = document.querySelector(".nyo-sprite");
+    const transition = (type) => Object.assign(new Event(type, { bubbles: true }), { propertyName: "transform" });
+    fireEvent(heading, transition("transitionrun"));
+    bounds.top = 180;
+    act(() => { pendingFrame(now + 100); });
+    expect(Number(sprite.dataset.feet)).toBe(180);
+    bounds.top = 200;
+    act(() => { pendingFrame(now + 200); });
+    expect(Number(sprite.dataset.feet)).toBe(200);
+    fireEvent(heading, transition("transitionend"));
+    act(() => { pendingFrame(now + 220); });
+    bounds.top = 300;
+    act(() => { pendingFrame(now + 1200); });
+    expect(Number(sprite.dataset.feet)).toBe(200);
+    root.remove();
+  });
+
+  it("settles a roaming pet behind a dialog and resumes exploring after it closes", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.9);
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+    render(<Nyo sceneKey={0} />);
+    loadSprite();
+    const now = performance.now();
+    for (let frame = 0; frame < 160; frame++) act(() => { pendingFrame(now + frame * 16); });
+    const sprite = document.querySelector(".nyo-sprite");
+    expect(sprite.dataset.animation).toBe("walk");
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    dialog.getClientRects = () => [{ left: 0, top: 0, width: 1000, height: 768 }];
+    await act(async () => { document.body.appendChild(dialog); });
+    act(() => { pendingFrame(now + 160 * 16); });
+    const position = sprite.style.transform;
+    for (let frame = 161; frame < 260; frame++) act(() => { pendingFrame(now + frame * 16); });
+    expect(sprite.dataset.animation).toBe("idle");
+    expect(sprite.style.transform).toBe(position);
+    expect(sprite.dataset.behindDialog).toBe("true");
+    await act(async () => { dialog.remove(); });
+    act(() => { pendingFrame(now + 260 * 16); });
+    expect(sprite.dataset.animation).toBe("walk");
+    expect(sprite.dataset.behindDialog).toBe("false");
+  });
+
+  it("keeps the pet in place behind a dialog without changing his behavior", async () => {
     media.reduced = true;
     render(<Nyo sceneKey={0} />);
     loadSprite();
@@ -256,7 +388,7 @@ describe("Nyo always-on visibility", () => {
     const dialog = document.createElement("div");
     dialog.setAttribute("role", "dialog");
     dialog.getClientRects = () => [{ left: 0, top: 0, width: 1000, height: 768 }];
-    document.body.appendChild(dialog);
+    await act(async () => { document.body.appendChild(dialog); });
     act(() => { pendingFrame(performance.now() + 3000); });
     expect(sprite).toHaveStyle({ opacity: "1", zIndex: "98" });
     expect(sprite.style.transform).toBe(position);
@@ -265,7 +397,7 @@ describe("Nyo always-on visibility", () => {
     expect(reaction).toHaveStyle({ zIndex: "98" });
     expect(hitbox).toHaveStyle({ zIndex: "98", pointerEvents: "none" });
     expect(hitbox).toHaveAttribute("tabindex", "-1");
-    dialog.remove();
+    await act(async () => { dialog.remove(); });
     act(() => { pendingFrame(performance.now() + 3016); });
     expect(sprite.dataset.behindDialog).toBe("false");
     expect(sprite.style.zIndex).toBe("");

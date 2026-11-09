@@ -5,6 +5,7 @@ const INTERACTIVE = 'a, button, input, textarea, select, label, [role="button"],
 export function createWorldReader() {
   const ids = new WeakMap();
   let sequence = 0;
+  let textContext;
   const idFor = (element) => {
     if (!ids.has(element)) ids.set(element, `surface-${sequence++}`);
     return ids.get(element);
@@ -15,7 +16,24 @@ export function createWorldReader() {
     const portrait = portraits.find((element) => element.getClientRects().length);
     const portraitRect = portrait?.getBoundingClientRect();
     const perchHeading = root?.querySelector(".portfolio .title-section h1, .contact .title-section h1");
-    const perchRect = perchHeading?.getClientRects().length ? perchHeading.getBoundingClientRect() : null;
+    let perchRect = perchHeading?.getClientRects().length ? perchHeading.getBoundingClientRect() : null;
+    if (perchRect) {
+      const range = document.createRange();
+      range.selectNodeContents(perchHeading);
+      perchRect = Array.from(range.getClientRects?.() ?? [])
+        .find((rect) => rect.width > 0 && rect.height > 0) ?? perchRect;
+      if (perchHeading.textContent.trim()) {
+        textContext ??= document.createElement("canvas").getContext("2d");
+        if (textContext) {
+          const style = getComputedStyle(perchHeading);
+          textContext.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const metrics = textContext.measureText(perchHeading.textContent);
+          // Range rectangles include the font's ascender space above the ink.
+          const inset = metrics.fontBoundingBoxAscent - metrics.actualBoundingBoxAscent;
+          if (Number.isFinite(inset)) perchRect = { left: perchRect.left, top: perchRect.top + Math.max(0, inset) };
+        }
+      }
+    }
     // Home's portrait column gives Nyo room without crossing the introduction
     // or resume link. Other sections retain their full rendered world.
     const width = portrait?.classList.contains("bg")
@@ -64,8 +82,8 @@ export function createWorldReader() {
       mobile: portrait.classList.contains("main-img-mobile"),
     } : null;
     const headingPerch = perchRect ? {
-      left: perchRect.left + window.scrollX + 8,
-      top: perchRect.top + window.scrollY - 12,
+      left: perchRect.left + window.scrollX,
+      top: perchRect.top + window.scrollY,
     } : null;
     return { platforms, walls, width, height, ceiling: window.scrollY + 4, homePortrait, headingPerch };
   };

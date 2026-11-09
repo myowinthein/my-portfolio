@@ -44,10 +44,25 @@ describe("Nyo rendered surfaces", () => {
       root.innerHTML = `<section class="${className}"><div class="title-section"></div></section>`;
       const title = root.querySelector(".title-section");
       const heading = surface(title, "h1", {}, rect(60, 140, 260, 40));
-      expect(read().headingPerch).toEqual({ left: 68, top: 128 });
+      expect(read().headingPerch).toEqual({ left: 60, top: 140 });
       heading.getClientRects = () => [];
       expect(read().headingPerch).toBeNull();
     }
+  });
+
+  it("anchors a centered heading to its first rendered text instead of its wide box", () => {
+    const root = setup();
+    root.innerHTML = '<section class="portfolio"><div class="title-section"></div></section>';
+    const heading = surface(root.querySelector(".title-section"), "h1", {}, rect(40, 140, 920, 70));
+    heading.textContent = "Selected projects";
+    vi.spyOn(document, "createRange").mockReturnValue({
+      selectNodeContents: vi.fn(),
+      getClientRects: () => [rect(280, 150, 440, 60)],
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+      measureText: () => ({ fontBoundingBoxAscent: 50, actualBoundingBoxAscent: 40 }),
+    });
+    expect(createWorldReader()().headingPerch).toEqual({ left: 280, top: 160 });
   });
 
   it("pins the floor to the window bottom at every scroll position and height", () => {
