@@ -47,7 +47,18 @@
   padding: 0;
   border-radius: 50%;
   pointer-events: none;
-  &:focus-visible { outline: 2px dashed #ffc06b; outline-offset: 5px; }
+  &:focus-visible { outline: none; }
+}
+
+body:has(.nyo-hitbox:focus-visible) .nyo-sprite {
+  filter: drop-shadow(0 0 2px var(--main-primary-color)) drop-shadow(0 0 2px var(--main-primary-color));
+}
+
+@media (forced-colors: active) {
+  .nyo-hitbox:focus-visible {
+    outline: 2px solid CanvasText;
+    outline-offset: 0;
+  }
 }
 
 @media (min-width: 768px) and (pointer: fine) {

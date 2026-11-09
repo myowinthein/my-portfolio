@@ -138,7 +138,8 @@ body.light .button .button-text {
   color: #333;
 }
 
-body.light .button:hover .button-text {
+body.light .button:hover .button-text,
+body.light .button:focus-visible .button-text {
   color: var(--on-primary-color);
 }
 
@@ -211,7 +212,8 @@ body.light .contact ul.social li a {
   background: var(--control-background);
 }
 
-body.light .contact ul.social li a:hover {
+body.light .contact ul.social li a:hover,
+body.light .contact ul.social li a:focus-visible {
   background: var(--main-primary-color);
   color: var(--on-primary-color);
 }
@@ -329,11 +331,17 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   transition: 0.3s ease-out all;
 }
 
-.button:hover .button-text {
+.button:hover .button-text,
+.button:focus-visible .button-text {
   color: var(--on-primary-color);
 }
 
-.button:hover:before {
+.button:focus-visible {
+  background-color: var(--main-primary-color);
+}
+
+.button:hover:before,
+.button:focus-visible:before {
   transform: translateX(0);
 }
 
@@ -528,17 +536,18 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   transition: all 0.3s;
   border-radius: 30px;
   text-transform: uppercase;
-  padding: 0 25px 0 30px;
+  padding: 0 62px 0 24px;
+  white-space: nowrap;
   height: 50px;
   margin: 0;
 }
 
-.header .icon-box:hover span {
+.header .icon-box:hover span,
+.header[data-keyboard-navigation="true"] .icon-box:focus-visible span {
   opacity: 1;
-  right: 27px;
+  right: 0;
   margin: 0;
   text-align: center;
-  border-radius: 30px 0 0 30px;
 }
 
 a:focus-visible,
@@ -546,12 +555,21 @@ button:focus-visible,
 .header[data-keyboard-navigation="true"] ul.icon-menu li.icon-box:focus-visible,
 .portfolio-tab-list li:focus-visible {
   outline: 2px solid var(--main-primary-color);
-  outline-offset: 4px;
+  outline-offset: 0;
 }
 
-.header[data-keyboard-navigation="true"] .icon-box:focus-visible span {
-  opacity: 1;
-  right: 27px;
+@media (min-width: 992px) {
+  .header[data-keyboard-navigation="true"] ul.icon-menu li.icon-box:focus-visible {
+    outline: none;
+    background: var(--main-primary-color);
+
+    i { color: var(--on-primary-color); }
+
+    span {
+      outline: 2px solid var(--main-primary-color);
+      outline-offset: 0;
+    }
+  }
 }
 
 .back-to-top {
@@ -579,8 +597,8 @@ button:focus-visible,
   }
 
   &:focus-visible {
-    background: var(--control-hover-background);
-    color: var(--main-primary-color);
+    background: var(--main-primary-color);
+    color: var(--on-primary-color);
     border-color: var(--main-primary-color);
   }
 
@@ -1084,7 +1102,9 @@ body.light .about .experience-timeline {
   gap: 6px;
   min-height: 44px;
   margin-top: 4px;
-  padding: 4px 0;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border-radius: 6px;
   color: var(--main-primary-color);
   font-size: 13px;
   line-height: 1.5;
@@ -1099,6 +1119,8 @@ body.light .about .experience-timeline {
     color: var(--main-primary-color);
     text-decoration-color: var(--main-primary-color);
   }
+
+  &:focus-visible { background: var(--control-background); }
 
   @media (prefers-reduced-motion: reduce) { transition: none; }
 }
@@ -1570,8 +1592,10 @@ body.light .contact .custom-span-contact a {
   border-radius: 50%;
 }
 
-.contact ul.social li a:hover {
+.contact ul.social li a:hover,
+.contact ul.social li a:focus-visible {
   color: var(--on-primary-color);
+  background: var(--main-primary-color);
 }
 
 /* Form */
@@ -1865,7 +1889,7 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
 
   &:focus-visible::after {
     outline: 2px solid var(--main-primary-color);
-    outline-offset: -3px;
+    outline-offset: -2px;
   }
 }
 

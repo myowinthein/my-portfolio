@@ -25,6 +25,8 @@
 
             &:hover { background: rgba(44, 177, 188, 0.06); }
 
+            &:focus-visible { background: var(--control-background); }
+
             &:hover, &.react-tabs__tab--selected { color: var(--main-primary-color); }
 
             &.react-tabs__tab--selected {
@@ -261,7 +263,7 @@ body.light {
 
                 &:focus-visible {
                     outline: 2px solid var(--main-primary-color);
-                    outline-offset: 4px;
+                    outline-offset: 0;
                 }
             }
 

@@ -47,7 +47,8 @@
 
     &:has(.theme-switcher:focus-visible) {
         outline: 2px solid var(--main-primary-color);
-        outline-offset: 4px;
+        outline-offset: 0;
+        background-color: var(--control-hover-background);
     }
     .theme-switcher {
         position: absolute;
