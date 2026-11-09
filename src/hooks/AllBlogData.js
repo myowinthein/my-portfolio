@@ -40,7 +40,7 @@ const useAllBlogData = () => {
             img: item.thumbnail ? item.thumbnail : item.description.match(/<img[^>]+src="([^">]+)"/)?.[1],
             title: item.title,
             author: item.author,
-            date: publishedAt ? format(publishedAt, 'd MMM yyyy · h:mm a') : '',
+            date: publishedAt ? format(publishedAt, 'd MMM yyyy, h:mm a') : '',
             dateTime: publishedAt ? publishedAt.toISOString() : '',
             tags: item.categories || [],
             link: item.guid,

@@ -125,6 +125,7 @@ const Blog = () => {
                   </div>
                   {item.date && (
                     <time className="post-published open-sans-font" dateTime={item.dateTime}>
+                      <i className="fa fa-calendar" aria-hidden="true"></i>{" "}
                       {item.date}
                     </time>
                   )}
@@ -174,23 +175,32 @@ const Blog = () => {
             <article>
               <header className="article-header">
                 <h1 id={titleId} ref={titleRef} tabIndex={-1}>{singleData?.title}</h1>
-                <div className="meta open-sans-font">
-                  {singleData?.author && <span>{singleData.author}</span>}
-                  {singleData?.author && singleData?.date && <span aria-hidden="true">·</span>}
-                  {singleData?.date && (
-                    <time dateTime={singleData.dateTime}>{singleData.date}</time>
-                  )}
+                <div className="article-byline">
+                  <div className="meta open-sans-font">
+                    {singleData?.author && (
+                      <span>
+                        <i className="fa fa-user" aria-hidden="true"></i>{" "}
+                        {singleData.author}
+                      </span>
+                    )}
+                    {singleData?.date && (
+                      <time dateTime={singleData.dateTime}>
+                        <i className="fa fa-calendar" aria-hidden="true"></i>{" "}
+                        {singleData.date}
+                      </time>
+                    )}
+                  </div>
+                  <p className="article-source">
+                    <a
+                      className="preview-link"
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      href={singleData?.link}
+                    >
+                      Read on Medium<i className="fa fa-external-link-alt" aria-hidden="true"></i>
+                    </a>
+                  </p>
                 </div>
-                <p className="article-source">
-                  <a
-                    className="preview-link"
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    href={singleData?.link}
-                  >
-                    Read on Medium<i className="fa fa-external-link-alt" aria-hidden="true"></i>
-                  </a>
-                </p>
               </header>
               <div
                 className="blog-excerpt open-sans-font"

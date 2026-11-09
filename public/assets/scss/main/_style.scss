@@ -1532,6 +1532,11 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   font-size: 12px;
   line-height: 1.5;
   text-align: left;
+
+  i {
+    margin-right: 4px;
+    font-size: 11px;
+  }
 }
 
 .blog .post-content .entry-content p {
@@ -1621,13 +1626,27 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   &:focus { outline: none; }
 }
 
+.article-modal .article-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 24px;
+  margin-bottom: 32px;
+}
+
 .article-modal .article-header .meta {
   padding-top: 0;
   border-top: 0;
-  margin-bottom: 12px;
-  gap: 6px 10px;
+  margin: 0 auto 0 0;
+  gap: 8px 20px;
   color: var(--muted-text-color);
   font-size: 13px;
+
+  i {
+    padding-right: 0;
+    margin-right: 4px;
+    font-size: 11px;
+  }
 }
 
 body.light .article-modal .blog-post h1 {
@@ -1724,6 +1743,10 @@ body.light .article-modal .close-modal img {
     font-size: clamp(24px, 5vw, 28px);
   }
 
+  .article-modal .article-header .meta {
+    flex-basis: 100%;
+  }
+
   .article-modal .box_inner.blog-post {
     max-width: none;
     padding: calc(env(safe-area-inset-top, 0px) + 64px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
@@ -1768,7 +1791,8 @@ body.light .article-modal .close-modal img {
 }
 
 .article-modal .article-source {
-  margin: 0 0 32px;
+  flex-shrink: 0;
+  margin: 0;
   text-align: left;
   font-size: 13px;
 

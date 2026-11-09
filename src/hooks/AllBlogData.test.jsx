@@ -38,7 +38,7 @@ describe('useAllBlogData', () => {
     expect(post.link).toBe('post-1');
     expect(post.title).toBe('My Post');
     expect(post.tags).toEqual(['Backend', 'AWS']);
-    expect(post.date).toBe('5 Mar 2026 · 12:00 PM');
+    expect(post.date).toBe('5 Mar 2026, 12:00 PM');
     expect(post.description).toBe('<p>Hello world</p>');
     expect(post.preview).toBe('Hello world');
   });
