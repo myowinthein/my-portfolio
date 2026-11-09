@@ -29,6 +29,12 @@ import studymeImg2 from "../../../public/assets/portfolio/studyme/2.webp";
 import studymeImg3 from "../../../public/assets/portfolio/studyme/3.webp";
 import studymeImg4 from "../../../public/assets/portfolio/studyme/4.webp";
 import studymeImg5 from "../../../public/assets/portfolio/studyme/5.webp";
+import studymeImg6 from "../../../public/assets/portfolio/studyme/6.webp";
+import studymeImg7 from "../../../public/assets/portfolio/studyme/7.webp";
+import studymeImg8 from "../../../public/assets/portfolio/studyme/8.webp";
+import studymeImg9 from "../../../public/assets/portfolio/studyme/9.webp";
+import studymeImg10 from "../../../public/assets/portfolio/studyme/10.webp";
+import studymeImg11 from "../../../public/assets/portfolio/studyme/11.webp";
 
 // Wellspring International Education
 import wellspringBan from "../../../public/assets/portfolio/wellspring/banner.webp";
@@ -147,6 +153,12 @@ const PortfolioData = [
           {'type': 'image', 'url': studymeImg3},
           {'type': 'image', 'url': studymeImg4},
           {'type': 'image', 'url': studymeImg5},
+          {'type': 'image', 'url': studymeImg6},
+          {'type': 'image', 'url': studymeImg7},
+          {'type': 'image', 'url': studymeImg8},
+          {'type': 'image', 'url': studymeImg9},
+          {'type': 'image', 'url': studymeImg10},
+          {'type': 'image', 'url': studymeImg11},
         ],
         'preview': [
           {'platform': 'Web', 'url': 'https://portal.studyme.com/'},

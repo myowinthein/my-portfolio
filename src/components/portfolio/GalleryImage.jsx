@@ -59,7 +59,8 @@ export default function GalleryImage({ src, alt, expanded, active, onExpand }) {
       onTouchMoveCapture={(event) => { if (zoomed) event.stopPropagation(); }}
       onDragStart={(event) => event.preventDefault()}
     >
-      <Image src={src} alt={alt} sizes={expanded ? '100vw' : '(max-width: 1023px) 100vw, 560px'}
+      <Image src={src} alt={alt} unoptimized={expanded}
+        sizes={expanded ? '100vw' : '(max-width: 1023px) 100vw, 560px'}
         style={{ transform: zoomed ? `translate(${view.x}px, ${view.y}px) scale(${view.scale})` : undefined }} />
     </button>
   );
