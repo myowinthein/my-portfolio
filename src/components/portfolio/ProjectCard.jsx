@@ -33,7 +33,11 @@ export default function ProjectCard({ entry, onOpen }) {
       <div className="project-meta">
         <h2 className="project-meta__product poppins-font">{project.product}</h2>
         <p className="project-meta__type open-sans-font">{project.productType}</p>
-        <p className="project-meta__role open-sans-font">{project.role}</p>
+        <p className="project-meta__context open-sans-font">
+          <span className="project-meta__role">{project.role}</span>
+          {" · "}
+          <span className="project-meta__company">{project.company}</span>
+        </p>
       </div>
     </Link>
   );
