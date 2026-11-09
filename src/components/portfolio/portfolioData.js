@@ -336,7 +336,6 @@ const PortfolioData = [
           `I contributed to backend development and feature implementation within a team, working on a workflow-driven system handling multi-stage approvals across departments such as fire, health, and township authorities. I supported production operations while implementing complex state transitions, validation logic, and audit tracking within a compliance-driven environment.`
         ],
         'banner': businessLicenseBan,
-        'bannerFit': 'cover',
         'media': [
           {'type': 'image', 'url': businessLicenseImg1},
           {'type': 'image', 'url': businessLicenseImg2},
@@ -386,7 +385,6 @@ const PortfolioData = [
           `I contributed as a developer within a team, supporting development and production operations. The system’s complexity lies in its rule-driven billing engine, handling rent calculations based on size, location, and market level, alongside premium multipliers, penalties, and recurring fee categories, requiring precise logic and consistent data integrity across workflows.`
         ],
         'banner': revenueStationBan,
-        'bannerFit': 'cover',
         'media': [
           {'type': 'image', 'url': revenueStationImg1},
           {'type': 'image', 'url': revenueStationImg2},
@@ -559,7 +557,6 @@ const PortfolioData = [
           `I built the application as the sole engineer on Team Isora, using flat file PHP, MySQL, and Google Charts rendered via AJAX endpoints returning DataTable format JSON. I integrated the MaePaySoh civic API for candidate and party data and the Union Election Commission voter registry. A notable aspect of the data layer was the use of Myanmar Unicode script as actual column names in the result tables for each legislature and state, alongside digit conversion functions that translate between Myanmar numerals and Arabic digits throughout the application.`
         ],
         'banner': voteForChangeBan,
-        'bannerFit': 'cover',
         'media': [
           {'type': 'image', 'url': voteForChangeImg1},
           {'type': 'image', 'url': voteForChangeImg2},

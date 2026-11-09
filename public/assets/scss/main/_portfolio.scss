@@ -80,20 +80,14 @@
 
             &:focus-visible {
                 .tab-content { border-color: var(--main-primary-color); }
-                .tab-content::after { opacity: 1; }
-                .project-card-cue { opacity: 1; transform: none; }
+                .project-card-cue { opacity: 1; }
                 .project-meta__product { color: var(--main-primary-color); }
-            }
-
-            @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
-                .project-card-cue { opacity: 0; transform: translateY(4px); }
             }
 
             @media (hover: hover) and (pointer: fine) {
                 &:hover {
                     .tab-content { border-color: var(--main-primary-color); }
-                    .tab-content::after { opacity: 1; }
-                    .project-card-cue { opacity: 1; transform: none; }
+                    .project-card-cue { opacity: 1; }
                     .project-meta__product { color: var(--main-primary-color); }
                 }
             }
@@ -141,38 +135,23 @@
                 position: absolute;
                 top: 0;
                 left: 0;
-                object-fit: contain;
-            }
-
-            &::after {
-                content: "";
-                position: absolute;
-                inset: 0;
-                background: rgba(2, 27, 29, 0.12);
-                opacity: 0;
-                pointer-events: none;
-                transition: opacity 180ms ease-out;
+                object-fit: cover;
             }
         }
 
         .project-card-cue {
             position: absolute;
-            right: 10px;
-            bottom: 10px;
-            z-index: 1;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 10px;
-            border-radius: 6px;
-            background: rgba(2, 27, 29, 0.86);
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(2, 27, 29, 0.6);
             color: #fff;
-            font-size: 12px;
+            font-size: 16px;
             font-weight: 600;
             line-height: 1.4;
-            transition: opacity 180ms ease-out, transform 180ms ease-out;
-
-            i { font-size: 10px; }
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 180ms ease-out;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -182,10 +161,8 @@
                 transition: none;
             }
 
-            .tab-content, .tab-content::after,
+            .tab-content,
             .project-card-cue, .project-meta__product { transition: none; }
-
-            .project-item .project-card-cue { transform: none; }
         }
     }
 }

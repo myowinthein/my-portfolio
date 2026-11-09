@@ -24,11 +24,10 @@ export default function ProjectCard({ entry, onOpen }) {
         <Image
           src={project.banner}
           alt={project.product}
-          style={{ objectFit: project.bannerFit }}
           sizes="(max-width: 575px) 100vw, (max-width: 992px) 50vw, 33vw"
         />
         <span className="project-card-cue open-sans-font" aria-hidden="true">
-          View Case Study<i className="fa fa-arrow-right" aria-hidden="true"></i>
+          View Case Study
         </span>
       </div>
       <div className="project-meta">
