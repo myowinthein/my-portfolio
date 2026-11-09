@@ -229,14 +229,6 @@ body.light {
     .modal_portfolio .close-modal {
         background: var(--control-background);
     }
-    .modal_portfolio .close-modal img {
-        height: 100%;
-        width: 100%;
-        filter: none;
-        &:hover {
-            filter: invert(0.2);
-        }
-    }
     .modal_portfolio .modal__img {
         background: #fff;
     }

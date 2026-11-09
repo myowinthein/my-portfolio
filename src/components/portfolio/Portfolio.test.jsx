@@ -71,7 +71,7 @@ describe('Portfolio', () => {
     await user.click(project);
 
     if (method === 'Escape') await user.keyboard('{Escape}');
-    else if (method === 'close button') await user.click(screen.getByAltText('close icon').closest('button'));
+    else if (method === 'close button') await user.click(screen.getByRole('img', { name: 'close icon' }).closest('button'));
     else await user.click(screen.getByRole('button', { name: 'Close modal' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -114,7 +114,7 @@ describe('Portfolio', () => {
     const user = userEvent.setup();
     const { router } = renderPortfolio({ project: 'job-buddy' });
     router.replace.mockResolvedValueOnce(false);
-    const close = screen.getByAltText('close icon').closest('button');
+    const close = screen.getByRole('img', { name: 'close icon' }).closest('button');
     await user.click(close);
     expect(screen.getByRole('dialog', { name: 'Job Buddy' })).toBeInTheDocument();
     expect(close).toHaveFocus();

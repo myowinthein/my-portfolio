@@ -46,8 +46,8 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
     }
 
     .modal__content {
-        max-width: 800px;
-        width: 80%;
+        max-width: 1080px;
+        width: calc(100% - 64px);
         height: auto;
         position: absolute;
         top: 50%;
@@ -62,6 +62,11 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         max-height: calc(100vh - 64px);
         max-height: calc(100dvh - 64px);
         overflow: hidden;
+
+        @media (max-width: 1023px) {
+            max-width: 800px;
+            width: calc(100% - 48px);
+        }
 
         @media (max-width: 767px) {
             top: 0;
@@ -81,16 +86,16 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         align-items: center;
         gap: 12px 24px;
         flex-shrink: 0;
-        padding: 20px 76px 20px 50px;
+        padding: 24px 76px 24px 32px;
+        border-bottom: 1px solid rgba(169, 187, 189, 0.16);
 
         &[hidden] {
             display: none;
         }
 
         h2 {
-            color: var(--main-primary-color);
-            text-transform: uppercase;
-            font-weight: 700;
+            color: inherit;
+            font-weight: 600;
             text-align: left;
             font-size: 26px;
             line-height: 1.35;
@@ -162,11 +167,36 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 0 50px 24px;
+        padding: 24px 32px 32px;
 
         @media (max-width: 767px) {
-            padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px));
+            padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px));
         }
+    }
+
+    .portfolio-dialog-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        align-items: start;
+        gap: 32px;
+
+        @media (max-width: 1023px) {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 28px;
+        }
+    }
+
+    .portfolio-visuals {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 24px;
+    }
+
+    .portfolio-story {
+        min-width: 0;
+
+        .modal__description { line-height: 1.7; }
     }
 
     .modal__details {
@@ -179,7 +209,7 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         .portfolio-details-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 20px 32px;
+            gap: 20px 24px;
             margin: 0;
 
             > div {
@@ -189,12 +219,14 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
 
         .detail-value {
             margin: 0;
+            font-size: 14px;
+            font-weight: 500;
             line-height: 1.5;
         }
 
         .detail-label {
             display: block;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 400;
             color: var(--muted-text-color);
             margin-bottom: 3px;
@@ -213,8 +245,6 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         width: 100%;
         position: relative;
         aspect-ratio: 16 / 9;
-        max-height: min(300px, 33vh);
-        max-height: min(300px, 33dvh);
         border-radius: 10px;
         overflow: hidden;
         background: #1E2D2F;
@@ -249,12 +279,14 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
     }
     .close-modal {
         position: absolute;
-        top: calc(12px + env(safe-area-inset-top, 0px));
+        top: calc(20px + env(safe-area-inset-top, 0px));
         right: 16px;
         background: var(--control-background);
         height: 44px;
         width: 44px;
-        padding: 8px;
+        padding: 12px;
+        color: var(--muted-text-color);
+        transition: color 180ms ease-out, background-color 180ms ease-out;
         z-index: 6;
         border-radius: 50%;
         display: flex;
@@ -262,13 +294,21 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         align-items: center;
         cursor: pointer;
 
-        img {
-            @include img-size;
-            filter: invert(0.8);
-            &:hover {
-                filter: invert(1);
-            }
+        svg {
+            width: 20px;
+            height: 20px;
         }
+
+        &:hover, &:focus-visible {
+            color: var(--control-text-color);
+            background: var(--control-hover-background);
+        }
+
+        @media (max-width: 767px) {
+            top: calc(12px + env(safe-area-inset-top, 0px));
+        }
+
+        @media (prefers-reduced-motion: reduce) { transition: none; }
     }
     .videocontainer {
         position: relative;
@@ -297,11 +337,11 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
 
 .modal_portfolio {
     .portfolio-context {
-        margin-bottom: 20px;
+        margin: 0;
     }
 
     .portfolio-contribution {
-        margin: 20px 0 24px;
+        margin: 24px 0 0;
 
         p:last-child {
             margin-bottom: 0;

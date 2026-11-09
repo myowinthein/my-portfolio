@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import AwesomeSlider from '@rcaferati/react-awesome-slider';
 
-import CloseImg from "../../../public/assets/img/cancel.svg";
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 
 const FOCUSABLE = 'button, [href], input, [tabindex]:not([tabindex="-1"])';
@@ -142,8 +141,18 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
           aria-label={enlargedImage ? 'Close image' : undefined}
           onClick={handleClose}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={CloseImg.src} alt="close icon" />
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            role="img"
+            aria-label="close icon"
+            focusable="false"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
         </button>
         <header className="portfolio-modal-header" hidden={Boolean(enlargedImage)}>
           <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
@@ -167,55 +176,57 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
           </nav>
         </header>
         <div className="modal__body" hidden={Boolean(enlargedImage)}>
-        <div>
+          <div className="portfolio-dialog-layout">
+            <div className="portfolio-visuals">
+              {slides.length > 0 && (
+                <div className="portfolio-gallery">
+                  <figure className="modal__img">
+                    <AwesomeSlider
+                      fillParent
+                      bullets={false}
+                      buttons={slides.length > 1}
+                      onTransitionEnd={({ currentIndex }) => setActiveIndex(currentIndex)}
+                    >
+                      {slides}
+                    </AwesomeSlider>
+                  </figure>
+                  <div className="portfolio-gallery-count" aria-live="polite">{activeIndex + 1} / {slides.length}</div>
+                </div>
+              )}
 
-          {modalProject.description[0] && (
-            <p className="modal__description portfolio-context">{modalProject.description[0]}</p>
-          )}
-
-          {slides.length > 0 && (
-            <div className="portfolio-gallery">
-              <figure className="modal__img">
-                <AwesomeSlider
-                  fillParent
-                  bullets={false}
-                  buttons={slides.length > 1}
-                  onTransitionEnd={({ currentIndex }) => setActiveIndex(currentIndex)}
-                >
-                  {slides}
-                </AwesomeSlider>
-              </figure>
-              <div className="portfolio-gallery-count" aria-live="polite">{activeIndex + 1} / {slides.length}</div>
+              <div className="modal__details">
+                <dl className="portfolio-details-grid open-sans-font">
+                  <DetailField iconClass="fa-solid fa-user" label="Role">
+                    {modalProject.role}
+                  </DetailField>
+                  <DetailField iconClass="fa-solid fa-building" label="Company">
+                    {modalProject.company}
+                  </DetailField>
+                  <DetailField iconClass="fa-solid fa-briefcase" label="Industry">
+                    {modalProject.industry || "N/A"}
+                  </DetailField>
+                  <DetailField iconClass="fa-solid fa-layer-group" label="Type">
+                    {modalProject.productType || "N/A"}
+                  </DetailField>
+                </dl>
+              </div>
             </div>
-          )}
 
-          {modalProject.description.length > 1 && (
-            <section className="modal__description portfolio-contribution" aria-labelledby="portfolio-contribution-title">
-              <h3 id="portfolio-contribution-title">My contribution</h3>
-              {modalProject.description.slice(1).map((text, index) => (
-                <p key={index}>{text}</p>
-              ))}
-            </section>
-          )}
+            <div className="portfolio-story">
+              {modalProject.description[0] && (
+                <p className="modal__description portfolio-context">{modalProject.description[0]}</p>
+              )}
 
-          <div className="modal__details">
-            <dl className="portfolio-details-grid open-sans-font">
-              <DetailField iconClass="fa-solid fa-user" label="Role">
-                {modalProject.role}
-              </DetailField>
-              <DetailField iconClass="fa-solid fa-building" label="Company">
-                {modalProject.company}
-              </DetailField>
-              <DetailField iconClass="fa-solid fa-briefcase" label="Industry">
-                {modalProject.industry || "N/A"}
-              </DetailField>
-              <DetailField iconClass="fa-solid fa-layer-group" label="Type">
-                {modalProject.productType || "N/A"}
-              </DetailField>
-            </dl>
+              {modalProject.description.length > 1 && (
+                <section className="modal__description portfolio-contribution" aria-labelledby="portfolio-contribution-title">
+                  <h3 id="portfolio-contribution-title">My contribution</h3>
+                  {modalProject.description.slice(1).map((text, index) => (
+                    <p key={index}>{text}</p>
+                  ))}
+                </section>
+              )}
+            </div>
           </div>
-
-        </div>
         </div>{/* end modal__body */}
         {enlargedImage && (
           <div className="portfolio-image-expanded">

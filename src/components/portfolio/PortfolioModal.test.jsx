@@ -37,7 +37,7 @@ describe('PortfolioModal', () => {
     expect(title).toHaveFocus();
     expect(title.closest('.portfolio-modal-header')).not.toBeNull();
     expect(title.closest('.modal__body')).toBeNull();
-    expect(screen.getByAltText('close icon').closest('.modal__body')).toBeNull();
+    expect(screen.getByRole('img', { name: 'close icon' }).closest('.modal__body')).toBeNull();
   });
 
   it('omits the contribution section when there is only a context paragraph', () => {
@@ -80,7 +80,7 @@ describe('PortfolioModal', () => {
     const setGetModal = vi.fn();
     render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={setGetModal} />);
 
-    await user.click(screen.getByAltText('close icon').closest('button'));
+    await user.click(screen.getByRole('img', { name: 'close icon' }).closest('button'));
     expect(setGetModal).toHaveBeenCalledWith(false);
   });
 
@@ -120,15 +120,16 @@ describe('PortfolioModal', () => {
     expect(document.querySelector('.modal__img')).toBeNull();
   });
 
-  it('places the existing context before media and the contribution before supporting details', () => {
+  it('groups the narrative after the media and supporting details in reading order', () => {
     render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={vi.fn()} />);
     const context = screen.getByText('First paragraph.');
     const media = document.querySelector('.portfolio-gallery');
     const contribution = screen.getByText('Second paragraph.');
     const details = document.querySelector('.modal__details');
-    expect(context.compareDocumentPosition(media) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(media.compareDocumentPosition(contribution) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(contribution.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(media.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(details.compareDocumentPosition(context) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(context.compareDocumentPosition(contribution) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(context.closest('.portfolio-story')).toBe(contribution.closest('.portfolio-story'));
     expect(screen.getByText('1 / 1')).toBeInTheDocument();
   });
 
