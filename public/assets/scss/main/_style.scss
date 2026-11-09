@@ -1417,10 +1417,6 @@ h4.info-title {
   padding-bottom: 85px;
 }
 
-.blog .title-section {
-  padding-bottom: 40px;
-}
-
 .blog .writing-intro {
   margin-bottom: 24px;
 }
@@ -1684,8 +1680,6 @@ body.light .article-modal .close-modal img {
 }
 
 @media (max-width: 767px) {
-  .blog .title-section { padding-bottom: 28px; }
-
   .article-modal .box_inner.blog-post {
     max-width: none;
     padding: calc(env(safe-area-inset-top, 0px) + 64px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px);

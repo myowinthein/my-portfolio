@@ -109,7 +109,7 @@ const HomeDark = () => {
             {/* Blog Content Starts */}
             <TabPanel className="blog">
               <TabTitle bg={menuLabels.writing}>
-                <span>Articles</span>
+                My <span>Articles</span>
               </TabTitle>
               <div
                 className="container"
