@@ -123,9 +123,13 @@ const Blog = () => {
                   <div className="entry-content open-sans-font">
                     <p>{item?.preview}</p>
                   </div>
-                  {(item.topic || item.shortDate) && (
+                  {(item.tags?.length > 0 || item.shortDate) && (
                     <div className="post-meta open-sans-font">
-                      {item.topic && <span className="post-topic">{item.topic}</span>}
+                      {item.tags?.length > 0 && (
+                        <div className="post-tags">
+                          {item.tags.map(tag => <span className="post-topic" key={tag}>{tag}</span>)}
+                        </div>
+                      )}
                       {item.shortDate && (
                         <time className="post-date" dateTime={item.dateTime}>{item.shortDate}</time>
                       )}

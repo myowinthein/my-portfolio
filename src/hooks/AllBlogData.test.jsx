@@ -206,23 +206,29 @@ describe('useAllBlogData', () => {
     expect(result.current.blogsData[0].preview).toBe('Intro & scope');
   });
 
-  it('selects approved card topics despite varying Medium tag order', async () => {
+  it('keeps up to four distinct Medium tags in feed order for each card', async () => {
     const categories = [
-      ['study-abroad', 'self-improvement', 'ielts'],
+      ['study-abroad', 'self-improvement', 'study-abroad', '', 'ielts', 'english-learning', 'test-preparation'],
       ['myopia', 'screentime', 'eye-health'],
       ['personal-growth', 'sun-protection', 'aging'],
       ['roadtrip', 'travel-journal', 'thailand-travel'],
       ['unmapped-topic'],
+      [],
     ];
     fetch.mockResolvedValueOnce(jsonResponse({ items: categories.map((tags, index) => ({
       guid: `topic-${index}`, categories: tags, description: '<p>Existing opening paragraph.</p><p>More text.</p>',
     })) }));
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.blogsData.map(item => item.topic)).toEqual([
-      'IELTS', 'Eye health', 'Sun protection', 'Thailand travel', '',
+    expect(result.current.blogsData.map(item => item.tags)).toEqual([
+      ['study-abroad', 'self-improvement', 'ielts', 'english-learning'],
+      ['myopia', 'screentime', 'eye-health'],
+      ['personal-growth', 'sun-protection', 'aging'],
+      ['roadtrip', 'travel-journal', 'thailand-travel'],
+      ['unmapped-topic'],
+      [],
     ]);
-    expect(result.current.blogsData[0].tag).toBe('study-abroad, self-improvement, ielts');
+    expect(result.current.blogsData[0].tag).toBe(categories[0].join(', '));
     expect(result.current.blogsData[0].preview).toBe('Existing opening paragraph.');
   });
 

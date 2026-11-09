@@ -1,13 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { parseISO, format } from "date-fns";
 
-const CARD_TOPICS = [
-  { tag: 'ielts', label: 'IELTS' },
-  { tag: 'eye-health', label: 'Eye health' },
-  { tag: 'sun-protection', label: 'Sun protection' },
-  { tag: 'thailand-travel', label: 'Thailand travel' },
-];
-
 const useAllBlogData = () => {
   const [blogsData, setBlogsData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +34,6 @@ const useAllBlogData = () => {
           const plainText = template.content.textContent.replace(/\s+/g, ' ').trim();
           const openingBlock = template.content.querySelector('h1, h2, h3, h4, h5, h6, p');
           const openingText = openingBlock?.textContent.replace(/\s+/g, ' ').trim();
-          const topic = CARD_TOPICS.find(({ tag }) => item.categories?.includes(tag));
           const publishedAt = item.pubDate ? parseISO(item.pubDate) : null;
           return {
             id: item.guid,
@@ -52,7 +44,7 @@ const useAllBlogData = () => {
             shortDate: publishedAt ? format(publishedAt, 'd MMM yyyy') : '',
             dateTime: publishedAt ? publishedAt.toISOString() : '',
             tag: (item.categories || []).join(', '),
-            topic: topic?.label || '',
+            tags: [...new Set((item.categories || []).filter(Boolean))].slice(0, 4),
             link: item.guid,
             description: item.description,
             preview: Array.from(openingText || plainText).slice(0, 200).join(''),
