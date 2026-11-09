@@ -1,9 +1,14 @@
 .site-cursor {
+  --cursor-ring-fill: rgba(44, 177, 188, 0.1);
   position: fixed;
   inset: 0;
   z-index: 3000;
   pointer-events: none;
   visibility: hidden;
+}
+
+body.light .site-cursor {
+  --cursor-ring-fill: rgba(15, 115, 124, 0.1);
 }
 
 html.has-cursor-halo .site-cursor {

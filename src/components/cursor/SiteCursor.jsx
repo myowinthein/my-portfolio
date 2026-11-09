@@ -8,7 +8,7 @@ const clickables = [':not(*)'];
 const innerStyle = { display: 'none' };
 const outerStyle = {
   zIndex: 3000,
-  backgroundColor: 'transparent',
+  backgroundColor: 'var(--cursor-ring-fill)',
   border: '1px solid var(--main-primary-color)',
   boxSizing: 'border-box',
   boxShadow: '0 0 0 1px rgba(255,255,255,0.55), 0 0 2px 2px rgba(0,0,0,0.3)',
