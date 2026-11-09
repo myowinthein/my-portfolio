@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomeDark from '../../pages/home-dark';
 import { menuLabels } from '../../config';
@@ -49,6 +49,13 @@ describe('HomeDark', () => {
     const header = work.closest('.header');
 
     await user.click(work);
+    expect(header).toHaveAttribute('data-keyboard-navigation', 'false');
+    expect(work).toHaveFocus();
+
+    fireEvent.keyDown(window, { key: 'Meta', metaKey: true });
+    fireEvent.keyDown(window, { key: 'Tab', metaKey: true });
+    fireEvent.blur(window);
+    fireEvent.focus(window);
     expect(header).toHaveAttribute('data-keyboard-navigation', 'false');
     expect(work).toHaveFocus();
 

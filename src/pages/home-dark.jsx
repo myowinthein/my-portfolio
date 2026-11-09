@@ -37,7 +37,12 @@ const HomeDark = () => {
   const [nyoScene, setNyoScene] = useState(0);
   const [isKeyboardNavigation, setIsKeyboardNavigation] = useState(true);
   useEffect(() => {
-    const handleKeyboardNavigation = () => setIsKeyboardNavigation(true);
+    const handleKeyboardNavigation = (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "Enter", " "].includes(event.key)) {
+        setIsKeyboardNavigation(true);
+      }
+    };
     window.addEventListener("keydown", handleKeyboardNavigation);
     return () => window.removeEventListener("keydown", handleKeyboardNavigation);
   }, []);
