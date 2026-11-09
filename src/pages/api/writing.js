@@ -20,7 +20,7 @@ async function refreshFeed() {
   }
 
   const feed = await parser.parseString(await response.text());
-  const items = feed.items.slice(0, 9).map((item) => ({
+  const items = feed.items.map((item) => ({
     guid: item.guid || item.link,
     title: item.title || '',
     author: item.creator || item.author || '',

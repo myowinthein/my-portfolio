@@ -4,6 +4,7 @@ import cancelImg from "../../../public/assets/img/cancel.svg";
 import { mediumURL } from "../../config";
 import useData from "../../hooks/useData";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
+import useExpandableList from "../../hooks/useExpandableList";
 import Image from "next/image";
 import { sanitizeHtml } from "../../../utils/sanitizeHtml";
 
@@ -20,12 +21,18 @@ const stripTrackingImages = (node) => {
 
 const Blog = () => {
   const { singleData, isOpen, setIsOpen, blogsData, isLoading, hasError, retryBlogs, handleBlogsData } = useData();
+  const { visible: visibleArticles, showAll, toggle: showRemainingArticles } = useExpandableList(blogsData, 6);
+  const firstAdditionalArticleRef = useRef(null);
   const excerptRef = useRef(null);
   const titleRef = useRef(null);
   const titleId = useId();
   const handleClose = () => setIsOpen(false);
 
   useBodyScrollLock(isOpen);
+
+  useEffect(() => {
+    if (showAll) firstAdditionalArticleRef.current?.focus({ preventScroll: true });
+  }, [showAll]);
 
   useEffect(() => {
     Modal.setAppElement("#__next");
@@ -74,7 +81,7 @@ const Blog = () => {
         <p className="writing-state" role="status">No articles available.</p>
       ) : (
         <div className="row">
-          {blogsData.map((item) => (
+          {visibleArticles.map((item, index) => (
             <div
               key={item.id}
               className="col-12 col-md-6 col-lg-6 col-xl-4 mb-30"
@@ -99,6 +106,7 @@ const Blog = () => {
                       <button
                         type="button"
                         className="post-open"
+                        ref={index === 6 ? firstAdditionalArticleRef : null}
                         aria-haspopup="dialog"
                         onClick={(event) => {
                           event.currentTarget.focus({ preventScroll: true });
@@ -119,6 +127,13 @@ const Blog = () => {
               </article>
             </div>
           ))}
+          {!showAll && blogsData.length > 6 && (
+            <div className="col-12 justify-content-center">
+              <button type="button" className="writing-load-more" onClick={showRemainingArticles}>
+                Load more
+              </button>
+            </div>
+          )}
         </div>
       )}
 

@@ -72,12 +72,12 @@ describe('/api/writing', () => {
     expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', expect.stringContaining('stale-if-error=86400'));
   });
 
-  it('limits the response to nine posts', async () => {
-    fetch.mockResolvedValueOnce({ ok: true, text: async () => rss(article.repeat(10)) });
+  it('returns every article supplied by the feed', async () => {
+    fetch.mockResolvedValueOnce({ ok: true, text: async () => rss(article.repeat(12)) });
     const res = response();
     await handler({ method: 'GET' }, res);
 
-    expect(res.json.mock.calls[0][0].items).toHaveLength(9);
+    expect(res.json.mock.calls[0][0].items).toHaveLength(12);
   });
 
   it('supports a feed with a description, no categories, and no guid', async () => {

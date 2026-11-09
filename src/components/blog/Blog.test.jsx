@@ -38,6 +38,35 @@ describe('Blog', () => {
     expect(screen.getByText('Post One')).toBeInTheDocument();
     expect(screen.getByText('Post Two')).toBeInTheDocument();
     expect(screen.getByText('Preview one')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+  });
+
+  it('reveals the remaining articles and keeps them available after closing a dialog', async () => {
+    const blogsData = Array.from({ length: 10 }, (_, index) => ({
+      id: `post-${index + 1}`, title: `Post ${index + 1}`, preview: 'Preview',
+    }));
+    const state = { ...baseState, blogsData, singleData: blogsData[9] };
+    useData.mockReturnValue(state);
+    const { rerender } = render(<Blog />);
+    const user = userEvent.setup();
+
+    expect(screen.getAllByRole('article')).toHaveLength(6);
+    expect(screen.queryByRole('button', { name: 'Post 7' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+    expect(screen.getAllByRole('article')).toHaveLength(10);
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Post 7' })).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Post 10' }));
+    expect(state.handleBlogsData).toHaveBeenCalledWith('post-10');
+    useData.mockReturnValue({ ...state, isOpen: true });
+    rerender(<Blog />);
+    await user.keyboard('{Escape}');
+    useData.mockReturnValue(state);
+    rerender(<Blog />);
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getAllByRole('article')).toHaveLength(10);
+    expect(screen.getByRole('button', { name: 'Post 10' })).toHaveFocus();
   });
 
   it('opens a post by calling handleBlogsData with its id', async () => {
