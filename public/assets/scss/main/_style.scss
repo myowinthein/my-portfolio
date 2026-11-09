@@ -890,17 +890,21 @@ body.light .about hr.separator {
     margin: 0;
   }
 
+  .exp-company-country {
+    color: #b3bec0;
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
   .exp-location {
     display: flex;
     align-items: baseline;
     gap: 6px;
-    color: #90a6a9;
-    font-size: 12px;
-    font-weight: 400;
+    color: #b3bec0;
+    font-size: 13px;
     line-height: 1.5;
     margin: 0;
-
-    i { font-size: 11px; opacity: 0.85; }
   }
 
   .exp-company-info {
@@ -1019,8 +1023,7 @@ body.light .about .experience-timeline {
   --experience-hover-ring: rgba(15, 115, 124, 0.18);
 
   .exp-company { color: #222; }
-  .exp-company-info, .exp-year { color: #5f6b6d; }
-  .exp-location { color: #667174; }
+  .exp-company-country, .exp-company-info, .exp-location, .exp-year { color: #5f6b6d; }
   .exp-details { color: #444; }
 }
 

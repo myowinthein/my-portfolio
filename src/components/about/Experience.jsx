@@ -4,7 +4,8 @@ import useExpandableList from "../../hooks/useExpandableList";
 export const experienceContent = [
   // StudyMe
   {
-    companyName: "StudyMe (Australia)",
+    companyName: "StudyMe",
+    country: "Australia",
     location: "Bangkok, Thailand (Remote)",
     companyInfo: "Melbourne-based AI-driven platform matching students with universities, acquired by Wellspring International.",
     positions: [
@@ -27,7 +28,8 @@ export const experienceContent = [
 
   // Snappymob
   {
-    companyName: "Snappymob (Malaysia)",
+    companyName: "Snappymob",
+    country: "Malaysia",
     location: "Yangon, Myanmar (Remote)",
     companyInfo: `Kuala Lumpur-based technology consultancy building web and mobile software for enterprise clients.`,
     positions: [
@@ -93,6 +95,12 @@ const ExperienceEntry = ({ company }) => {
       <div className="exp-company-header">
         <h4 id={`${id}-company`} className="exp-company poppins-font">
           {company.companyName}
+          {company.country && (
+            <>
+              {" "}
+              <span className="exp-company-country open-sans-font">({company.country})</span>
+            </>
+          )}
         </h4>
         <p className="exp-location open-sans-font">
           <i className="fa fa-map-marker-alt" aria-hidden="true"></i>
