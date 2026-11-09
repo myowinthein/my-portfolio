@@ -1626,10 +1626,16 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   &:focus { outline: none; }
 }
 
+.article-modal .article-header {
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--control-hover-background);
+}
+
 .article-modal .article-header .meta {
   padding-top: 0;
   border-top: 0;
-  margin: 0 0 32px;
+  margin: 0;
   align-items: baseline;
   gap: 8px 20px;
   color: var(--muted-text-color);
@@ -1651,6 +1657,8 @@ body.light .article-modal .blog-post h1 {
   font-size: 17px;
   line-height: 1.9;
   overflow-wrap: anywhere;
+
+  > :first-child { margin-top: 0; }
 
   p { margin: 0 0 1.25em; }
 
