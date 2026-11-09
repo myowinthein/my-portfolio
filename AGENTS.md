@@ -59,12 +59,17 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 
 ## Project content and media reviews (Part A / Part B)
 
-- Review one project at a time, using its existing portfolio content, the user's facts, available source and official public sources. Distinguish the user's last working version from later product changes. Include Type, Industry and preview links in each review.
+- Review projects in gallery order, completing Part A and Part B together for one project before moving to the next. Establish source availability, development status and the user's contribution from their facts. Distinguish the user's last working version from later product changes.
+- For Part A, read available source and existing portfolio content, and research official company/product information online even when source exists. Verify website, mobile/desktop store and official social links as potential previews. Review Type and Industry. Keep the Overview and My contribution paragraphs balanced and reasonably consistent in length across projects.
+- For Part B, explore the available features and existing media, including distinctive workflows in the original screenshots. Gather potential video sources from official public channels. Run available projects locally through their existing run/archive workflow when needed, and select views that demonstrate distinct features and user journeys.
 - Obtain approval before changing displayed portfolio wording, including accessibility labels. Prepare demo data and screenshot corrections within the authorized media review.
 - Keep public institution/product information real and source-backed. For StudyMe, university names, descriptions, logos and campus imagery are public; students, university account users, agency accounts, conversations, documents, offers and private analytics must use synthetic data.
 - Populate varied, believable demo records and conversations with enough breadth to show a working product. Preserve useful public catalogue depth instead of replacing everything with a few fictional entries. Never present synthetic activity as measured client results.
 - Prepare screenshots in an isolated local copy with mocked business services. Keep temporary fixtures and visual repairs out of the original project checkout; avoid exposing credentials or triggering real messages, payments or analytics.
 - Retake media at consistent aspect ratios and sufficient pixel density for the expanded viewer and zoom. Check text at actual zoom, image fitting, transparent asset backgrounds, contrast, loading failures and warnings. Avoid lossy re-encoding that harms text; include as many distinct, useful feature views as warranted, with no fixed screenshot-count cap.
+- Delete superseded screenshot media after verifying it is unused by project data, imports and other site references.
+- When switching projects, stop the former project's owned containers, development servers and mock APIs to release resources. Verify ownership before stopping a runtime, preserve project data, and keep the portfolio preview and shared services available for their active tasks.
+- For StudyMe, the supplied checkout is the user's final version before leaving the company. Current product activity is unconfirmed. The user excludes ELSA and VTest from their contribution.
 
 ## Hard Safety Rules
 
