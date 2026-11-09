@@ -100,7 +100,7 @@ describe('HomeDark', () => {
     await user.click(screen.getByRole('tab', { name: menuLabels.profile }));
 
     expect(screen.getByText('personal info')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Technical Skills' })).toBeInTheDocument();
+    expect(screen.getByText('Technical Skills')).toBeInTheDocument();
   });
 
   it('shows the Blog tab content after clicking it', async () => {

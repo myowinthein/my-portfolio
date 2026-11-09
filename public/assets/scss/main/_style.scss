@@ -710,38 +710,7 @@ body.light .about hr.separator {
   border-top-color: rgba(0, 0, 0, 0.12);
 }
 
-.profile-jump-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px 16px;
-  margin-bottom: 24px;
-
-  button {
-    min-height: 44px;
-    padding: 8px 6px;
-    border: 0;
-    background: transparent;
-    color: var(--muted-text-color);
-    font: inherit;
-    font-size: 13px;
-    line-height: 1.5;
-    text-decoration: underline;
-    text-decoration-color: rgba(44, 177, 188, 0.35);
-    text-underline-offset: 4px;
-    transition: color 180ms ease-out, text-decoration-color 180ms ease-out;
-
-    &:hover, &:focus-visible {
-      color: var(--main-primary-color);
-      text-decoration-color: var(--main-primary-color);
-    }
-
-    @media (prefers-reduced-motion: reduce) { transition: none; }
-  }
-}
-
 .about .profile-section-title {
-  scroll-margin-top: 80px;
   margin: 0;
   padding-bottom: 32px;
 }
