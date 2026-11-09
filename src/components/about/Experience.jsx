@@ -99,9 +99,6 @@ const ExperienceEntry = ({ company }) => {
           <span>{company.location}</span>
         </p>
       </div>
-      {company.companyInfo && (
-        <p className="open-sans-font exp-company-info">{company.companyInfo}</p>
-      )}
       <div className="exp-positions">
         {company.positions.map((item) => (
           <div key={item.year} className="exp-gutter">
@@ -113,6 +110,9 @@ const ExperienceEntry = ({ company }) => {
           </div>
         ))}
       </div>
+      {company.companyInfo && (
+        <p className="open-sans-font exp-company-info">{company.companyInfo}</p>
+      )}
       <ul id={`${id}-details`} className="exp-details open-sans-font">
         {details.map((text) => (
           <li key={text}>{text}</li>
