@@ -52,7 +52,7 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 
 - The site's terms describe its source as reference-only, with no permission for reuse, redistribution or derivative works. Third-party portfolio media remains owned by its rights holders.
 - `summary[0]` is also `metaDescription`; changing hero copy there changes SEO snippets.
-- `totalDeliveredProjects` is derived from portfolio data. `totalPlatformTypes` is a separate manually maintained count.
+- `totalDeliveredProjects` is derived from portfolio data and displayed as the selected-project count.
 - Experience years are computed at build time by `experienceYears(careerSince, 1)`; the gap-year deduction is intentional.
 - Technologies mentioned in case studies and skill lists describe showcased work, not necessarily this repository's stack.
 

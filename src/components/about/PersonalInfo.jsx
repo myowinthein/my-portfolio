@@ -5,19 +5,19 @@ const personalInfoContent = [
   { meta: "Location", metaInfo: `${address} (${timezone})` },
   { meta: "Languages", metaInfo: languages },
   { meta: "Focus", metaInfo: focus },
-  { meta: "Work Preference", metaInfo: workPreference },
+  { meta: "Work mode", metaInfo: workPreference },
 ];
 
 const PersonalInfo = () => {
   return (
-    <ul className="about-list list-unstyled open-sans-font">
+    <dl className="about-list open-sans-font">
       {personalInfoContent.map((val) => (
-        <li key={val.meta}>
-          <span className="title">{val.meta}: </span>
-          <span className="value">{val.metaInfo}</span>
-        </li>
+        <div key={val.meta}>
+          <dt className="title">{val.meta}</dt>
+          <dd className="value">{val.metaInfo}</dd>
+        </div>
       ))}
-    </ul>
+    </dl>
   );
 };
 

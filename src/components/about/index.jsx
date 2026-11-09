@@ -11,9 +11,9 @@ const About = () => {
   return (
     <section className="main-content" data-aos="fade-up">
       <div className="container">
-        <div className="row">
+        <div className="row align-items-center gy-4">
           {/* Personal Info Starts */}
-          <div className="col-xl-6 col-lg-5 col-12">
+          <div className="col-lg-7 col-12">
             <div className="row">
               <div className="col-12">
                 <h3 className="text-uppercase custom-title mb-0 ft-wt-600">
@@ -39,7 +39,7 @@ const About = () => {
           {/*  Personal Info Ends */}
 
           {/*  Boxes Starts */}
-          <div className="col-xl-6 col-lg-7 col-12 mt-5 mt-lg-0">
+          <div className="col-lg-5 col-12">
             <Achievements />
           </div>
           {/* Achievements Ends */}

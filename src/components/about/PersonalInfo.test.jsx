@@ -4,12 +4,14 @@ import PersonalInfo from './PersonalInfo';
 import { address, timezone, languages, focus, workPreference } from '../../config';
 
 describe('PersonalInfo', () => {
-  it('renders all four info rows with their labels', () => {
+  it('renders all four info fields with their labels', () => {
     render(<PersonalInfo />);
-    expect(screen.getByText('Location:')).toBeInTheDocument();
-    expect(screen.getByText('Languages:')).toBeInTheDocument();
-    expect(screen.getByText('Focus:')).toBeInTheDocument();
-    expect(screen.getByText('Work Preference:')).toBeInTheDocument();
+    expect(screen.getByText('Location')).toBeInTheDocument();
+    expect(screen.getByText('Languages')).toBeInTheDocument();
+    expect(screen.getByText('Focus')).toBeInTheDocument();
+    expect(screen.getByText('Work mode')).toBeInTheDocument();
+    expect(screen.getByText('Location').tagName).toBe('DT');
+    expect(screen.getByText(languages)).toHaveTextContent('English (C1) · Burmese (Native)');
   });
 
   it('combines address and timezone into the Location value', () => {

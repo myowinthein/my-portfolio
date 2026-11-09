@@ -8,13 +8,12 @@ export const careerSince = 2013;
 export const workPreference = 'Remote / Hybrid';
 export const focus = 'Backend, Cloud & System Architecture';
 export const email = 'mwt.creative@gmail.com';
-export const languages = 'English (C1, Advanced), Burmese (Native)';
+export const languages = 'English (C1) · Burmese (Native)';
 export const position = 'Senior Full-Stack Engineer';
 export const roleTags = ['PHP', 'Laravel', 'Vue', 'AWS', 'DevOps'];
 export const address = 'Bangkok, Thailand';
 export const timezone = 'GMT+7';
 export const totalExperiences = experienceYears(careerSince, 1); // subtract 1 for gap year
-export const totalPlatformTypes = 5;
 export const totalDeliveredProjects = PortfolioData.reduce((count, category) => count + category.projects.length, 0);
 
 // links

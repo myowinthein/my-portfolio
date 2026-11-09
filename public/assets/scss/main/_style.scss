@@ -178,7 +178,7 @@ body.light .title-bg {
 }
 
 body.light .about .box-stats {
-  border: 1px solid #c0c0c0;
+  border-color: rgba(15, 115, 124, 0.18);
 }
 
 body.light .about .resume-box .time,
@@ -696,70 +696,78 @@ body.light .credential-item {
   padding-bottom: 20px;
 }
 
-/* Personal Info List */
+/* Personal Info */
 
-.about .about-list li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
+.about .about-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  margin: 0 0 24px;
+
+  > div { min-width: 0; }
+
+  .title {
+    color: var(--muted-text-color);
+    font-size: 13px;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+
+  .value {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  @media (max-width: 575px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
 }
 
-.about .about-list li:not(:last-child) {
-  padding-bottom: 14px;
-}
+/* Profile Stats */
 
-.about .about-list .title {
-  flex: 0 0 130px;
-  opacity: 0.8;
-  text-transform: capitalize;
+.about .profile-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
 }
-
-.about .about-list .value {
-  flex: 1;
-  font-weight: 600;
-}
-
-/* Box Stats */
 
 .about .box-stats {
-  padding: 20px 30px 25px 40px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 150px;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(44, 177, 188, 0.12);
+  background: rgba(44, 177, 188, 0.04);
 
-.about .box-stats.with-margin {
-  margin-bottom: 30px;
-}
+  dt {
+    order: 1;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--muted-text-color);
+  }
 
-.about .box-stats h3 {
-  position: relative;
-  display: inline-block;
-  margin: 0;
-  font-size: 50px;
-  font-weight: 700;
-}
+  .stat-number {
+    margin: 0 0 10px;
+    font-size: 42px;
+    font-weight: 600;
+    line-height: 1.15;
 
-.about .box-stats h3:after {
-  // content: "+";
-  position: absolute;
-  right: -24px;
-  font-size: 33px;
-  font-weight: 300;
-  top: 2px;
-}
+    span { font-size: 0.65em; margin-left: 3px; }
+  }
 
-.about .box-stats p {
-  padding-left: 45px;
-}
-
-.about .box-stats p:before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 13px;
-  width: 30px;
-  height: 1px;
-  background: #777;
+  @media (max-width: 575px) {
+    min-height: 132px;
+    padding: 20px;
+    .stat-number { font-size: 36px; }
+  }
 }
 
 /* Resume */
@@ -2077,26 +2085,6 @@ body.light .article-modal .blog-post h1 {
     font-size: 17px;
   }
 
-  .about .box-stats {
-    padding: 15px 20px 20px 25px;
-  }
-
-  .about .box-stats.with-margin {
-    margin-bottom: 25px;
-  }
-
-  .about .box-stats h3 {
-    font-size: 40px;
-  }
-
-  .about .box-stats p {
-    padding-left: 0;
-  }
-
-  .about .box-stats p:before {
-    display: none;
-  }
-
   .portfolio .main-content {
     padding-bottom: 10px;
     margin-top: -12px;
@@ -2185,14 +2173,6 @@ body.light .tab-panel_list > div {
   .tab-panel_list > div.react-tabs__tab-panel--selected:after {
     animation: none;
     visibility: hidden;
-  }
-}
-.about-list {
-  display: flex;
-  flex-wrap: wrap;
-  li {
-    flex: 0 0 100%;
-    max-width: 100%;
   }
 }
 

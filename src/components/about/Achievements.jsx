@@ -1,32 +1,24 @@
 import React from "react";
-import { careerSince, totalExperiences, totalPlatformTypes, totalDeliveredProjects } from "../../config";
+import { totalExperiences, totalDeliveredProjects } from "../../config";
 
 const achievementsContent = [
-  { title: totalExperiences, withPlus: true, subTitle1: "years of", subTitle2: "experience" },
-  { title: careerSince, withPlus: false, subTitle1: "career", subTitle2: "start" },
-  { title: totalPlatformTypes, withPlus: true, subTitle1: "platform", subTitle2: "types" },
-  { title: totalDeliveredProjects, withPlus: true, subTitle1: "projects", subTitle2: "delivered" },
+  { value: totalExperiences, withPlus: true, label: "years of experience" },
+  { value: totalDeliveredProjects, withPlus: false, label: "selected projects" },
 ];
 
 const Achievements = () => {
   return (
-    <div className="row">
-      {achievementsContent.map((val) => (
-        <div className="col-6" key={val.subTitle2}>
-          <div className="box-stats with-margin">
-            <h3 className="poppins-font position-relative">
-              {val.title}
-              {val.withPlus && <span className="ms-1">+</span>}
-            </h3>
-
-            <p className="open-sans-font m-0 position-relative text-uppercase">
-              {val.subTitle1}
-              <span className="d-block">{val.subTitle2}</span>
-            </p>
-          </div>
+    <dl className="profile-stats">
+      {achievementsContent.map((stat) => (
+        <div className="box-stats" key={stat.label}>
+          <dt className="open-sans-font">{stat.label}</dt>
+          <dd className="stat-number poppins-font">
+            {stat.value}
+            {stat.withPlus && <span>+</span>}
+          </dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 };
 
