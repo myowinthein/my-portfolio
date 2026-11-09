@@ -196,14 +196,34 @@ describe('useAllBlogData', () => {
     abortSpy.mockRestore();
   });
 
-  it('preserves block spacing and decodes entities without splitting inline words', async () => {
+  it('uses the opening subtitle without including later body text or cross-links', async () => {
     fetch.mockResolvedValueOnce(jsonResponse({ items: [{
       guid: 'formatted', title: 'Formatted', categories: [],
-      description: '<h4>Intro &amp; scope</h4><p>Read <strong>this</strong>.</p><p>Next<br>line &lt;example&gt;.</p>',
+      description: '<h4>Intro &amp; <em>scope</em></h4><p>Read <strong>this</strong>.</p><p>Next<br>line &lt;example&gt;.</p>',
     }] }));
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current.blogsData[0].preview).toBe('Intro & scope Read this. Next line <example>.');
+    expect(result.current.blogsData[0].preview).toBe('Intro & scope');
+  });
+
+  it('selects approved card topics despite varying Medium tag order', async () => {
+    const categories = [
+      ['study-abroad', 'self-improvement', 'ielts'],
+      ['myopia', 'screentime', 'eye-health'],
+      ['personal-growth', 'sun-protection', 'aging'],
+      ['roadtrip', 'travel-journal', 'thailand-travel'],
+      ['unmapped-topic'],
+    ];
+    fetch.mockResolvedValueOnce(jsonResponse({ items: categories.map((tags, index) => ({
+      guid: `topic-${index}`, categories: tags, description: '<p>Existing opening paragraph.</p><p>More text.</p>',
+    })) }));
+    const { result } = renderHook(() => useAllBlogData());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.blogsData.map(item => item.topic)).toEqual([
+      'IELTS', 'Eye health', 'Sun protection', 'Thailand travel', '',
+    ]);
+    expect(result.current.blogsData[0].tag).toBe('study-abroad, self-improvement, ielts');
+    expect(result.current.blogsData[0].preview).toBe('Existing opening paragraph.');
   });
 
   it('recovers from a failed request through retry', async () => {

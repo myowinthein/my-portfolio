@@ -30,7 +30,10 @@ describe('Blog', () => {
     useData.mockReturnValue({
       ...baseState,
       blogsData: [
-        { id: '1', title: 'Post One', preview: 'Preview one', img: '/a.png' },
+        {
+          id: '1', title: 'Post One', preview: 'Preview one', img: '/a.png',
+          topic: 'IELTS', shortDate: '5 Mar 2026', dateTime: '2026-03-05T12:00:00.000Z',
+        },
         { id: '2', title: 'Post Two', preview: 'Preview two', img: '/b.png' },
       ],
     });
@@ -38,6 +41,8 @@ describe('Blog', () => {
     expect(screen.getByText('Post One')).toBeInTheDocument();
     expect(screen.getByText('Post Two')).toBeInTheDocument();
     expect(screen.getByText('Preview one')).toBeInTheDocument();
+    expect(screen.getByText('IELTS')).toBeInTheDocument();
+    expect(screen.getByText('5 Mar 2026')).toHaveAttribute('dateTime', '2026-03-05T12:00:00.000Z');
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Medium' })).toBeInTheDocument();
   });

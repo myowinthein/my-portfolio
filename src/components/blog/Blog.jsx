@@ -120,12 +120,17 @@ const Blog = () => {
                       </button>
                     </h3>
                   </div>
-                  {item.shortDate && (
-                    <time className="post-date" dateTime={item.dateTime}>{item.shortDate}</time>
-                  )}
                   <div className="entry-content open-sans-font">
                     <p>{item?.preview}</p>
                   </div>
+                  {(item.topic || item.shortDate) && (
+                    <div className="post-meta open-sans-font">
+                      {item.topic && <span className="post-topic">{item.topic}</span>}
+                      {item.shortDate && (
+                        <time className="post-date" dateTime={item.dateTime}>{item.shortDate}</time>
+                      )}
+                    </div>
+                  )}
                 </div>
               </article>
             </div>
