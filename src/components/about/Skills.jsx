@@ -41,7 +41,7 @@ const Skills = ({skillSets}) => {
           onClick={toggleSkills}
         >
           {showAll ? (
-            <><i className="fa fa-chevron-up" aria-hidden="true"></i> Show less</>
+            <><i className="fa fa-chevron-up" aria-hidden="true"></i> Show fewer skills</>
           ) : (
             <><i className="fa fa-chevron-down" aria-hidden="true"></i> Show more skills</>
           )}

@@ -906,6 +906,9 @@ body.light .about hr.separator {
   }
 
   .exp-year {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     color: #b3bec0;
     font-size: 13px;
     white-space: nowrap;
@@ -961,32 +964,18 @@ body.light .about .experience-timeline {
 }
 
 .about .cert-verify-link {
-  display: flex;
-  width: fit-content;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 6px;
-  font-size: 12px;
+  gap: 6px;
   min-height: 44px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  margin-top: 6px;
+  padding: 6px 0;
+  font-size: 13px;
   color: var(--main-primary-color);
-  border: 1px solid var(--main-primary-color);
-  border-radius: 3px;
-  padding: 8px 12px;
-  text-decoration: none;
-  transition: opacity 0.2s ease, background-color 0.2s ease;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 
-  i {
-    font-size: 9px;
-  }
-
-  &:hover {
-    opacity: 1;
-    background-color: rgba(44, 177, 188, 0.08);
-    color: var(--main-primary-color);
-    text-decoration: none;
-  }
+  i { font-size: 11px; }
 }
 
 .experience-timeline {
@@ -1007,6 +996,7 @@ body.light .about .experience-timeline {
 }
 
 .edu-row {
+  --marker-hover-ring: rgba(44, 177, 188, 0.22);
   position: relative;
   display: flex;
   justify-content: space-between;
@@ -1030,6 +1020,8 @@ body.light .about .experience-timeline {
     box-shadow: 0 0 0 3px rgba(44, 177, 188, 0.13);
   }
 
+  &.edu-row--certification { --marker-hover-ring: rgba(245, 196, 81, 0.24); }
+
   &.edu-row--certification::before {
     background: #f5c451;
     box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.16);
@@ -1044,7 +1036,7 @@ body.light .about .experience-timeline {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1057,7 +1049,7 @@ body.light .about .experience-timeline {
   }
 
   .edu-row__degree {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: #eee;
     margin: 0 0 5px;
@@ -1065,7 +1057,7 @@ body.light .about .experience-timeline {
   }
 
   .edu-row__meta {
-    font-size: 13px;
+    font-size: 14px;
     color: #aaa;
     margin: 0;
     line-height: 1.5;
@@ -1079,9 +1071,11 @@ body.light .about .experience-timeline {
   }
 
   .edu-row__year {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 12px;
     color: #b3bec0;
-    letter-spacing: 0.04em;
     white-space: nowrap;
     padding-top: 3px;
     flex-shrink: 0;
@@ -1115,8 +1109,36 @@ body.light .edu-row {
     color: #666;
   }
 
+  &.edu-row--certification { --marker-hover-ring: rgba(162, 120, 19, 0.2); }
   &.edu-row--certification .edu-row__type { color: #85610d; }
   &.edu-row--certification::before { background: #a27813; }
+}
+
+.about .resume-box .icon,
+.edu-row::before {
+  transition: box-shadow 180ms ease-out;
+}
+
+.about .resume-box > ul > li:focus-within > .icon {
+  box-shadow: 0 0 0 4px rgba(44, 177, 188, 0.18);
+}
+
+.edu-row:focus-within::before {
+  box-shadow: 0 0 0 6px var(--marker-hover-ring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about .resume-box > ul > li:hover > .icon {
+    box-shadow: 0 0 0 4px rgba(44, 177, 188, 0.18);
+  }
+
+  .edu-row:hover::before {
+    box-shadow: 0 0 0 6px var(--marker-hover-ring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about .resume-box .icon, .edu-row::before { transition: none; }
 }
 
 /* Skills */
@@ -1181,38 +1203,54 @@ body.light .skill-group {
   padding: 10px 0 0;
 }
 
-.exp-toggle-btn {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 20px;
-  color: #bcc8ca;
-  font-size: 13px;
+.exp-toggle-btn,
+.writing-load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 44px;
   padding: 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  background: transparent;
+  color: var(--muted-text-color);
+  font-family: var(--font-open-sans, "Open Sans"), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
   cursor: pointer;
-  transition: 0.25s;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out;
 
-  i {
-    margin-right: 6px;
-    font-size: 11px;
-  }
+  i { font-size: 11px; }
 
-  &:hover {
+  &:focus-visible {
+    background-color: rgba(44, 177, 188, 0.08);
     border-color: var(--main-primary-color);
     color: var(--main-primary-color);
   }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: rgba(44, 177, 188, 0.08);
+      border-color: var(--main-primary-color);
+      color: var(--main-primary-color);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
-body.light .exp-toggle-btn {
+body.light .exp-toggle-btn,
+body.light .writing-load-more {
   border-color: rgba(0, 0, 0, 0.18);
-  color: #5f6b6d;
 
-  &:hover {
-    border-color: var(--main-primary-color);
-    color: var(--main-primary-color);
+  &:focus-visible { border-color: var(--main-primary-color); }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover { border-color: var(--main-primary-color); }
   }
 }
-
 
 /*** Portfolio ***/
 .portfolio .main-content {
@@ -1908,8 +1946,7 @@ body.light .article-modal .blog-post h1 {
   border-radius: 12px;
 }
 
-.writing-retry,
-.writing-load-more {
+.writing-retry {
   min-height: 44px;
   padding: 10px 24px;
   border: 1px solid var(--main-primary-color);
