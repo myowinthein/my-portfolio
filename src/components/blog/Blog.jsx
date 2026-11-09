@@ -54,19 +54,6 @@ const Blog = () => {
   }, [isOpen, singleData]);
   return (
     <>
-      <h4 className="info-title writing-intro">
-        Explore more posts on&nbsp;
-        <a
-          className="preview-link"
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          href={mediumURL}
-        >
-          Medium
-        </a>
-        .
-      </h4>
-
       {isLoading ? (
         <div className="blog-loading" role="status">
           <span className="blog-spinner" aria-hidden="true"></span>
@@ -136,6 +123,19 @@ const Blog = () => {
           )}
         </div>
       )}
+
+      <p className="writing-footer">
+        Explore more posts on&nbsp;
+        <a
+          className="preview-link"
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          href={mediumURL}
+        >
+          Medium
+        </a>
+        .
+      </p>
 
       <Modal
         isOpen={isOpen}

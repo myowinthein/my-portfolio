@@ -1407,18 +1407,16 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
 
 /*** Blog ***/
 
-h4.info-title {
+.blog .writing-footer {
+  margin: 24px 0 0;
   text-align: center;
-  font-size: 18px;
-  margin-bottom: 2.5em;
+  color: var(--muted-text-color);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 .blog .main-content {
   padding-bottom: 85px;
-}
-
-.blog .writing-intro {
-  margin-bottom: 24px;
 }
 
 /* Latest Posts */
@@ -1563,9 +1561,6 @@ h4.info-title {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding-top: 1.5rem;
     margin-bottom: 1.25rem;
-  }
-  h4.info-title {
-    margin-bottom: 1.5rem;
   }
   .img-fluid {
     @media (min-width: 1350px) {
