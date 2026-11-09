@@ -1,11 +1,11 @@
-import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import AwesomeSlider from '@rcaferati/react-awesome-slider';
 
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
+import GalleryImage from './GalleryImage';
 
-const FOCUSABLE = 'button, [href], input, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'button, [href], input, video[controls], [tabindex]:not([tabindex="-1"])';
 
 const DetailField = ({ iconClass, label, children }) => (
   <div>
@@ -18,34 +18,39 @@ const DetailField = ({ iconClass, label, children }) => (
 
 const PortfolioModal = ({ modalProject, setGetModal }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [enlargedImage, setEnlargedImage] = useState(null);
+  const [expanded, setExpanded] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
+  const sliderRef = useRef(null);
   const videoRefs = useRef([]);
+  const imageRefs = useRef([]);
+  const previousSlideRef = useRef(null);
+  const playbackTimer = useRef(null);
   const isFirstPlayback = useRef(true);
   const modalContentRef = useRef(null);
   const titleRef = useRef(null);
   const closeButtonRef = useRef(null);
   const imageTriggerRef = useRef(null);
+  const wasExpanded = useRef(false);
 
   const slides = useMemo(() => (modalProject.media || []).map((media, index) => (
     <div key={typeof media.url === 'string' ? media.url : media.url.src}>
       {media.type === 'image' ? (
-        <button
-          type="button"
-          className="portfolio-image-preview"
-          aria-label="Enlarge image"
-          onClick={(event) => {
+        <GalleryImage
+          src={media.url}
+          alt={modalProject.product}
+          expanded={expanded}
+          active={index === activeIndex}
+          buttonRef={(element) => { imageRefs.current[index] = element; }}
+          onExpand={(event) => {
             imageTriggerRef.current = event.currentTarget;
-            setEnlargedImage(media.url);
+            setExpanded(true);
           }}
-        >
-          <Image src={media.url} alt={modalProject.product} sizes="(max-width: 576px) 100vw, 700px" />
-          <i className="fa fa-expand portfolio-image-enlarge" aria-hidden="true"></i>
-        </button>
+        />
       ) : (
         <video
           ref={(element) => { videoRefs.current[index] = element; }}
           controls
-          autoPlay={index === 0}
+          autoPlay={index === activeIndex && !transitioning}
           playsInline
           muted
           loop
@@ -55,13 +60,28 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
         </video>
       )}
     </div>
-  )), [modalProject]);
+  )), [modalProject, expanded, activeIndex, transitioning]);
 
   useBodyScrollLock();
   const handleClose = useCallback(() => {
-    if (enlargedImage) setEnlargedImage(null);
+    if (expanded) setExpanded(false);
     else setGetModal(false);
-  }, [enlargedImage, setGetModal]);
+  }, [expanded, setGetModal]);
+
+  const pauseVideos = useCallback(() => {
+    clearTimeout(playbackTimer.current);
+    videoRefs.current.forEach((video) => {
+      if (!video) return;
+      video.pause();
+      video.currentTime = 0;
+    });
+  }, []);
+
+  const navigate = useCallback((direction) => {
+    if (transitioning || slides.length < 2) return;
+    const index = (activeIndex + direction + slides.length) % slides.length;
+    sliderRef.current?.goTo({ index, direction: direction > 0 });
+  }, [activeIndex, slides.length, transitioning]);
 
   useEffect(() => {
     const previousFocus = document.activeElement;
@@ -72,14 +92,25 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
   }, []);
 
   useEffect(() => {
-    if (enlargedImage) closeButtonRef.current?.focus();
-    else imageTriggerRef.current?.focus({ preventScroll: true });
-  }, [enlargedImage]);
+    if (wasExpanded.current === expanded) return;
+    wasExpanded.current = expanded;
+    if (expanded) closeButtonRef.current?.focus();
+    else if (imageTriggerRef.current) {
+      const target = imageRefs.current[activeIndex] || previousSlideRef.current || titleRef.current;
+      target?.focus({ preventScroll: true });
+      imageTriggerRef.current = null;
+    }
+  }, [expanded, activeIndex]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && document.fullscreenElement) return;
       if (e.key === 'Escape') { handleClose(); return; }
+      if (expanded && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.tagName !== 'VIDEO') {
+        e.preventDefault();
+        navigate(e.key === 'ArrowRight' ? 1 : -1);
+        return;
+      }
       if (e.key !== 'Tab') return;
       const modal = modalContentRef.current;
       const els = [...modal.querySelectorAll(FOCUSABLE)].filter((element) =>
@@ -95,35 +126,32 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [handleClose]);
+  }, [handleClose, expanded, navigate]);
 
   useEffect(() => {
-    videoRefs.current.forEach((video, i) => {
-      if (!video) return;
-      if (i !== activeIndex) {
-        video.pause();
-        video.currentTime = 0;
-      }
-    });
-
+    if (transitioning) return;
     const video = videoRefs.current[activeIndex];
     if (!video) return;
 
+    video.muted = true;
     video.play().catch(() => {});
     if (isFirstPlayback.current) {
       isFirstPlayback.current = false;
       // Retry once after the slider entrance settles for iOS Safari.
-      const timer = setTimeout(() => video.play().catch(() => {}), 600);
-      return () => clearTimeout(timer);
+      playbackTimer.current = setTimeout(() => video.play().catch(() => {}), 600);
     }
-  }, [activeIndex]);
+    return () => clearTimeout(playbackTimer.current);
+  }, [activeIndex, transitioning]);
+
+  useEffect(() => pauseVideos, [pauseVideos]);
 
   return createPortal(
     <div
-      className={`modal_portfolio${enlargedImage ? ' modal_portfolio--image-expanded' : ''}`}
+      className={`modal_portfolio${expanded ? ' modal_portfolio--image-expanded' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-labelledby="portfolio-modal-title"
+      aria-labelledby={expanded ? undefined : 'portfolio-modal-title'}
+      aria-label={expanded ? modalProject.product : undefined}
     >
       <div
         className="modal__outside"
@@ -138,7 +166,7 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
         <button
           ref={closeButtonRef}
           className="close-modal"
-          aria-label={enlargedImage ? 'Close image' : undefined}
+          aria-label={expanded ? 'Close image' : undefined}
           onClick={handleClose}
         >
           <svg
@@ -154,7 +182,7 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
         </button>
-        <header className="portfolio-modal-header" hidden={Boolean(enlargedImage)}>
+        <header className="portfolio-modal-header" hidden={expanded}>
           <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
           <nav className="portfolio-header-preview open-sans-font" aria-label="Preview">
             {modalProject.preview?.length ? (
@@ -175,26 +203,38 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
             )}
           </nav>
         </header>
-        <div className="modal__body" hidden={Boolean(enlargedImage)}>
+        <div className="modal__body">
           <div className="portfolio-dialog-layout">
             <div className="portfolio-visuals">
               {slides.length > 0 && (
                 <div className="portfolio-gallery">
                   <figure className="modal__img">
                     <AwesomeSlider
+                      ref={sliderRef}
                       fillParent
                       bullets={false}
-                      buttons={slides.length > 1}
-                      onTransitionEnd={({ currentIndex }) => setActiveIndex(currentIndex)}
+                      buttons={false}
+                      onTransitionStart={() => { pauseVideos(); setTransitioning(true); }}
+                      onTransitionEnd={({ currentIndex }) => { setActiveIndex(currentIndex); setTransitioning(false); }}
                     >
                       {slides}
                     </AwesomeSlider>
                   </figure>
-                  <div className="portfolio-gallery-count" aria-live="polite">{activeIndex + 1} / {slides.length}</div>
+                  <div className="portfolio-gallery-controls">
+                    {slides.length > 1 && <button type="button" ref={previousSlideRef} className="portfolio-gallery-arrow" aria-label="previous"
+                      aria-disabled={transitioning} onClick={() => navigate(-1)}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+                    </button>}
+                    <div className="portfolio-gallery-count" aria-live="polite" aria-atomic="true">{activeIndex + 1} / {slides.length}</div>
+                    {slides.length > 1 && <button type="button" className="portfolio-gallery-arrow" aria-label="next"
+                      aria-disabled={transitioning} onClick={() => navigate(1)}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+                    </button>}
+                  </div>
                 </div>
               )}
 
-              <div className="modal__details">
+              <div className="modal__details" hidden={expanded}>
                 <dl className="portfolio-details-grid open-sans-font">
                   <DetailField iconClass="fa-solid fa-user" label="Role">
                     {modalProject.role}
@@ -202,19 +242,22 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
                   <DetailField iconClass="fa-solid fa-building" label="Company">
                     {modalProject.company}
                   </DetailField>
-                  <DetailField iconClass="fa-solid fa-briefcase" label="Industry">
-                    {modalProject.industry || "N/A"}
-                  </DetailField>
                   <DetailField iconClass="fa-solid fa-layer-group" label="Type">
                     {modalProject.productType || "N/A"}
+                  </DetailField>
+                  <DetailField iconClass="fa-solid fa-briefcase" label="Industry">
+                    {modalProject.industry || "N/A"}
                   </DetailField>
                 </dl>
               </div>
             </div>
 
-            <div className="portfolio-story">
+            <div className="portfolio-story" hidden={expanded}>
               {modalProject.description[0] && (
-                <p className="modal__description portfolio-context">{modalProject.description[0]}</p>
+                <section className="modal__description portfolio-context" aria-labelledby="portfolio-overview-title">
+                  <h3 id="portfolio-overview-title">Overview</h3>
+                  <p>{modalProject.description[0]}</p>
+                </section>
               )}
 
               {modalProject.description.length > 1 && (
@@ -228,11 +271,6 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
             </div>
           </div>
         </div>{/* end modal__body */}
-        {enlargedImage && (
-          <div className="portfolio-image-expanded">
-            <Image src={enlargedImage} alt={modalProject.product} fill sizes="100vw" />
-          </div>
-        )}
       </div>
     </div>,
     document.body

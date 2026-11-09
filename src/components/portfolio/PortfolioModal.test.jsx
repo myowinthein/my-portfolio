@@ -140,10 +140,10 @@ describe('PortfolioModal', () => {
     const enlarge = screen.getByRole('button', { name: 'Enlarge image' });
     await user.click(enlarge);
     expect(screen.getByRole('button', { name: 'Close image' })).toHaveFocus();
-    expect(document.querySelector('.portfolio-image-expanded img')).toHaveAttribute('src', '/media/1.webp');
+    expect(document.querySelector('.modal_portfolio--image-expanded img')).toHaveAttribute('src', '/media/1.webp');
 
     await user.keyboard('{Escape}');
-    expect(document.querySelector('.portfolio-image-expanded')).toBeNull();
+    expect(document.querySelector('.modal_portfolio--image-expanded')).toBeNull();
     expect(enlarge).toHaveFocus();
     expect(closeProject).not.toHaveBeenCalled();
     await user.keyboard('{Escape}');
