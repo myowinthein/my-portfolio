@@ -27,7 +27,9 @@ const Skills = ({skillSets}) => {
                         <i className="fa-solid fa-crown" aria-hidden="true"></i>
                       </span>
                     )}
-                    {skill.icon && <Image src={skill.icon} alt="" />}
+                    {skill.icon && (
+                      <Image src={skill.icon} alt="" className={skill.softEdge ? "skill-logo__edge" : undefined} />
+                    )}
                   </div>
                   <small className="open-sans-font skill-name">{skill.name}</small>
                 </li>
