@@ -369,7 +369,6 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
 
     .portfolio-gallery-controls {
         position: relative;
-        padding: 0 48px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -439,12 +438,6 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         img { user-select: none; }
     }
 
-    .portfolio-gallery-expand {
-        position: absolute;
-        right: 0;
-        top: 0;
-    }
-
     .modal__img video {
         object-fit: contain;
 
@@ -502,11 +495,6 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         .portfolio-gallery-controls {
             position: static;
             flex-shrink: 0;
-        }
-
-        .portfolio-gallery-expand {
-            top: auto;
-            bottom: 0;
         }
 
         .portfolio-gallery-arrow {
