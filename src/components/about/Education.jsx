@@ -62,15 +62,12 @@ const Education = () => {
                 target="_blank"
                 rel="noopener noreferrer nofollow"
               >
-                Verify Certificate
                 <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                Verify Certificate
               </a>
             )}
           </div>
-          <small className="edu-row__year open-sans-font">
-            <i className="fa fa-calendar" aria-hidden="true"></i>
-            {val.year}
-          </small>
+          <small className="text-uppercase edu-row__year">{val.year}</small>
         </div>
       ))}
     </div>

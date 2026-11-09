@@ -96,10 +96,7 @@ const ExperienceEntry = ({ company }) => {
         {company.positions.map((item) => (
           <div key={item.year} className="exp-gutter">
             <h5 className="poppins-font">{item.position}</h5>
-            <small className="exp-year open-sans-font">
-              <i className="fa fa-calendar" aria-hidden="true"></i>
-              {item.year}
-            </small>
+            <small className="exp-year open-sans-font">{item.year}</small>
           </div>
         ))}
       </div>
@@ -145,7 +142,7 @@ const Experience = () => {
           onClick={toggleExperience}
         >
           {showAll ? (
-            <><i className="fa fa-chevron-up" aria-hidden="true"></i> Show less experience</>
+            <><i className="fa fa-chevron-up" aria-hidden="true"></i> Show less</>
           ) : (
             <><i className="fa fa-chevron-down" aria-hidden="true"></i> Show earlier experience</>
           )}

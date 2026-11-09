@@ -33,7 +33,7 @@ describe('Skills', () => {
     expect(button).toHaveAttribute('aria-expanded', 'true');
 
     expect(screen.getByText('Group 5')).toBeInTheDocument();
-    expect(screen.getByText('Show fewer skills')).toBeInTheDocument();
+    expect(screen.getByText('Show less')).toBeInTheDocument();
   });
 
   it('renders a crown badge only for skills flagged core', () => {
