@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Skills from './Skills';
 
@@ -40,10 +40,8 @@ describe('Skills', () => {
     render(<Skills skillSets={skillSets} />);
     const skillA = screen.getByText('Skill A').closest('li');
     const skillB = screen.getByText('Skill B').closest('li');
-    expect(skillA.querySelector('.skill-logo--core')).not.toBeNull();
-    expect(skillB.querySelector('.skill-logo--core')).toBeNull();
-    expect(skillA).toHaveAccessibleDescription('Primary expertise');
-    expect(skillB).not.toHaveAttribute('aria-describedby');
+    expect(within(skillA).getByRole('img', { name: 'Primary expertise' })).toHaveClass('skill-crown-badge');
+    expect(within(skillB).queryByRole('img', { name: 'Primary expertise' })).not.toBeInTheDocument();
     expect(skillA.querySelector('img')).toHaveAttribute('alt', '');
   });
 });

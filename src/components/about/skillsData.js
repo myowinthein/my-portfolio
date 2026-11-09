@@ -154,7 +154,7 @@ const skillSets = [
         { icon: hubspotIcon, name: 'HubSpot' },
         { icon: intercomIcon, name: 'Intercom', lightSurface: true },
         { icon: socketioIcon, name: 'Socket.io', lightSurface: true },
-        { icon: pusherIcon, name: 'Pusher' },
+        { icon: pusherIcon, name: 'Pusher', lightSurface: true },
         { icon: firebaseIcon, name: 'Firebase' },
       ]
     },

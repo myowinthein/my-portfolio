@@ -1177,24 +1177,6 @@ body.light .edu-row {
 
 /* Skills */
 
-.skill-expertise {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin: 0 0 16px;
-  color: var(--muted-text-color);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.skill-expertise__marker {
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--main-primary-color);
-  border-radius: 50%;
-}
-
 .skill-group {
   margin-bottom: 18px;
   padding: 18px 20px;
@@ -1233,13 +1215,13 @@ body.light .edu-row {
 
 .skill-group .skill-logo {
   --skill-icon-size: 32px;
+  position: relative;
   display: grid;
   place-items: center;
   width: 56px;
   height: 56px;
   margin: 0 auto;
-  border: 1px solid transparent;
-  transition: transform 180ms ease-out, background-color 180ms ease-out, border-color 180ms ease-out;
+  transition: transform 180ms ease-out, background-color 180ms ease-out;
 
   img {
     width: calc(var(--skill-icon-size) * var(--skill-icon-scale, 1));
@@ -1248,9 +1230,20 @@ body.light .edu-row {
     object-fit: contain;
   }
 
-  &--core { border-color: var(--main-primary-color); }
   &--light { background-color: #eef3f4; }
 }
+
+.skill-crown-badge {
+  position: absolute;
+  top: -3px;
+  right: -1px;
+  color: #e9c46a;
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+body.light .skill-crown-badge { color: #85610d; }
 
 .skill-name {
   display: block;
@@ -1264,7 +1257,6 @@ body.light .edu-row {
   .skill-item:hover .skill-logo {
     transform: translateY(-2px);
     background-color: var(--control-hover-background);
-    border-color: var(--main-primary-color);
   }
 
   .skill-item:hover .skill-logo--light { background-color: #fff; }

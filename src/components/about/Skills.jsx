@@ -10,10 +10,6 @@ const Skills = ({skillSets}) => {
 
   return (
     <div className="col-12 technical-skills" data-aos="fade-up">
-      <p id={`${id}-expertise`} className="skill-expertise open-sans-font">
-        <span className="skill-expertise__marker" aria-hidden="true"></span>
-        Primary expertise
-      </p>
       <div id={id} className="skills-flat">
         {visibleSets.map((skillSet) => (
           <div className={`skill-group${skillSet.compact ? " skill-group--compact" : ""}`} key={skillSet.title}>
@@ -23,10 +19,14 @@ const Skills = ({skillSets}) => {
                 <li
                   className="skill-item"
                   key={skill.name}
-                  aria-describedby={skill.core ? `${id}-expertise` : undefined}
                   style={{ "--skill-icon-scale": skill.iconScale || 1 }}
                 >
-                  <div className={`pLogo skill-logo${skill.core ? " skill-logo--core" : ""}${skill.lightSurface ? " skill-logo--light" : ""}`}>
+                  <div className={`pLogo skill-logo${skill.lightSurface ? " skill-logo--light" : ""}`}>
+                    {skill.core && (
+                      <span className="skill-crown-badge" role="img" aria-label="Primary expertise" title="Primary expertise">
+                        <i className="fa-solid fa-crown" aria-hidden="true"></i>
+                      </span>
+                    )}
                     {skill.icon && <Image src={skill.icon} alt="" />}
                   </div>
                   <small className="open-sans-font skill-name">{skill.name}</small>
