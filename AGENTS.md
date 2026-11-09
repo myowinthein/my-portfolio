@@ -57,6 +57,15 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 - Experience years are computed at build time by `experienceYears(careerSince, 1)`; the gap-year deduction is intentional.
 - Technologies mentioned in case studies and skill lists describe showcased work, not necessarily this repository's stack.
 
+## Project content and media reviews (Part A / Part B)
+
+- Review one project at a time, using its existing portfolio content, the user's facts, available source and official public sources. Distinguish the user's last working version from later product changes. Include Type, Industry and preview links in each review.
+- Obtain approval before changing displayed portfolio wording, including accessibility labels. Prepare demo data and screenshot corrections within the authorized media review.
+- Keep public institution/product information real and source-backed. For StudyMe, university names, descriptions, logos and campus imagery are public; students, university account users, agency accounts, conversations, documents, offers and private analytics must use synthetic data.
+- Populate varied, believable demo records and conversations with enough breadth to show a working product. Preserve useful public catalogue depth instead of replacing everything with a few fictional entries. Never present synthetic activity as measured client results.
+- Prepare screenshots in an isolated local copy with mocked business services. Keep temporary fixtures and visual repairs out of the original project checkout; avoid exposing credentials or triggering real messages, payments or analytics.
+- Retake media at consistent aspect ratios and sufficient pixel density for the expanded viewer and zoom. Check text at actual zoom, image fitting, transparent asset backgrounds, contrast, loading failures and warnings. Avoid lossy re-encoding that harms text; include as many distinct, useful feature views as warranted, with no fixed screenshot-count cap.
+
 ## Hard Safety Rules
 
 - Pushing `main` deploys the live portfolio on Vercel. Obtain explicit user approval before every push; never force-push `main`.
