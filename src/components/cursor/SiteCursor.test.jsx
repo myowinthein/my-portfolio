@@ -62,9 +62,11 @@ describe('SiteCursor', () => {
   it('hides the halo while text selection is dragged beyond the article', () => {
     render(<><SiteCursor /><div className="blog-excerpt">Article</div><button>Outside</button></>);
     fireEvent.pointerDown(screen.getByText('Article'));
+    expect(document.documentElement).toHaveClass('has-native-text-drag');
     fireEvent.pointerMove(screen.getByText('Outside'));
     expect(document.documentElement).not.toHaveClass('has-cursor-halo');
     fireEvent.pointerUp(screen.getByText('Outside'));
+    expect(document.documentElement).not.toHaveClass('has-native-text-drag');
     expect(document.documentElement).toHaveClass('has-cursor-halo');
   });
 

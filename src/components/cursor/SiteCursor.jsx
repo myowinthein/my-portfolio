@@ -31,7 +31,7 @@ export default function SiteCursor() {
 
     const hide = () => {
       nativeDrag = false;
-      root.classList.remove('has-cursor-halo');
+      root.classList.remove('has-cursor-halo', 'has-native-text-drag');
     };
     const updateEligibility = () => {
       eligible = finePointer.matches && !reducedMotion.matches && !navigator.maxTouchPoints;
@@ -50,9 +50,12 @@ export default function SiteCursor() {
     };
     const startDrag = (event) => {
       nativeDrag = event.target instanceof Element && Boolean(event.target.closest(nativeTargets));
+      const textDrag = nativeDrag && event.target.closest('input, textarea, [contenteditable]:not([contenteditable="false"]), .blog-excerpt');
+      root.classList.toggle('has-native-text-drag', Boolean(textDrag));
     };
     const endDrag = (event) => {
       nativeDrag = false;
+      root.classList.remove('has-native-text-drag');
       updatePointer(event);
     };
     const leave = (event) => {
