@@ -880,7 +880,7 @@ body.light .about hr.separator {
     align-items: baseline;
     justify-content: space-between;
     gap: 4px 12px;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
 
   .exp-company {
@@ -906,25 +906,25 @@ body.light .about hr.separator {
   .exp-company-info {
     color: #b3bec0;
     font-size: 15px;
-    line-height: 1.7;
-    margin-bottom: 18px;
+    line-height: 1.75;
+    margin-bottom: 16px;
   }
 
   .exp-positions {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
 
   .exp-gutter {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    justify-content: space-between;
     gap: 4px 20px;
 
     & + .exp-gutter { margin-top: 12px; }
 
     h5 {
       font-size: 16px;
+      font-weight: 500;
       line-height: 1.5;
       margin: 0;
     }
@@ -936,6 +936,7 @@ body.light .about hr.separator {
     gap: 6px;
     color: #b3bec0;
     font-size: 13px;
+    line-height: 1.5;
     white-space: nowrap;
   }
 
@@ -948,9 +949,10 @@ body.light .about hr.separator {
 
     li {
       padding-left: 4px;
-      margin-bottom: 12px;
+      margin: 0;
     }
 
+    li + li { margin-top: 12px; }
     li::marker { color: var(--main-primary-color); }
   }
 
@@ -999,14 +1001,14 @@ body.light .about hr.separator {
     @media (prefers-reduced-motion: reduce) { transition: none; }
   }
 
-  .exp-details-toggle { margin-top: 4px; }
+  .exp-details-toggle { margin-top: 16px; }
 
   @media (max-width: 575px) {
     > ul > li { padding: 0 0 0 50px; }
     .exp-company { font-size: 17px; }
     .exp-gutter {
-      flex-direction: column;
-      align-items: flex-start;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
       h5 { font-size: 15px; }
     }
   }
