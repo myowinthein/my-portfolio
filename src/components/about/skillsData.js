@@ -88,9 +88,9 @@ const skillSets = [
         { icon: javaScriptIcon, name: 'JavaScript', core: true },
         { icon: vueIcon, name: 'Vue.js', core: true },
         { icon: nuxtIcon, name: 'Nuxt.js', iconScale: 1.125, core: true },
+        { icon: typescriptIcon, name: 'TypeScript' },
         { icon: reactIcon, name: 'React.js' },
         { icon: nextIcon, name: 'Next.js' },
-        { icon: typescriptIcon, name: 'TypeScript' },
         { icon: htmlIcon, name: 'HTML' },
         { icon: cssIcon, name: 'CSS' },
         { icon: tailwindIcon, name: 'Tailwind CSS' },
@@ -99,7 +99,7 @@ const skillSets = [
       ]
     },
     {
-      title: 'Databases',
+      title: 'Databases & Caching',
       skills: [
         { icon: mysqlIcon, name: 'MySQL', softEdge: true, iconScale: 1.125, core: true },
         { icon: postgresqlIcon, name: 'PostgreSQL', core: true },
@@ -109,41 +109,50 @@ const skillSets = [
       ]
     },
     {
-      title: 'AWS',
+      title: 'Cloud (AWS)',
       compact: true,
       skills: [
         { icon: ec2Icon, name: 'EC2' },
         { icon: ebsIcon, name: 'EBS' },
-        { icon: rdsIcon, name: 'RDS' },
         { icon: s3Icon, name: 'S3' },
+        { icon: rdsIcon, name: 'RDS' },
+        { icon: elasticcacheIcon, name: 'ElastiCache' },
+        { icon: cloudfrontIcon, name: 'CloudFront' },
+        { icon: route53Icon, name: 'Route53' },
         { icon: sqsIcon, name: 'SQS' },
         { icon: snsIcon, name: 'SNS' },
         { icon: sesIcon, name: 'SES' },
-        { icon: cloudfrontIcon, name: 'CloudFront' },
-        { icon: route53Icon, name: 'Route53' },
         { icon: iamIcon, name: 'IAM' },
         { icon: iamIdentityCenterIcon, name: 'IAM Identity Center' },
-        { icon: elasticcacheIcon, name: 'ElastiCache' },
-        { icon: cloudwatchIcon, name: 'CloudWatch' },
         { icon: kmsIcon, name: 'KMS' },
-        { icon: elasticTranscoderIcon, name: 'Elastic Transcoder' },
         { icon: certificateManagerIcon, name: 'Certificate Manager' },
+        { icon: cloudwatchIcon, name: 'CloudWatch' },
+        { icon: elasticTranscoderIcon, name: 'Elastic Transcoder' },
       ]
     },
     {
       title: 'DevOps & Reliability',
       skills: [
         { icon: dockerIcon, name: 'Docker' },
-        { icon: githubActionsIcon, name: 'GitHub Actions', softEdge: true },
-        { icon: gitlabIcon, name: 'GitLab CI/CD' },
-        { icon: bugsnagIcon, name: 'Bugsnag' },
         { icon: linuxIcon, name: 'Linux' },
         { icon: nginxIcon, name: 'Nginx' },
         { icon: apacheIcon, name: 'Apache' },
-        { icon: landoIcon, name: 'Lando' },
+        { icon: githubActionsIcon, name: 'GitHub Actions', softEdge: true },
+        { icon: gitlabIcon, name: 'GitLab CI/CD' },
         { icon: vercelIcon, name: 'Vercel', softEdge: true },
         { icon: netlifyIcon, name: 'Netlify' },
         { icon: herokuIcon, name: 'Heroku', softEdge: true },
+        { icon: bugsnagIcon, name: 'Bugsnag' },
+        { icon: landoIcon, name: 'Lando' },
+      ]
+    },
+    {
+      title: 'Testing & Code Quality',
+      skills: [
+        { icon: phpunitIcon, name: 'PHPUnit' },
+        { icon: jestIcon, name: 'Jest' },
+        { icon: eslintIcon, name: 'ESLint' },
+        { icon: prettierIcon, name: 'Prettier' },
       ]
     },
     {
@@ -156,15 +165,6 @@ const skillSets = [
         { icon: socketioIcon, name: 'Socket.io', softEdge: true },
         { icon: pusherIcon, name: 'Pusher', softEdge: true },
         { icon: firebaseIcon, name: 'Firebase' },
-      ]
-    },
-    {
-      title: 'Testing & Code Quality',
-      skills: [
-        { icon: phpunitIcon, name: 'PHPUnit' },
-        { icon: jestIcon, name: 'Jest' },
-        { icon: eslintIcon, name: 'ESLint' },
-        { icon: prettierIcon, name: 'Prettier' },
       ]
     },
     {
