@@ -5,13 +5,13 @@ const nativeTargets = 'input, textarea, select, [contenteditable]:not([contented
 const interactiveTargets = 'a, button, label[for], [role="button"], [role="tab"], .link';
 // Hover feedback is delegated so it also covers newly opened dialogs.
 const clickables = [':not(*)'];
-const innerStyle = { zIndex: 3000, backgroundColor: 'var(--main-primary-color)' };
+const innerStyle = { display: 'none' };
 const outerStyle = {
   zIndex: 3000,
   backgroundColor: 'transparent',
   border: '1px solid var(--main-primary-color)',
   boxSizing: 'border-box',
-  filter: 'opacity(0.55)',
+  boxShadow: '0 0 0 1px rgba(255,255,255,0.55), 0 0 2px 2px rgba(0,0,0,0.3)',
   transform: 'translate(-50%, -50%) scale(var(--cursor-ring-scale, 1))',
   transition: 'opacity 0.15s ease, width 0.12s ease, height 0.12s ease, transform 0.12s ease',
 };
@@ -31,7 +31,7 @@ export default function SiteCursor() {
 
     const hide = () => {
       nativeDrag = false;
-      root.classList.remove('has-custom-cursor');
+      root.classList.remove('has-cursor-halo');
     };
     const updateEligibility = () => {
       eligible = finePointer.matches && !reducedMotion.matches && !navigator.maxTouchPoints;
@@ -42,11 +42,11 @@ export default function SiteCursor() {
       const target = event.target;
       if (!eligible || !visualRef.current || !(target instanceof Element) ||
           (event.pointerType && event.pointerType !== 'mouse') || nativeDrag || target.closest(nativeTargets)) {
-        root.classList.remove('has-custom-cursor');
+        root.classList.remove('has-cursor-halo');
         return;
       }
       visualRef.current.dataset.interactive = Boolean(target.closest(interactiveTargets));
-      root.classList.add('has-custom-cursor');
+      root.classList.add('has-cursor-halo');
     };
     const startDrag = (event) => {
       nativeDrag = event.target instanceof Element && Boolean(event.target.closest(nativeTargets));
@@ -89,10 +89,9 @@ export default function SiteCursor() {
   return (
     <div className="site-cursor" ref={visualRef} aria-hidden="true">
       <AnimatedCursor
-        innerSize={6}
+        innerSize={0}
         outerSize={24}
         trailingSpeed={2.5}
-        innerScale={0.85}
         outerScale={0.9}
         clickables={clickables}
         showSystemCursor

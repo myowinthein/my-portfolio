@@ -34,16 +34,16 @@ afterEach(() => {
 });
 
 describe('SiteCursor', () => {
-  it('uses the native cursor until a mouse enters and restores it on blur and unmount', () => {
+  it('shows the halo only after pointer movement and hides it on blur and unmount', () => {
     const { unmount } = render(<SiteCursor />);
-    expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
     fireEvent.pointerMove(document.body);
-    expect(document.documentElement).toHaveClass('has-custom-cursor');
+    expect(document.documentElement).toHaveClass('has-cursor-halo');
     fireEvent.blur(window);
-    expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
     fireEvent.pointerMove(document.body);
     unmount();
-    expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
   });
 
   it('uses native cursors for reading, editing and image zoom, including newly mounted content', () => {
@@ -53,33 +53,33 @@ describe('SiteCursor', () => {
       <button className="portfolio-image-preview">Enlarge image</button><button>Close article</button></>);
     for (const target of [screen.getByText('Article'), screen.getByRole('textbox'), screen.getByText('Enlarge image')]) {
       fireEvent.pointerOver(target);
-      expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+      expect(document.documentElement).not.toHaveClass('has-cursor-halo');
       fireEvent.pointerOver(screen.getByText('Close article'));
-      expect(document.documentElement).toHaveClass('has-custom-cursor');
+      expect(document.documentElement).toHaveClass('has-cursor-halo');
     }
   });
 
-  it('keeps native text selection while dragging beyond the article', () => {
+  it('hides the halo while text selection is dragged beyond the article', () => {
     render(<><SiteCursor /><div className="blog-excerpt">Article</div><button>Outside</button></>);
     fireEvent.pointerDown(screen.getByText('Article'));
     fireEvent.pointerMove(screen.getByText('Outside'));
-    expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
     fireEvent.pointerUp(screen.getByText('Outside'));
-    expect(document.documentElement).toHaveClass('has-custom-cursor');
+    expect(document.documentElement).toHaveClass('has-cursor-halo');
   });
 
-  it('stops animation and restores the native cursor when motion or pointer preferences change', () => {
+  it('stops halo animation when motion or pointer preferences change', () => {
     render(<SiteCursor />);
     fireEvent.pointerMove(document.body);
     act(() => reducedMotion.change(true));
     expect(screen.queryByTestId('cursor-engine')).not.toBeInTheDocument();
-    expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
     act(() => reducedMotion.change(false));
     expect(screen.getByTestId('cursor-engine')).toBeInTheDocument();
     fireEvent.pointerMove(document.body);
     act(() => finePointer.change(false));
     expect(screen.queryByTestId('cursor-engine')).not.toBeInTheDocument();
-    expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
   });
 
   it('keeps the native cursor from the start with reduced motion or a coarse pointer', () => {
@@ -87,13 +87,13 @@ describe('SiteCursor', () => {
     const { unmount } = render(<SiteCursor />);
     fireEvent.pointerMove(document.body);
     expect(screen.queryByTestId('cursor-engine')).not.toBeInTheDocument();
-    expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
     unmount();
     reducedMotion.matches = false;
     finePointer.matches = false;
     render(<SiteCursor />);
     fireEvent.pointerMove(document.body);
     expect(screen.queryByTestId('cursor-engine')).not.toBeInTheDocument();
-    expect(document.documentElement).not.toHaveClass('has-custom-cursor');
+    expect(document.documentElement).not.toHaveClass('has-cursor-halo');
   });
 });

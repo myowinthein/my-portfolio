@@ -10,12 +10,6 @@
   }
 }
 
-html.has-custom-cursor {
-  &, * {
-    cursor: none !important;
-  }
-
-  .site-cursor {
-    visibility: visible;
-  }
+html.has-cursor-halo .site-cursor {
+  visibility: visible;
 }
