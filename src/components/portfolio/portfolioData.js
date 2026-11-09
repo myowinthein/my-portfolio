@@ -143,7 +143,7 @@ const PortfolioData = [
         'role': 'Technical Lead',
         'description': [
           `StudyMe is an international student recruitment platform connecting prospective students, universities and education agencies. Students build academic profiles, share documents and discuss study options with admissions teams. Universities search for suitable candidates and manage invitations and offers, while agencies support students throughout the process. Web and mobile apps keep profiles, conversations and recruitment activity connected.`,
-          `As Technical Lead, I owned the backend API and platform architecture supporting StudyMe’s web and mobile apps. My work covered authentication, student profiles, university search, messaging and offer workflows using Laravel and PostgreSQL, alongside the Wellspring institution catalogue through MySQL. I integrated CRM, payment and English-assessment services, including HubSpot, Stripe, RevenueCat, ELSA and VTest. AWS S3 supported document storage, while SQS handled background jobs. I also maintained staging and production delivery on AWS Elastic Beanstalk through GitHub Actions.`
+          `As Technical Lead, I owned the backend API and platform architecture supporting StudyMe’s web and mobile apps. My work covered authentication, student profiles, university search, messaging and offer workflows using Laravel and PostgreSQL, alongside the Wellspring institution catalogue through MySQL. I integrated CRM and payment services, including HubSpot, Stripe and RevenueCat. AWS S3 supported document storage, while SQS handled background jobs. I also maintained staging and production delivery on AWS Elastic Beanstalk through GitHub Actions.`
         ],
         'banner': studymeBan,
         'media': [
@@ -152,13 +152,13 @@ const PortfolioData = [
           {'type': 'image', 'url': studymeImg2},
           {'type': 'image', 'url': studymeImg3},
           {'type': 'image', 'url': studymeImg4},
+          {'type': 'image', 'url': studymeImg11},
           {'type': 'image', 'url': studymeImg5},
           {'type': 'image', 'url': studymeImg6},
           {'type': 'image', 'url': studymeImg7},
           {'type': 'image', 'url': studymeImg8},
           {'type': 'image', 'url': studymeImg9},
           {'type': 'image', 'url': studymeImg10},
-          {'type': 'image', 'url': studymeImg11},
         ],
         'preview': [
           {'platform': 'Web', 'url': 'https://portal.studyme.com/'},
