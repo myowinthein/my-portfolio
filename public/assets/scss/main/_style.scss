@@ -554,6 +554,56 @@ button:focus-visible,
   right: 27px;
 }
 
+.back-to-top {
+  position: fixed;
+  right: max(30px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 11;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(44, 177, 188, 0.28);
+  border-radius: 50%;
+  background: var(--control-background);
+  color: var(--control-text-color);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+  transition: color 180ms ease-out, background-color 180ms ease-out, border-color 180ms ease-out;
+
+  &[hidden] { display: none; }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:focus-visible {
+    background: var(--control-hover-background);
+    color: var(--main-primary-color);
+    border-color: var(--main-primary-color);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--control-hover-background);
+      color: var(--main-primary-color);
+      border-color: var(--main-primary-color);
+    }
+  }
+
+  @media (max-width: 991px) {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+}
+
+body:has([role="dialog"]) .back-to-top {
+  display: none;
+}
+
 /* [ Pages ] */
 /*================================================== */
 
