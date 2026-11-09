@@ -218,9 +218,9 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
         </button>
         <header className="portfolio-modal-header" hidden={expanded}>
           <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
-          <nav className="portfolio-header-preview open-sans-font" aria-label="Preview">
-            {modalProject.preview?.length ? (
-              modalProject.preview.map((preview) => (
+          {modalProject.preview?.length > 0 && (
+            <nav className="portfolio-header-preview open-sans-font" aria-label="Preview">
+              {modalProject.preview.map((preview) => (
                 <a
                   key={preview.url}
                   className="preview-link"
@@ -231,11 +231,9 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
                   <span className="preview-link-label">{preview.platform}</span>
                   <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
                 </a>
-              ))
-            ) : (
-              "N/A"
-            )}
-          </nav>
+              ))}
+            </nav>
+          )}
         </header>
         <div className="modal__body">
           <div className="portfolio-dialog-layout">

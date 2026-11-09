@@ -25,7 +25,8 @@ describe('PortfolioModal', () => {
     expect(screen.getByText('Acme Co')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead').closest('.modal__details')).not.toBeNull();
-    expect(screen.getAllByText('N/A')).toHaveLength(3); // industry, type, preview
+    expect(screen.getAllByText('N/A')).toHaveLength(2); // industry, type
+    expect(screen.queryByRole('navigation', { name: 'Preview' })).not.toBeInTheDocument();
     expect(screen.getByText('First paragraph.')).toBeInTheDocument();
     expect(screen.getByText('Second paragraph.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'My contribution' })).toBeInTheDocument();
