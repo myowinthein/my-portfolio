@@ -8,9 +8,27 @@ import skillSets from "./skillsData";
 import { resumeURL } from "../../config";
 
 const About = () => {
+  const jumpToSection = (id) => {
+    const heading = document.getElementById(id);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  };
+
   return (
     <section className="main-content" data-aos="fade-up">
       <div className="container">
+        <nav className="profile-jump-links open-sans-font" aria-label="Profile">
+          <button type="button" onClick={() => jumpToSection("profile-experience")}>
+            Experience
+          </button>
+          <button type="button" onClick={() => jumpToSection("profile-skills")}>
+            Technical Skills
+          </button>
+          <button type="button" onClick={() => jumpToSection("profile-education")}>
+            Education &amp; Certifications
+          </button>
+        </nav>
         <div className="row align-items-center gy-4">
           {/* Personal Info Starts */}
           <div className="col-lg-6 col-12">
@@ -51,7 +69,7 @@ const About = () => {
         {/* Experience Starts */}
         <div className="row">
           <div className="col-12">
-            <h3 className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
+            <h3 id="profile-experience" tabIndex={-1} className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
               Experience
             </h3>
           </div>
@@ -68,7 +86,7 @@ const About = () => {
         {/* Skills Starts */}
         <div className="row">
           <div className="col-12">
-            <h3 className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
+            <h3 id="profile-skills" tabIndex={-1} className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
               Technical Skills
             </h3>
           </div>
@@ -81,7 +99,7 @@ const About = () => {
         {/* Education Starts */}
         <div className="row">
           <div className="col-12">
-            <h3 className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
+            <h3 id="profile-education" tabIndex={-1} className="text-uppercase text-center custom-title profile-section-title ft-wt-600">
               Education &amp; Certifications
             </h3>
           </div>
