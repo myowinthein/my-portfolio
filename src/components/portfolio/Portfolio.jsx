@@ -48,7 +48,7 @@ const Portfolio = () => {
             </select>
             <i className="fa fa-chevron-down" aria-hidden="true"></i>
           </div>
-          <TabList className="portfolio-tab-list" data-aos="fade-up">
+          <TabList className="portfolio-tab-list" aria-label="Category" data-aos="fade-up">
             {PortfolioData.map((portfolio) => (
               <Tab key={portfolio.title} data-nyo-platform="">{portfolio.title}</Tab>
             ))}

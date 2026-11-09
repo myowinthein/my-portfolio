@@ -1,9 +1,35 @@
 .portfolio-main {
+    --project-card-background: #0B2527;
     .portfolio-category-picker {
         display: none;
     }
     .portfolio-tab-list {
-        margin-bottom: 25px !important;
+        max-width: 1200px;
+        margin: 0 auto 28px !important;
+        padding: 0 24px;
+        gap: 8px;
+
+        li {
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            margin: 0;
+            padding: 9px 14px;
+            border-radius: 24px;
+            color: var(--muted-text-color);
+            font-size: 14px;
+            line-height: 1.5;
+            text-transform: none;
+            transition: color 180ms ease-out, background-color 180ms ease-out;
+
+            &:hover { background: rgba(44, 177, 188, 0.06); }
+
+            &:hover, &.react-tabs__tab--selected { color: var(--main-primary-color); }
+
+            &.react-tabs__tab--selected { background: rgba(44, 177, 188, 0.12); }
+
+            @media (prefers-reduced-motion: reduce) { transition: none; }
+        }
     }
 
     .portfolio-category-desc {
@@ -67,6 +93,7 @@
             cursor: pointer;
             text-decoration: none;
             border-radius: 12px;
+            background: var(--project-card-background);
             overflow: hidden;
             min-width: 0;
             display: flex;
@@ -79,7 +106,6 @@
             }
 
             &:focus-visible {
-                .tab-content { border-color: var(--main-primary-color); }
                 .tab-content img { transform: scale(1.03); }
                 .project-card-cue { opacity: 1; }
                 .project-meta__product { color: var(--main-primary-color); }
@@ -87,7 +113,6 @@
 
             @media (hover: hover) and (pointer: fine) {
                 &:hover {
-                    .tab-content { border-color: var(--main-primary-color); }
                     .tab-content img { transform: scale(1.03); }
                     .project-card-cue { opacity: 1; }
                     .project-meta__product { color: var(--main-primary-color); }
@@ -96,7 +121,10 @@
         }
 
         .project-meta {
-            padding: 14px 4px 4px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            padding: 16px;
 
             &__product {
                 font-size: 16px;
@@ -108,16 +136,17 @@
                 transition: color 180ms ease-out;
             }
 
-            &__role {
+            &__type {
+                flex: 1;
                 font-size: 14px;
                 color: var(--muted-text-color);
-                margin: 0 0 2px;
+                margin: 0;
             }
 
-            &__company {
+            &__role {
                 font-size: 13px;
-                color: var(--muted-text-color);
-                margin: 0;
+                color: var(--main-primary-color);
+                margin: 8px 0 0;
             }
         }
 
@@ -127,10 +156,7 @@
             flex: none;
             position: relative;
             overflow: hidden;
-            border: 1px solid rgba(169, 187, 189, 0.2);
-            border-radius: 12px;
             background: var(--control-background);
-            transition: border-color 180ms ease-out;
 
             img {
                 @include img-size;
@@ -177,17 +203,9 @@
 }
 body.light {
     .portfolio-main {
-        &.portfolio-main .react-tabs__tab {
-            color: #3b3a3a;
-        }
-        .portfolio-tab-list li:hover,
-        .portfolio-tab-list li.react-tabs__tab--selected {
-            color: var(--main-primary-color);
-        }
+        --project-card-background: #fff;
         .project-meta {
             &__product { color: #222; }
-            &__role { color: #555; }
-            &__company { color: var(--muted-text-color); }
         }
     }
     .modal_portfolio .modal__content {
