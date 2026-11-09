@@ -101,10 +101,10 @@ const skillSets = [
     {
       title: 'Databases',
       skills: [
-        { icon: mysqlIcon, name: 'MySQL', iconScale: 1.125, darkMonochrome: true, core: true },
+        { icon: mysqlIcon, name: 'MySQL', iconScale: 1.125, core: true },
         { icon: postgresqlIcon, name: 'PostgreSQL', core: true },
         { icon: mariadbIcon, name: 'MariaDB' },
-        { icon: microsoftSQLServerIcon, name: 'Microsoft SQL Server', iconScale: 1.125, darkMonochrome: true },
+        { icon: microsoftSQLServerIcon, name: 'Microsoft SQL Server', iconScale: 1.125 },
         { icon: redisIcon, name: 'Redis' },
       ]
     },
@@ -134,16 +134,16 @@ const skillSets = [
       title: 'DevOps & Reliability',
       skills: [
         { icon: dockerIcon, name: 'Docker' },
-        { icon: githubActionsIcon, name: 'GitHub Actions', darkMonochrome: true },
+        { icon: githubActionsIcon, name: 'GitHub Actions' },
         { icon: gitlabIcon, name: 'GitLab CI/CD' },
         { icon: bugsnagIcon, name: 'Bugsnag' },
         { icon: linuxIcon, name: 'Linux' },
         { icon: nginxIcon, name: 'Nginx' },
         { icon: apacheIcon, name: 'Apache' },
         { icon: landoIcon, name: 'Lando' },
-        { icon: vercelIcon, name: 'Vercel', darkMonochrome: true },
+        { icon: vercelIcon, name: 'Vercel' },
         { icon: netlifyIcon, name: 'Netlify' },
-        { icon: herokuIcon, name: 'Heroku', darkMonochrome: true },
+        { icon: herokuIcon, name: 'Heroku' },
       ]
     },
     {
@@ -152,9 +152,9 @@ const skillSets = [
         { icon: stripeIcon, name: 'Stripe' },
         { icon: ipay88Icon, name: 'iPay88' },
         { icon: hubspotIcon, name: 'HubSpot' },
-        { icon: intercomIcon, name: 'Intercom', darkMonochrome: true },
-        { icon: socketioIcon, name: 'Socket.io', darkMonochrome: true },
-        { icon: pusherIcon, name: 'Pusher', darkMonochrome: true },
+        { icon: intercomIcon, name: 'Intercom' },
+        { icon: socketioIcon, name: 'Socket.io' },
+        { icon: pusherIcon, name: 'Pusher' },
         { icon: firebaseIcon, name: 'Firebase' },
       ]
     },

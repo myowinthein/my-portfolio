@@ -1231,9 +1231,6 @@ body.light .edu-row {
   }
 }
 
-.skill-group .skill-logo__monochrome { filter: brightness(0) invert(1); }
-body.light .skill-group .skill-logo__monochrome { filter: none; }
-
 .skill-crown-badge {
   position: absolute;
   top: -3px;
