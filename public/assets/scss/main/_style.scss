@@ -558,6 +558,36 @@ button:focus-visible,
   outline-offset: 0;
 }
 
+/* Give text-link focus indicators room around glyphs and wrapped lines. */
+.article-modal .blog-excerpt a[href],
+.article-modal .article-source a[href],
+.contact .custom-span-contact a[href],
+.recaptcha-disclaimer a[href] {
+  padding: 0.2em 0.3em;
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+
+  &:focus-visible {
+    color: var(--control-text-color);
+    background-color: var(--control-hover-background);
+    outline: 2px solid var(--main-primary-color);
+    outline-offset: 0;
+  }
+}
+
+.article-modal .article-source a[href],
+.contact .custom-span-contact a[href] {
+  display: inline-block;
+  margin-block: -0.2em;
+  margin-inline: -0.3em;
+}
+
+.recaptcha-disclaimer a[href] {
+  padding-block: 0.08em;
+  border-radius: 3px;
+}
+
 @media (min-width: 992px) {
   .header[data-keyboard-navigation="true"] ul.icon-menu li.icon-box:focus-visible {
     outline: none;
