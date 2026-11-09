@@ -46,6 +46,30 @@ describe('SiteCursor', () => {
     expect(document.documentElement).not.toHaveClass('has-cursor-halo');
   });
 
+  it('does not rewrite root classes during movement within the same cursor mode', () => {
+    render(<><SiteCursor /><button>Control</button></>);
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {});
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    try {
+      fireEvent.pointerMove(document.body);
+      expect(root).toHaveClass('has-cursor-halo');
+      observer.takeRecords();
+      fireEvent.pointerMove(document.body);
+      fireEvent.pointerOver(document.body);
+      expect(observer.takeRecords()).toHaveLength(0);
+
+      fireEvent.pointerOver(screen.getByText('Control'));
+      expect(root).not.toHaveClass('has-cursor-halo');
+      observer.takeRecords();
+      fireEvent.pointerMove(screen.getByText('Control'));
+      fireEvent.pointerOver(screen.getByText('Control'));
+      expect(observer.takeRecords()).toHaveLength(0);
+    } finally {
+      observer.disconnect();
+    }
+  });
+
   it('hides the halo over controls, text and image zoom, including newly mounted content', () => {
     const { rerender } = render(<SiteCursor />);
     fireEvent.pointerMove(document.body);

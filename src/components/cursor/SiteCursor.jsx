@@ -40,13 +40,12 @@ export default function SiteCursor() {
     };
     const updatePointer = (event) => {
       const target = event.target;
-      if (!eligible || !visualRef.current || !(target instanceof Element) ||
-          (event.pointerType && event.pointerType !== 'mouse') || nativeDrag ||
-          target.closest(`${nativeTargets}, ${interactiveTargets}`)) {
-        root.classList.remove('has-cursor-halo');
-        return;
-      }
-      root.classList.add('has-cursor-halo');
+      const showHalo = eligible && Boolean(visualRef.current) && target instanceof Element &&
+        (!event.pointerType || event.pointerType === 'mouse') && !nativeDrag &&
+        !target.closest(`${nativeTargets}, ${interactiveTargets}`);
+      // A forced toggle leaves the class attribute untouched when the state is
+      // unchanged. add/remove rewrite it on every movement, invalidating styles.
+      root.classList.toggle('has-cursor-halo', showHalo);
     };
     const startDrag = (event) => {
       nativeDrag = event.target instanceof Element && Boolean(event.target.closest(nativeTargets));
