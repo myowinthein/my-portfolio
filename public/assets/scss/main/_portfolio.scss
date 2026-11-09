@@ -80,6 +80,7 @@
 
             &:focus-visible {
                 .tab-content { border-color: var(--main-primary-color); }
+                .tab-content img { transform: scale(1.03); }
                 .project-card-cue { opacity: 1; }
                 .project-meta__product { color: var(--main-primary-color); }
             }
@@ -87,6 +88,7 @@
             @media (hover: hover) and (pointer: fine) {
                 &:hover {
                     .tab-content { border-color: var(--main-primary-color); }
+                    .tab-content img { transform: scale(1.03); }
                     .project-card-cue { opacity: 1; }
                     .project-meta__product { color: var(--main-primary-color); }
                 }
@@ -136,6 +138,7 @@
                 top: 0;
                 left: 0;
                 object-fit: cover;
+                transition: transform 200ms ease-out;
             }
         }
 
@@ -161,8 +164,11 @@
                 transition: none;
             }
 
-            .tab-content,
+            .tab-content, .tab-content img,
             .project-card-cue, .project-meta__product { transition: none; }
+
+            .project-item:hover .tab-content img,
+            .project-item:focus-visible .tab-content img { transform: none; }
         }
     }
 }
