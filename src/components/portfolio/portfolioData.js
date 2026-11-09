@@ -130,10 +130,10 @@ const PortfolioData = [
       // StudyMe
       {
         'company': 'StudyMe',
-        'industry': 'International Student Recruitment',
+        'industry': 'International Education',
         'product': 'StudyMe Portal',
         'slug': 'studyme-portal',
-        'productType': 'Multi-sided Marketplace',
+        'productType': 'Student Recruitment Platform',
         'role': 'Technical Lead',
         'description': [
           `StudyMe is an international student recruitment platform connecting prospective students, universities and education agencies. Students build academic profiles, share documents and discuss study options with admissions teams. Universities search for suitable candidates and manage invitations and offers, while agencies support students throughout the process. Web and mobile apps keep profiles, conversations and recruitment activity connected.`,
