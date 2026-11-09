@@ -671,6 +671,9 @@ button:focus-visible,
   padding: 3px 12px;
   letter-spacing: 0.03em;
   white-space: nowrap;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 
   @media (max-width: 576px) {
     padding-inline: 7px;
@@ -680,6 +683,13 @@ button:focus-visible,
 body.light .credential-item {
   color: var(--main-primary-color);
   border-color: rgba(15, 115, 124, 0.5);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-credentials .credential-item:hover {
+    background-color: rgba(44, 177, 188, 0.1);
+    border-color: var(--main-primary-color);
+  }
 }
 
 /*** About ***/
