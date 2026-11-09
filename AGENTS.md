@@ -70,6 +70,7 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 - Delete superseded screenshot media after verifying it is unused by project data, imports and other site references.
 - When switching projects, stop the former project's owned containers, development servers and mock APIs to release resources. Verify ownership before stopping a runtime, preserve project data, and keep the portfolio preview and shared services available for their active tasks.
 - For StudyMe, the supplied checkout is the user's final version before leaving the company. Current product activity is unconfirmed. The user excludes ELSA and VTest from their contribution.
+- For Wellspring, both supplied checkouts are the user's final versions before leaving. The original Laravel/Blade portal was the primary production system then. The separate Laravel API and React/TypeScript rebuild was under development and nearly complete.
 
 ## Hard Safety Rules
 

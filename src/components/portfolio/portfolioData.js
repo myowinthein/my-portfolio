@@ -43,6 +43,9 @@ import wellspringImg2 from "../../../public/assets/portfolio/wellspring/2.webp";
 import wellspringImg3 from "../../../public/assets/portfolio/wellspring/3.webp";
 import wellspringImg4 from "../../../public/assets/portfolio/wellspring/4.webp";
 import wellspringImg5 from "../../../public/assets/portfolio/wellspring/5.webp";
+import wellspringImg6 from "../../../public/assets/portfolio/wellspring/6.webp";
+import wellspringImg7 from "../../../public/assets/portfolio/wellspring/7.webp";
+import wellspringImg8 from "../../../public/assets/portfolio/wellspring/8.webp";
 
 // Tavis
 import tavisBan from "../../../public/assets/portfolio/tavis/banner.webp";
@@ -176,8 +179,8 @@ const PortfolioData = [
         'productType': 'Admissions Management Platform',
         'role': 'Technical Lead',
         'description': [
-          `Wellspring Portal is Wellspring International Education's admissions management platform, connecting partner agencies, schools, and internal staff throughout the international student enrollment journey. Agents submit and track applications to thousands of partner institutions, while staff manage agency onboarding, school relationships, enrollment confirmations, and commission processes. The original platform supported more than 15,000 users and 13,000 applications before being rebuilt as Wellspring Portal 2.0 with a modern API-driven architecture.`,
-          `I served as Technical Lead for both the original platform and the Wellspring Portal 2.0 rewrite. I maintained and enhanced the Laravel-based production system while leading the design and delivery of the next-generation platform. The rewrite introduced a decoupled Laravel API and React SPA architecture, improving maintainability, scalability, deployment automation, and developer experience while supporting complex admissions workflows, role-based permissions, and application lifecycle management.`
+          `Wellspring Portal connects education agencies, partner schools and internal teams throughout international student admissions. It brings school and programme discovery, tuition estimates, student applications, document checks and enrolment tracking into one platform, alongside agency and commission management. The original portal remained the primary production system when I left, while Wellspring Portal 2.0 was nearing completion as a separate, API-driven rebuild.`,
+          `As Technical Lead, I maintained and extended the original Laravel and Blade platform while leading its rebuild with a Laravel API and React/TypeScript frontend. My work covered admissions workflows, role-based access and the tools used to manage students, schools and partner agencies. The rebuild separated the interface from the backend, with reusable components, typed API interactions and automated deployment workflows.`
         ],
         'banner': wellspringBan,
         'media': [
@@ -186,9 +189,12 @@ const PortfolioData = [
           {'type': 'image', 'url': wellspringImg3},
           {'type': 'image', 'url': wellspringImg4},
           {'type': 'image', 'url': wellspringImg5},
+          {'type': 'image', 'url': wellspringImg6},
+          {'type': 'image', 'url': wellspringImg7},
+          {'type': 'image', 'url': wellspringImg8},
         ],
         'preview': [
-          {"platform": "Web", "url": "https://www.wellspringinternational.com/"}
+          {"platform": "Web", "url": "https://portal.wellspringinternational.com/"}
         ],
       },
 
