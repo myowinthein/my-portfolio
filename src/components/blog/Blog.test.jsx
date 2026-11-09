@@ -39,6 +39,7 @@ describe('Blog', () => {
     expect(screen.getByText('Post Two')).toBeInTheDocument();
     expect(screen.getByText('Preview one')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Medium' })).toBeInTheDocument();
   });
 
   it('reveals the remaining articles and keeps them available after closing a dialog', async () => {
@@ -52,10 +53,12 @@ describe('Blog', () => {
 
     expect(screen.getAllByRole('article')).toHaveLength(6);
     expect(screen.queryByRole('button', { name: 'Post 7' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Medium' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Load more' }));
     expect(screen.getAllByRole('article')).toHaveLength(10);
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Post 7' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Medium' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Post 10' }));
     expect(state.handleBlogsData).toHaveBeenCalledWith('post-10');

@@ -52,6 +52,22 @@ const Blog = () => {
     if (!isOpen || !excerptRef.current) return;
     stripTrackingImages(excerptRef.current);
   }, [isOpen, singleData]);
+  const hasMoreArticles = visibleArticles.length < blogsData.length;
+  const mediumLink = (
+    <p className="writing-footer">
+      Explore more posts on&nbsp;
+      <a
+        className="preview-link"
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        href={mediumURL}
+      >
+        Medium<i className="fa fa-external-link-alt" aria-hidden="true"></i>
+      </a>
+      .
+    </p>
+  );
+
   return (
     <>
       {isLoading ? (
@@ -114,28 +130,20 @@ const Blog = () => {
               </article>
             </div>
           ))}
-          {!showAll && blogsData.length > 6 && (
+          {hasMoreArticles && (
             <div className="col-12 justify-content-center">
               <button type="button" className="writing-load-more" onClick={showRemainingArticles}>
                 Load more
               </button>
             </div>
           )}
+          {!hasMoreArticles && (
+            <div className="col-12 writing-more mb-30">{mediumLink}</div>
+          )}
         </div>
       )}
 
-      <p className="writing-footer">
-        Explore more posts on&nbsp;
-        <a
-          className="preview-link"
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          href={mediumURL}
-        >
-          Medium
-        </a>
-        .
-      </p>
+      {(isLoading || hasError || blogsData.length === 0) && mediumLink}
 
       <Modal
         isOpen={isOpen}

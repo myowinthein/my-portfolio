@@ -1415,6 +1415,26 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   line-height: 1.6;
 }
 
+.blog .writing-footer .fa-external-link-alt {
+  margin-left: 6px;
+  font-size: 10px;
+}
+
+.blog .writing-more {
+  align-items: center;
+  justify-content: center;
+
+  .writing-footer {
+    margin: 0;
+    padding: 32px 24px;
+  }
+
+  @media (min-width: 1200px) {
+    flex: 1 0 33.333333%;
+    width: auto;
+  }
+}
+
 .blog .main-content {
   padding-bottom: 85px;
 }
