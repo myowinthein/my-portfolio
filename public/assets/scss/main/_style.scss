@@ -1294,48 +1294,14 @@ body.light .skill-group {
   border-color: rgba(44, 177, 188, 0.18);
 }
 
-/* Experience toggle */
+/* Expandable content controls */
 
 .exp-toggle-area {
   text-align: center;
   padding: 10px 0 0;
 }
 
-.exp-toggle-btn {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 20px;
-  color: #bcc8ca;
-  font-size: 13px;
-  min-height: 44px;
-  padding: 10px 20px;
-  cursor: pointer;
-  transition: 0.25s;
-
-  i {
-    margin-right: 6px;
-    font-size: 11px;
-  }
-
-  &:hover {
-    border-color: var(--main-primary-color);
-    color: var(--main-primary-color);
-  }
-}
-
-body.light .exp-toggle-btn {
-  border-color: rgba(0, 0, 0, 0.18);
-  color: #5f6b6d;
-
-  &:hover {
-    border-color: var(--main-primary-color);
-    color: var(--main-primary-color);
-  }
-}
-
-
-.about .experience-timeline .exp-toggle-btn,
-.technical-skills .exp-toggle-btn,
+.exp-toggle-btn,
 .writing-load-more {
   display: inline-flex;
   align-items: center;
@@ -1368,8 +1334,7 @@ body.light .exp-toggle-btn {
   @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
-body.light .about .experience-timeline .exp-toggle-btn,
-body.light .technical-skills .exp-toggle-btn,
+body.light .exp-toggle-btn,
 body.light .writing-load-more {
   border-color: rgba(0, 0, 0, 0.18);
 
