@@ -767,6 +767,9 @@ body.light .about hr.separator {
   border-radius: 12px;
   border: 1px solid rgba(44, 177, 188, 0.12);
   background: rgba(44, 177, 188, 0.04);
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 
   dt {
     order: 1;
@@ -789,6 +792,18 @@ body.light .about hr.separator {
     min-height: 132px;
     padding: 20px;
     .stat-number { font-size: 36px; }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .about .box-stats:hover {
+    background-color: rgba(44, 177, 188, 0.08);
+    border-color: rgba(44, 177, 188, 0.22);
+  }
+
+  body.light .about .box-stats:hover {
+    background-color: rgba(15, 115, 124, 0.08);
+    border-color: rgba(15, 115, 124, 0.28);
   }
 }
 
