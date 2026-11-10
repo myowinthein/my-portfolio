@@ -28,7 +28,7 @@ const About = () => {
               {/* End personal info */}
 
               <div className="col-12 mt-1">
-                <a className="button" href={resumeURL} target="_blank" rel="noreferrer">
+                <a className="button" href={resumeURL} rel="noopener noreferrer">
                   <span className="button-text">View Resume</span>
                   <span className="button-icon fa fa-arrow-up-right-from-square" aria-hidden="true"></span>
                 </a>

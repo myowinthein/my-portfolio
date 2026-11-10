@@ -94,6 +94,8 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 
 ## Rules
 
+- Follow [.github/links.md](.github/links.md) when editing references, documentation or interface links.
+
 Read and follow these existing project rule files before work:
 
 - `.claude/rules/git.md`

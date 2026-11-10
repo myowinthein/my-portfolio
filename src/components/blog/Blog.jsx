@@ -18,6 +18,28 @@ const stripTrackingImages = (node) => {
   });
 };
 
+const feedLinkHrefs = new WeakMap();
+const prepareArticleLinks = (node, articleUrl) => {
+  if (!node) return;
+  node.querySelectorAll('a[href]').forEach((link) => {
+    link.removeAttribute('target');
+    const href = feedLinkHrefs.get(link) ?? link.getAttribute('href');
+    feedLinkHrefs.set(link, href);
+    if (!href || href.startsWith('#')) return;
+    try {
+      const url = new URL(href, articleUrl);
+      if (!['http:', 'https:'].includes(url.protocol)) return;
+      link.href = url.href;
+      if (url.origin !== window.location.origin && link.textContent.trim() && !link.querySelector('.article-external-icon')) {
+        const icon = document.createElement('i');
+        icon.className = 'article-external-icon fa fa-arrow-up-right-from-square';
+        icon.setAttribute('aria-hidden', 'true');
+        link.append(' ', icon);
+      }
+    } catch { /* An invalid feed URL is not a verified reference. */ }
+  });
+};
+
 const Blog = () => {
   const { singleData, isOpen, setIsOpen, blogsData, isLoading, hasError, retryBlogs, handleBlogsData } = useData();
   const { visible: visibleArticles, showAll, toggle: showRemainingArticles } = useExpandableList(blogsData, 6);
@@ -44,12 +66,16 @@ const Blog = () => {
   // covers later content changes (switching posts) on an already-mounted node.
   const setExcerptRef = (node) => {
     excerptRef.current = node;
-    if (isOpen) stripTrackingImages(node);
+    if (isOpen) {
+      stripTrackingImages(node);
+      prepareArticleLinks(node, singleData?.link);
+    }
   };
 
   useEffect(() => {
     if (!isOpen || !excerptRef.current) return;
     stripTrackingImages(excerptRef.current);
+    prepareArticleLinks(excerptRef.current, singleData?.link);
   }, [isOpen, singleData]);
   const hasMoreArticles = visibleArticles.length < blogsData.length;
   const mediumLink = (
@@ -57,11 +83,10 @@ const Blog = () => {
       Explore more posts on&nbsp;
       <a
         className="preview-link"
-        target="_blank"
         rel="noopener noreferrer nofollow"
         href={mediumURL}
       >
-        Medium<i className="fa fa-external-link-alt" aria-hidden="true"></i>
+        Medium<i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
       </a>
       .
     </p>
@@ -190,11 +215,10 @@ const Blog = () => {
                   <p className="article-source">
                     <a
                       className="preview-link"
-                      target="_blank"
                       rel="noopener noreferrer nofollow"
                       href={singleData?.link}
                     >
-                      Read on Medium<i className="fa fa-external-link-alt" aria-hidden="true"></i>
+                      Read on Medium<i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
                     </a>
                   </p>
                 </div>

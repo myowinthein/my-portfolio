@@ -241,9 +241,9 @@ const Contact = () => {
             </div>
             <p className="recaptcha-disclaimer open-sans-font">
               This site is protected by reCAPTCHA and the Google{" "}
-              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</a>
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy <i className="fa fa-arrow-up-right-from-square" aria-hidden="true" /> <small>(opens in new tab)</small></a>
               {" "}and{" "}
-              <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer nofollow">Terms of Service</a>
+              <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer nofollow">Terms of Service <i className="fa fa-arrow-up-right-from-square" aria-hidden="true" /> <small>(opens in new tab)</small></a>
               {" "}apply.
             </p>
           </div>

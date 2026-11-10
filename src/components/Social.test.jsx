@@ -20,10 +20,10 @@ describe('Social', () => {
     });
   });
 
-  it('opens links in a new tab safely', () => {
+  it('keeps ordinary social navigation in the current tab', () => {
     render(<Social />);
     screen.getAllByRole('link').forEach((link) => {
-      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).not.toHaveAttribute('target');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     });
   });

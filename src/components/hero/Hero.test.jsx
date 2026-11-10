@@ -28,7 +28,7 @@ describe('Hero', () => {
     render(<Hero />);
     const resume = screen.getByRole('link', { name: 'View Resume' });
     expect(resume).toHaveAttribute('href', resumeURL);
-    expect(resume.querySelector('.fa-external-link')).toHaveAttribute('aria-hidden', 'true');
+    expect(resume.querySelector('.fa-arrow-up-right-from-square')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText(summary[0])).toHaveClass('hero-intro');
   });
 });

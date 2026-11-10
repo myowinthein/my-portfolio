@@ -76,7 +76,6 @@ const Education = () => {
             <a
               className="cert-verify-link open-sans-font"
               href={val.link}
-              target="_blank"
               rel="noopener noreferrer nofollow"
             >
               Verify Certificate

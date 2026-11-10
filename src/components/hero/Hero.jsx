@@ -34,9 +34,9 @@ const Hero = () => {
           {summary.map((description, i) => (
             <p className={`open-sans-font${i === 0 ? " hero-intro" : ""}`} key={i}>{description}</p>
           ))}
-          <a className="button" href={resumeURL} target="_blank" rel="noreferrer">
+          <a className="button" href={resumeURL} rel="noopener noreferrer">
             <span className="button-text">View Resume</span>
-            <span className="button-icon fa fa-external-link" aria-hidden="true"></span>
+            <span className="button-icon fa fa-arrow-up-right-from-square" aria-hidden="true"></span>
           </a>
         </div>
       </div>

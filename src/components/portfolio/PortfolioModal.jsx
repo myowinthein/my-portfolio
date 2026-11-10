@@ -224,7 +224,6 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
                 <a
                   key={preview.url}
                   className="preview-link"
-                  target="_blank"
                   rel="noopener noreferrer nofollow"
                   href={preview.url}
                 >

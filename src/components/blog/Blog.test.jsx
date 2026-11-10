@@ -221,4 +221,23 @@ describe('Blog', () => {
     expect(document.querySelector('script')).toBeNull();
     expect(document.querySelector('img[src="x.png"]')).not.toHaveAttribute('onerror');
   });
+  it('keeps feed references in the current tab and resolves them against the source article', () => {
+    useData.mockReturnValue({
+      ...baseState,
+      isOpen: true,
+      singleData: {
+        title: 'My Post',
+        link: 'https://medium.com/@writer/article',
+        description: '<p>Read <a href="/guide" target="_blank">the guide</a>, <a href="#part">this section</a> or <a href="mailto:writer@example.com">email the writer</a>.</p>',
+      },
+    });
+    render(<Blog />);
+    const guide = screen.getByRole('link', { name: 'the guide' });
+    expect(guide).toHaveAttribute('href', 'https://medium.com/guide');
+    expect(guide).not.toHaveAttribute('target');
+    expect(guide.querySelector('.article-external-icon')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: 'this section' }).querySelector('i')).toBeNull();
+    expect(screen.getByRole('link', { name: 'email the writer' }).querySelector('i')).toBeNull();
+  });
+
 });
