@@ -146,7 +146,7 @@ const PortfolioData = [
         'role': 'Technical Lead',
         'description': [
           `StudyMe is an international student recruitment platform connecting prospective students, universities and education agencies. Students build academic profiles, share documents and discuss study options with admissions teams. Universities search for suitable candidates and manage invitations and offers, while agencies support students throughout the process. Web and mobile apps keep profiles, conversations and recruitment activity connected.`,
-          `As Technical Lead, I owned the backend API and platform architecture supporting StudyMe’s web and mobile apps. My work covered authentication, student profiles, university search, messaging and offer workflows using Laravel and PostgreSQL, alongside the Wellspring institution catalogue through MySQL. I integrated CRM and payment services, including HubSpot, Stripe and RevenueCat. AWS S3 supported document storage, while SQS handled background jobs. I also maintained staging and production delivery on AWS Elastic Beanstalk through GitHub Actions.`
+          `As Technical Lead, I refactored StudyMe’s backend into a versioned Laravel API serving its web and mobile apps, introducing service and repository layers and consistent authorization. I developed recruitment workflows, integrated CRM and subscription services, and improved performance through query optimization, Redis caching and SQS workers. I also addressed SMS fraud and fake-email signups through carrier checks, rate limits and email validation. My ownership extended to AWS operations, where I automated releases through GitHub Actions, secured access with IAM roles and OIDC, and established application and infrastructure monitoring.`
         ],
         'banner': studymeBan,
         'media': [
@@ -180,7 +180,7 @@ const PortfolioData = [
         'role': 'Technical Lead',
         'description': [
           `Wellspring Portal connects education agencies, partner schools and internal teams throughout international student admissions. It brings school and programme discovery, tuition estimates, student applications, document checks and enrolment tracking into one platform, alongside agency and commission management. The original portal remained the primary production system when I left, while Wellspring Portal 2.0 was nearing completion as a separate, API-driven rebuild.`,
-          `As Technical Lead, I maintained and extended the original Laravel and Blade platform while leading its rebuild with a Laravel API and React/TypeScript frontend. My work covered admissions workflows, role-based access and the tools used to manage students, schools and partner agencies. The rebuild separated the interface from the backend, with reusable components, typed API interactions and automated deployment workflows.`
+          `As Technical Lead, I initiated Wellspring’s rebuild, defining a Laravel API and React/TypeScript architecture while maintaining the original production portal. I guided seven developers through implementation and QA, shaping admissions workflows, role-based access and reusable frontend components. I also provisioned AWS infrastructure and automated staging and production deployments through GitHub Actions, with the API on EC2 and the frontend on S3 and CloudFront. My database work included an RDS read replica and read-only data sharing with StudyMe across AWS accounts and regions.`
         ],
         'banner': wellspringBan,
         'media': [
