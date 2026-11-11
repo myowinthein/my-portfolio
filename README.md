@@ -14,10 +14,10 @@ Built with Next.js, React, and SCSS, based on the Tunis template by ib-themes.
 
 ## Contributing
 
-This is my personal portfolio. Issues and pull requests are not expected.
+This is my personal portfolio of full-stack engineering work. Issues and pull requests are not expected.
 
 ## License
 
-© Myo Win Thein. All rights reserved. No project-wide reuse license is provided.
+All rights reserved. No project-wide reuse license is provided. © Myo Win Thein.
 
 <!-- last-reviewed: 22df05f184fc0b73262e43e6b854e497dbdab5b3 -->
