@@ -1,10 +1,11 @@
 import Head from "next/head";
-import { position, metaTitle, metaDescription, metaImage, siteURL, firstName, lastName, linkedinURL, githubURL, mediumURL } from "../config";
+import { position, metaTitle, metaDescription, metaImage, siteURL, firstName, lastName, nickname, linkedinURL, githubURL, mediumURL } from "../config";
 
 const personSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Person",
   "name": `${firstName} ${lastName}`,
+  "alternateName": nickname,
   "jobTitle": position,
   "url": siteURL,
   "sameAs": [linkedinURL, githubURL, mediumURL],

@@ -13,7 +13,7 @@ import Social from "../components/Social";
 import Contact from "../components/Contact";
 import Blog from "../components/blog/Blog";
 import SwitchDark from "../components/switch/SwitchDark";
-import { firstName, lastName, menuLabels } from "../config";
+import { seoName, menuLabels } from "../config";
 
 const Nyo = dynamic(() => import("../components/nyo/Nyo"), { ssr: false });
 
@@ -58,7 +58,7 @@ const HomeDark = () => {
   };
   return (
     <Wrapper>
-      <SEO pageTitle={`${firstName} ${lastName}`} />
+      <SEO pageTitle={seoName} />
 
       <div className="yellow">
         <SwitchDark />

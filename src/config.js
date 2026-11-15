@@ -4,6 +4,8 @@ import PortfolioData from "./components/portfolio/portfolioData";
 // personal information
 export const firstName = 'Myo Win';
 export const lastName = 'Thein';
+export const nickname = 'Martin';
+export const seoName = `${firstName} ${lastName} (${nickname})`;
 export const careerSince = 2013;
 export const workPreference = 'Remote / Hybrid';
 export const focus = 'Backend, Cloud & System Architecture';
@@ -49,7 +51,7 @@ export const summary = [
 ];
 
 // meta
-export const metaTitle = `${firstName} ${lastName}, ${position}`
+export const metaTitle = `${seoName}, ${position}`
 export const metaDescription = summary[0];
 export const metaImage = `${siteURL}/assets/img/hero/meta.jpeg`
 
