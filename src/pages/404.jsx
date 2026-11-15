@@ -1,7 +1,6 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import image404 from "../../public/assets/img/404.jpg";
 import SEO from "../components/Seo";
 
 const Nyo = dynamic(() => import("../components/nyo/Nyo"), { ssr: false });
@@ -11,16 +10,14 @@ const NotFound = () => {
     <>
     <SEO pageTitle="Page Not Found" description="The page you are looking for could not be found." noindex />
     <Nyo lost />
-    <div className="error_page">
-      <div
-        className="hero bg-image"
-        style={{
-          backgroundImage: `url(${image404.src})`,
-        }}
-      >
+    <main className="error_page">
+      <div className="hero">
         <div className="content">
+          <div className="error-code" data-aos="fade-up" data-aos-duration="1200">
+            404
+          </div>
           <h1 data-aos="fade-up" data-aos-duration="1200">
-            404!
+            Page not found
           </h1>
           <p data-aos="fade-up" data-aos-duration="1200" data-aos-delay="50">
             The page you are looking for could not be found.
@@ -33,13 +30,13 @@ const NotFound = () => {
             data-aos-duration="1200"
             data-aos-delay="100"
           >
-            BACK TO HOME
+            <span className="button-text">BACK TO HOME</span>
+            <span className="button-icon fa fa-arrow-right" aria-hidden="true" />
           </Link>
-          {/* End purchase_button */}
         </div>
       </div>
       {/* End .hero */}
-    </div>
+    </main>
     </>
   );
 };
