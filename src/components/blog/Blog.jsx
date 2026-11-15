@@ -3,6 +3,7 @@ import Modal from "react-modal";
 import { mediumURL } from "../../config";
 import useData from "../../hooks/useData";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
+import useReducedMotion from "../../hooks/useReducedMotion";
 import useExpandableList from "../../hooks/useExpandableList";
 import Image from "next/image";
 import { sanitizeHtml } from "../../../utils/sanitizeHtml";
@@ -41,6 +42,7 @@ const prepareArticleLinks = (node, articleUrl) => {
 };
 
 const Blog = () => {
+  const reducedMotion = useReducedMotion();
   const { singleData, isOpen, setIsOpen, blogsData, isLoading, hasError, retryBlogs, handleBlogsData } = useData();
   const { visible: visibleArticles, showAll, toggle: showRemainingArticles } = useExpandableList(blogsData, 6);
   const firstAdditionalArticleRef = useRef(null);
@@ -181,7 +183,7 @@ const Blog = () => {
         preventScroll
         className="custom-modal dark article-modal"
         overlayClassName="custom-overlay dark"
-        closeTimeoutMS={300}
+        closeTimeoutMS={reducedMotion ? 0 : 300}
       >
         <div>
           <button

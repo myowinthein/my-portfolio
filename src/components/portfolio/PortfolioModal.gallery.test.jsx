@@ -26,12 +26,56 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
   slider.goTo.mockReset();
   slider.renderIndex = null;
 });
 
 describe('project gallery interactions', () => {
+  it('leaves videos paused with reduced motion, including metadata arrival and slide changes', () => {
+    vi.useFakeTimers();
+    const media = Object.assign(new EventTarget(), { matches: true });
+    vi.stubGlobal('matchMedia', vi.fn(() => media));
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+    render(<PortfolioModal modalProject={project} setGetModal={vi.fn()} />);
+    const first = document.querySelector('video');
+    fireEvent.loadedMetadata(first);
+    act(() => vi.advanceTimersByTime(650));
+    expect(play).not.toHaveBeenCalled();
+
+    // Visitors can still deliberately start a video with its native controls.
+    first.play();
+    fireEvent.play(first);
+    play.mockClear();
+    act(() => slider.props.onTransitionStart());
+    act(() => slider.props.onTransitionEnd({ currentIndex: 1 }));
+    fireEvent.loadedMetadata(document.querySelectorAll('video')[1]);
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it('pauses playback and cancels its pending retry when reduced motion is enabled live', () => {
+    vi.useFakeTimers();
+    const media = Object.assign(new EventTarget(), { matches: false });
+    const remove = vi.spyOn(media, 'removeEventListener');
+    vi.stubGlobal('matchMedia', vi.fn(() => media));
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause');
+    const { unmount } = render(<PortfolioModal modalProject={project} setGetModal={vi.fn()} />);
+    expect(play).toHaveBeenCalled();
+    play.mockClear();
+    pause.mockClear();
+    act(() => {
+      media.matches = true;
+      media.dispatchEvent(new Event('change'));
+    });
+    expect(pause).toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(650));
+    expect(play).not.toHaveBeenCalled();
+    unmount();
+    expect(remove).toHaveBeenCalledWith('change', expect.any(Function));
+  });
+
   it('pauses outgoing audio at transition start and starts only the incoming video, muted, at the end', () => {
     vi.useFakeTimers();
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play');

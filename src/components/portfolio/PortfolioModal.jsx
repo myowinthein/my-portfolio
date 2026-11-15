@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import AwesomeSlider from '@rcaferati/react-awesome-slider';
 
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
+import useReducedMotion from '../../hooks/useReducedMotion';
 import GalleryImage from './GalleryImage';
 
 const FOCUSABLE = 'button, [href], input, video[controls], [tabindex]:not([tabindex="-1"])';
@@ -17,6 +18,7 @@ const DetailField = ({ iconClass, label, children }) => (
 );
 
 const PortfolioModal = ({ modalProject, setGetModal }) => {
+  const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
@@ -56,7 +58,7 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
       video.muted = true;
     }
 
-    if (saved?.paused) return;
+    if (saved?.paused || reducedMotion) return;
     video.play().catch(() => {});
     if (isFirstPlayback.current) {
       isFirstPlayback.current = false;
@@ -71,7 +73,7 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
         }
       }, 600);
     }
-  }, []);
+  }, [reducedMotion]);
 
   const trackVideo = useCallback((event, index) => {
     if (!transitionInProgress.current && index === activeIndex) {
@@ -173,9 +175,13 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
 
   useEffect(() => {
     if (transitioning) return;
+    if (reducedMotion) {
+      pauseVideos();
+      return;
+    }
     restoreVideo(activeIndex);
     return () => clearTimeout(playbackTimer.current);
-  }, [activeIndex, transitioning, restoreVideo]);
+  }, [activeIndex, transitioning, restoreVideo, reducedMotion, pauseVideos]);
 
   useEffect(() => pauseVideos, [pauseVideos]);
 

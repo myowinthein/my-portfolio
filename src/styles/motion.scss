@@ -1,0 +1,19 @@
+// Keep these overrides after vendor styles, including AOS's attribute durations.
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  // Reveal content immediately, including newly mounted tabs and offscreen text.
+  // Short durations alone leave AOS elements hidden until its scroll handler runs.
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+}
