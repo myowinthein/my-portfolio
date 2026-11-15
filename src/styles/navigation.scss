@@ -18,14 +18,16 @@
 
     span {
       z-index: 0;
-      outline: 2px solid var(--on-primary-color);
-      outline-offset: -4px;
+      outline: none;
     }
 
     i { z-index: 1; }
 
     @media (forced-colors: active) {
-      span { outline-color: Highlight; }
+      span {
+        outline: 2px solid Highlight;
+        outline-offset: 0;
+      }
     }
   }
 
