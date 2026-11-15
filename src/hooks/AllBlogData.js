@@ -1,5 +1,8 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { parseISO, format } from "date-fns";
+import { WRITING_CACHE_SECONDS } from '../../utils/writing-cache';
+
+const REFRESH_CHECK_MS = 60 * 1000;
 
 const useAllBlogData = () => {
   const [blogsData, setBlogsData] = useState([]);
@@ -9,11 +12,15 @@ const useAllBlogData = () => {
 
   const [hasError, setHasError] = useState(false);
   const [requestVersion, setRequestVersion] = useState(0);
+  const hasLoadedRef = useRef(false);
+  const inFlightRef = useRef(false);
+  const nextRefreshAtRef = useRef(0);
   const retryBlogs = useCallback(() => setRequestVersion((version) => version + 1), []);
 
   useEffect(() => {
     const controller = new AbortController();
-    setIsLoading(true);
+    inFlightRef.current = true;
+    if (!hasLoadedRef.current) setIsLoading(true);
     setHasError(false);
 
     const loadFeed = async () => {
@@ -48,19 +55,50 @@ const useAllBlogData = () => {
             preview: Array.from(openingText || plainText).slice(0, 200).join(''),
           };
         });
-        if (!controller.signal.aborted) setBlogsData(items);
+        if (!controller.signal.aborted) {
+          setBlogsData(items);
+          hasLoadedRef.current = true;
+          const now = Date.now();
+          const maximumExpiry = now + WRITING_CACHE_SECONDS * 1000;
+          const expiresAt = Number.isFinite(data.expiresAt) ? data.expiresAt : maximumExpiry;
+          // Honor CDN response age, but back off briefly for stale fallback data.
+          nextRefreshAtRef.current = Math.max(now + REFRESH_CHECK_MS, Math.min(expiresAt, maximumExpiry));
+        }
       } catch (error) {
         if (controller.signal.aborted || error.name === 'AbortError') return;
         console.error('Blog fetch failed:', error);
-        setHasError(true);
+        nextRefreshAtRef.current = Date.now() + REFRESH_CHECK_MS;
+        if (!hasLoadedRef.current) setHasError(true);
       } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
+        if (!controller.signal.aborted) {
+          inFlightRef.current = false;
+          setIsLoading(false);
+        }
       }
     };
 
     loadFeed();
     return () => controller.abort();
   }, [requestVersion]);
+
+  useEffect(() => {
+    const refreshIfStale = () => {
+      if (document.visibilityState === 'hidden' || inFlightRef.current || Date.now() < nextRefreshAtRef.current) return;
+      // Reserve the refresh before React renders so simultaneous return events share it.
+      inFlightRef.current = true;
+      retryBlogs();
+    };
+    const interval = window.setInterval(refreshIfStale, REFRESH_CHECK_MS);
+    window.addEventListener('focus', refreshIfStale);
+    window.addEventListener('online', refreshIfStale);
+    document.addEventListener('visibilitychange', refreshIfStale);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshIfStale);
+      window.removeEventListener('online', refreshIfStale);
+      document.removeEventListener('visibilitychange', refreshIfStale);
+    };
+  }, [retryBlogs]);
 
   const handleBlogsData = useCallback((id) => {
     const find = blogsData.find((item) => item.id === id);

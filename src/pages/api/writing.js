@@ -1,8 +1,10 @@
 import Parser from 'rss-parser';
 import { mediumFeedURL } from '../../config';
+import {
+  WRITING_CACHE_SECONDS as CACHE_SECONDS,
+  WRITING_STALE_SECONDS as STALE_SECONDS,
+} from '../../../utils/writing-cache';
 
-const CACHE_SECONDS = 30 * 60;
-const STALE_SECONDS = 24 * 60 * 60;
 const parser = new Parser();
 
 let cachedFeed = null;
@@ -29,8 +31,8 @@ async function refreshFeed() {
     description: item['content:encoded'] || item.content || '',
   }));
 
-  cachedFeed = { items };
   cacheExpiresAt = Date.now() + CACHE_SECONDS * 1000;
+  cachedFeed = { items, expiresAt: cacheExpiresAt };
 }
 
 export default async function handler(req, res) {
@@ -51,9 +53,11 @@ export default async function handler(req, res) {
       await pendingRefresh;
     }
 
+    // Reusing memory-cached data must not restart its freshness at the CDN.
+    const remainingSeconds = Math.max(0, Math.floor((cacheExpiresAt - Date.now()) / 1000));
     res.setHeader(
       'Cache-Control',
-      `public, max-age=0, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=300, stale-if-error=${STALE_SECONDS}`,
+      `public, max-age=0, s-maxage=${remainingSeconds}, stale-while-revalidate=300, stale-if-error=${STALE_SECONDS}`,
     );
     return res.status(200).json(cachedFeed);
   } catch (error) {

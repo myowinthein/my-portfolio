@@ -9,6 +9,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -263,5 +265,115 @@ describe('useAllBlogData', () => {
 
     expect(result.current.isOpen).toBe(true);
     expect(result.current.singleData.title).toBe('Selectable');
+  });
+});
+
+describe('feed freshness', () => {
+  const feed = (id, expiresAt) => jsonResponse({
+    items: [{ guid: id, title: id, description: '<p>Article</p>' }],
+    ...(expiresAt === undefined ? {} : { expiresAt }),
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-06T00:00:00Z'));
+  });
+
+  it('keeps fresh data on focus and shares one stale refresh across return events', async () => {
+    fetch.mockResolvedValueOnce(feed('old'));
+    let finishRefresh;
+    fetch.mockReturnValueOnce(new Promise(resolve => { finishRefresh = resolve; }));
+    const { result } = renderHook(() => useAllBlogData());
+    await act(async () => {});
+
+    act(() => window.dispatchEvent(new Event('focus')));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(Date.now() + 30 * 60 * 1000);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.blogsData[0].id).toBe('old');
+
+    await act(async () => { finishRefresh(feed('new')); });
+    expect(result.current.blogsData[0].id).toBe('new');
+  });
+
+  it.each([
+    ['a nearly expired CDN response', 5 * 60 * 1000, 5 * 60 * 1000],
+    ['a stale CDN response', -1000, 60 * 1000],
+    ['an excessively distant expiry', 2 * 60 * 60 * 1000, 30 * 60 * 1000],
+  ])('schedules a bounded refresh for %s', async (_, expiresIn, refreshIn) => {
+    fetch.mockResolvedValueOnce(feed('old', Date.now() + expiresIn));
+    fetch.mockResolvedValueOnce(feed('new'));
+    const { result } = renderHook(() => useAllBlogData());
+    await act(async () => {});
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(refreshIn - 1); });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(result.current.blogsData[0].id).toBe('new');
+  });
+
+  it('defers hidden-page refresh until the page becomes visible', async () => {
+    fetch.mockResolvedValueOnce(feed('old'));
+    fetch.mockResolvedValueOnce(feed('new'));
+    const { result } = renderHook(() => useAllBlogData());
+    await act(async () => {});
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000); });
+    act(() => window.dispatchEvent(new Event('focus')));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    visibility.mockReturnValue('visible');
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(result.current.blogsData[0].id).toBe('new');
+  });
+
+  it('keeps articles and an open dialog during a failed refresh, with a retry cooldown', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetch.mockResolvedValueOnce(feed('old'));
+    fetch.mockRejectedValueOnce(new Error('Offline'));
+    fetch.mockResolvedValueOnce(feed('new'));
+    const { result } = renderHook(() => useAllBlogData());
+    await act(async () => {});
+    act(() => result.current.handleBlogsData('old'));
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000); });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(result.current.blogsData[0].id).toBe('old');
+    expect(result.current.hasError).toBe(false);
+    expect(result.current.isLoading).toBe(false);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(fetch).toHaveBeenCalledTimes(2);
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(60 * 1000); });
+    expect(result.current.blogsData[0].id).toBe('new');
+    expect(result.current.isOpen).toBe(true);
+    expect(result.current.singleData.id).toBe('old');
+  });
+
+  it('removes refresh timers and listeners on unmount', async () => {
+    fetch.mockResolvedValueOnce(feed('old'));
+    const { unmount } = renderHook(() => useAllBlogData());
+    await act(async () => {});
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+
+    vi.setSystemTime(Date.now() + 30 * 60 * 1000);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+      window.dispatchEvent(new Event('online'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

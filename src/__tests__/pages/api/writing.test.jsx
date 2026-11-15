@@ -67,7 +67,7 @@ describe('/api/writing', () => {
       pubDate: '2026-03-05T12:00:00.000Z',
       categories: ['Backend', 'AWS'],
       description: '<p>Hello &amp; welcome</p><img src="https://example.com/cover.png">',
-    }] });
+    }], expiresAt: now + 30 * 60 * 1000 });
     expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', expect.stringContaining('s-maxage=1800'));
     expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', expect.stringContaining('stale-if-error=86400'));
   });
@@ -103,6 +103,35 @@ describe('/api/writing', () => {
     now += 1;
     await handler({ method: 'GET' }, response());
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives the CDN only the remaining freshness of a cached feed', async () => {
+    const first = response();
+    await handler({ method: 'GET' }, first);
+    const expiresAt = now + 30 * 60 * 1000;
+    expect(first.json.mock.calls[0][0].expiresAt).toBe(expiresAt);
+
+    now += 1799 * 1000;
+    const nearlyExpired = response();
+    await handler({ method: 'GET' }, nearlyExpired);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(nearlyExpired.setHeader).toHaveBeenLastCalledWith(
+      'Cache-Control', expect.stringContaining('s-maxage=1,'),
+    );
+    expect(nearlyExpired.json.mock.calls[0][0].expiresAt).toBe(expiresAt);
+
+    now += 999;
+    const fractionalSecond = response();
+    await handler({ method: 'GET' }, fractionalSecond);
+    expect(fractionalSecond.setHeader).toHaveBeenLastCalledWith(
+      'Cache-Control', expect.stringContaining('s-maxage=0,'),
+    );
+
+    now += 1;
+    const refreshed = response();
+    await handler({ method: 'GET' }, refreshed);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(refreshed.json.mock.calls[0][0].expiresAt).toBe(now + 30 * 60 * 1000);
   });
 
   it('shares a single refresh between concurrent requests', async () => {
