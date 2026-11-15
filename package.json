@@ -3,13 +3,17 @@
   "version": "2.3.2",
   "private": true,
   "scripts": {
+    "predev": "npm run generate:theme",
+    "prebuild": "npm run generate:theme",
     "dev": "next dev",
     "build": "next build",
     "postbuild": "next-sitemap",
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "generate:theme": "node scripts/generate-theme.mjs",
+    "check:theme": "node scripts/generate-theme.mjs --check"
   },
   "dependencies": {
     "@emailjs/browser": "^3.9.1",

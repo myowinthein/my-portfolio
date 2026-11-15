@@ -1,0 +1,37 @@
+/* The shared controller applies the same saved/system preference as the app. */
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  --legal-background: #021b1d;
+  --legal-text: #fff;
+  --legal-link: #2cb1bc;
+  --legal-visited: #d3b8f1;
+  background: var(--legal-background);
+  color: var(--legal-text);
+}
+
+body.light {
+  --legal-background: #f5f5f4;
+  --legal-text: #444;
+  --legal-link: #0f737c;
+  --legal-visited: #70418c;
+}
+
+/* Keep automatic appearance usable even when JavaScript is disabled. */
+@media (prefers-color-scheme: light) {
+  body:not(.dark) {
+    --legal-background: #f5f5f4;
+    --legal-text: #444;
+    --legal-link: #0f737c;
+    --legal-visited: #70418c;
+  }
+}
+
+a { color: var(--legal-link); }
+a:visited { color: var(--legal-visited); }
+a:focus-visible {
+  outline: 2px solid var(--legal-link);
+  outline-offset: 3px;
+}
