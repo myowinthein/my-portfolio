@@ -73,9 +73,11 @@ describe('HomeDark', () => {
     await user.keyboard('{ArrowRight}');
     const profile = screen.getByRole('link', { name: menuLabels.profile });
     expect(header).toHaveAttribute('data-keyboard-navigation', 'true');
-    expect(profile).toHaveAttribute('aria-current', 'page');
+    expect(profile).not.toHaveAttribute('aria-current');
+    expect(work).toHaveAttribute('aria-current', 'page');
     expect(profile).toHaveFocus();
     await user.keyboard('{Enter}');
+    expect(profile).toHaveAttribute('aria-current', 'page');
     expect(header).toHaveAttribute('data-keyboard-navigation', 'true');
 
     await user.click(screen.getByRole('link', { name: menuLabels.home }));
@@ -83,6 +85,28 @@ describe('HomeDark', () => {
     await user.click(screen.getByRole('heading', { level: 1 }));
     await user.keyboard('{Tab}');
     expect(header).toHaveAttribute('data-keyboard-navigation', 'true');
+  });
+
+  it('moves focus with arrows, Home and End without opening a page', async () => {
+    const user = userEvent.setup();
+    const { router } = renderWithRouter(<HomeDark />);
+    const home = screen.getByRole('link', { name: menuLabels.home });
+    home.focus();
+
+    for (const [key, destination] of [
+      ['ArrowUp', 'contact'],
+      ['ArrowDown', 'home'],
+      ['ArrowRight', 'work'],
+      ['ArrowLeft', 'home'],
+      ['End', 'contact'],
+      ['Home', 'home'],
+    ]) {
+      await user.keyboard(`{${key}}`);
+      expect(screen.getByRole('link', { name: menuLabels[destination] })).toHaveFocus();
+      expect(home).toHaveAttribute('aria-current', 'page');
+      expect(router.push).not.toHaveBeenCalled();
+      expect(window.scrollTo).not.toHaveBeenCalled();
+    }
   });
 
   it('preserves the scroll position when selecting the current section', async () => {

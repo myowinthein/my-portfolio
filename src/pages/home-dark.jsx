@@ -60,7 +60,6 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
     event.preventDefault();
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? links.length - 1 : (current + offset + links.length) % links.length;
     links[next].focus();
-    links[next].click();
   };
   return (
     <Wrapper>
