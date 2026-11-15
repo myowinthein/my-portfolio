@@ -13,6 +13,22 @@
 }
 
 @media (min-width: 992px) {
+  .header .icon-box > a:focus-visible {
+    outline: none;
+
+    span {
+      z-index: 0;
+      outline: 2px solid var(--on-primary-color);
+      outline-offset: -4px;
+    }
+
+    i { z-index: 1; }
+
+    @media (forced-colors: active) {
+      span { outline-color: Highlight; }
+    }
+  }
+
   .header[data-keyboard-navigation="true"] .icon-box:focus-within {
     background: var(--main-primary-color);
     i { color: var(--on-primary-color); }
