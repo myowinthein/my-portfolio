@@ -142,22 +142,11 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         .preview-link {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
             padding: 4px 0;
             color: var(--main-primary-color);
             font-size: 14px;
             font-weight: 500;
             text-decoration: none;
-
-            .preview-link-label {
-                text-decoration: underline;
-                text-decoration-thickness: 1px;
-                text-underline-offset: 3px;
-            }
-
-            i {
-                font-size: 9px;
-            }
 
             &:hover {
                 color: var(--control-text-color);

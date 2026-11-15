@@ -5,6 +5,7 @@ import AwesomeSlider from '@rcaferati/react-awesome-slider';
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 import useReducedMotion from '../../hooks/useReducedMotion';
 import GalleryImage from './GalleryImage';
+import ExternalTextLink from '../ExternalTextLink';
 
 const FOCUSABLE = 'button, [href], input, video[controls], [tabindex]:not([tabindex="-1"])';
 
@@ -228,15 +229,14 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
           {modalProject.preview?.length > 0 && (
             <nav className="portfolio-header-preview open-sans-font" aria-label="Preview">
               {modalProject.preview.map((preview) => (
-                <a
+                <ExternalTextLink
                   key={preview.url}
                   className="preview-link"
                   rel="noopener noreferrer nofollow"
                   href={preview.url}
                 >
-                  <span className="preview-link-label">{preview.platform}</span>
-                  <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                </a>
+                  {preview.platform}
+                </ExternalTextLink>
               ))}
             </nav>
           )}

@@ -1,4 +1,5 @@
 import React from "react";
+import ExternalTextLink from "../ExternalTextLink";
 
 const educationContent = [
   {
@@ -73,14 +74,13 @@ const Education = () => {
             <p className="open-sans-font edu-row__detail">{val.details}</p>
           )}
           {val.link && (
-            <a
+            <ExternalTextLink
               className="cert-verify-link open-sans-font"
               href={val.link}
               rel="noopener noreferrer nofollow"
             >
               Verify Certificate
-              <i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
-            </a>
+            </ExternalTextLink>
           )}
         </li>
       ))}

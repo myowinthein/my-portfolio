@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import ExternalTextLink from "./ExternalTextLink";
 import emailjs from "@emailjs/browser";
 import InvisibleRecaptcha from "./InvisibleRecaptcha";
 import { emailjsServiceId, emailjsTemplateId, emailjsPublicKey } from "../config";
@@ -241,9 +242,9 @@ const Contact = () => {
             </div>
             <p className="recaptcha-disclaimer open-sans-font">
               This site is protected by reCAPTCHA and the Google{" "}
-              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy <i className="fa fa-arrow-up-right-from-square" aria-hidden="true" /> <small>(opens in new tab)</small></a>
+              <ExternalTextLink href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy <small>(opens in new tab)</small></ExternalTextLink>
               {" "}and{" "}
-              <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer nofollow">Terms of Service <i className="fa fa-arrow-up-right-from-square" aria-hidden="true" /> <small>(opens in new tab)</small></a>
+              <ExternalTextLink href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer nofollow">Terms of Service <small>(opens in new tab)</small></ExternalTextLink>
               {" "}apply.
             </p>
           </div>

@@ -1,5 +1,7 @@
 import React, { useEffect, useId, useRef } from "react";
 import Modal from "react-modal";
+import ExternalTextLink from "../ExternalTextLink";
+import { decorateExternalTextLink } from "../../../utils/linkDecoration";
 import { mediumURL } from "../../config";
 import useData from "../../hooks/useData";
 import useBodyScrollLock from "../../hooks/useBodyScrollLock";
@@ -32,10 +34,7 @@ const prepareArticleLinks = (node, articleUrl) => {
       if (!['http:', 'https:'].includes(url.protocol)) return;
       link.href = url.href;
       if (url.origin !== window.location.origin && link.textContent.trim() && !link.querySelector('.article-external-icon')) {
-        const icon = document.createElement('i');
-        icon.className = 'article-external-icon fa fa-arrow-up-right-from-square';
-        icon.setAttribute('aria-hidden', 'true');
-        link.append(' ', icon);
+        decorateExternalTextLink(link);
       }
     } catch { /* An invalid feed URL is not a verified reference. */ }
   });
@@ -83,13 +82,13 @@ const Blog = () => {
   const mediumLink = (
     <p className="writing-footer">
       Explore more posts on&nbsp;
-      <a
+      <ExternalTextLink
         className="preview-link"
         rel="noopener noreferrer nofollow"
         href={mediumURL}
       >
-        Medium<i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
-      </a>
+        Medium
+      </ExternalTextLink>
       .
     </p>
   );
@@ -217,13 +216,13 @@ const Blog = () => {
                     </time>
                   )}
                   <p className="article-source">
-                    <a
+                    <ExternalTextLink
                       className="preview-link"
                       rel="noopener noreferrer nofollow"
                       href={singleData?.link}
                     >
-                      Read on Medium<i className="fa fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                    </a>
+                      Read on Medium
+                    </ExternalTextLink>
                   </p>
                 </div>
               </header>

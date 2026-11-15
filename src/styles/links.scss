@@ -1,0 +1,45 @@
+.external-text-link {
+  --external-link-gap: 0.35em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--external-link-gap);
+  max-width: 100%;
+  vertical-align: baseline;
+  // Legacy section styles underline anchors; decorate the label alone.
+  text-decoration-line: none !important;
+
+  > .external-link-label {
+    min-width: 0;
+    padding-block: 0.12em;
+    text-decoration-line: underline;
+    text-decoration-color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-skip-ink: none;
+  }
+
+  &:hover > .external-link-label,
+  &:focus-visible > .external-link-label {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.external-link-icon {
+  display: inline-block;
+  flex: none;
+  align-self: center;
+  width: 0.75em;
+  height: 0.75em;
+  vertical-align: -0.05em;
+  overflow: visible;
+  text-decoration: none;
+}
+
+// Preserve normal wrapping for links within long article paragraphs.
+.external-text-link--article { display: inline; }
+.article-external-icon { margin-inline-start: 0.35em; }
+
+.recaptcha-disclaimer .external-text-link {
+  padding-block: 0.12em;
+  line-height: inherit;
+}

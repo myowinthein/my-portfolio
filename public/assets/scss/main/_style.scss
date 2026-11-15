@@ -1063,7 +1063,6 @@ body.light .about .experience-timeline {
   display: inline-flex;
   width: fit-content;
   align-items: center;
-  gap: 6px;
   min-height: 44px;
   margin-top: 4px;
   padding: 4px 8px;
@@ -1076,8 +1075,6 @@ body.light .about .experience-timeline {
   text-decoration-color: rgba(44, 177, 188, 0.45);
   text-underline-offset: 3px;
   transition: text-decoration-color 180ms ease-out;
-
-  i { font-size: 10px; }
 
   &:hover, &:focus-visible {
     color: var(--main-primary-color);
@@ -1726,11 +1723,6 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   line-height: 1.6;
 }
 
-.blog .writing-footer .fa-external-link-alt {
-  margin-left: 6px;
-  font-size: 10px;
-}
-
 .blog .writing-more {
   align-items: center;
   justify-content: center;
@@ -2101,11 +2093,6 @@ body.light .article-modal .blog-post h1 {
   text-align: left;
   font-size: 13px;
 
-  i {
-    padding-right: 0;
-    margin-left: 6px;
-    font-size: 10px;
-  }
 }
 
 .blog-spinner {
