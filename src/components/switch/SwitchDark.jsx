@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { handleSwitchValue } from "../../../utils/theme";
+import { getThemeController, handleSwitchValue } from "../../../utils/theme";
 
 const SwitchDark = () => {
   const [isLightTheme, setIsLightTheme] = useState(false);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (localStorage.getItem("theme-color") === "light") {
-      // handleSwitchValue(true) = dark, handleSwitchValue(false) = light
-      handleSwitchValue(false);
-      setIsLightTheme(true);
-    }
+    const syncTheme = () => setIsLightTheme(document.body.classList.contains("light"));
+    window.addEventListener("theme-change", syncTheme);
+    getThemeController();
+    syncTheme();
+    return () => window.removeEventListener("theme-change", syncTheme);
   }, []);
 
   const handleToggle = () => {

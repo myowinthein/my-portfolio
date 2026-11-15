@@ -1,63 +1,79 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { THEME_STORAGE_KEY } from '../../../utils/theme';
 import SwitchDark from './SwitchDark';
 
+let media;
 beforeEach(() => {
+  window.__myowinTheme?.destroy();
+  delete window.__myowinTheme;
   localStorage.clear();
   document.body.className = '';
+  document.documentElement.style.colorScheme = '';
+  media = new EventTarget();
+  media.matches = true;
+  vi.stubGlobal('matchMedia', vi.fn(() => media));
+});
+afterEach(() => {
+  window.__myowinTheme?.destroy();
+  delete window.__myowinTheme;
+  vi.unstubAllGlobals();
 });
 
 describe('SwitchDark', () => {
-  it('defaults to the dark theme when no preference is stored', () => {
+  it('starts in the system theme without creating an override', () => {
+    media.matches = false;
     render(<SwitchDark />);
-    expect(screen.getByRole('checkbox')).not.toBeChecked();
-    expect(screen.getByRole('checkbox')).toHaveAccessibleName('Light theme');
+    expect(screen.getByRole('checkbox', { name: 'Light theme' })).toBeChecked();
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
-    expect(screen.getByRole('checkbox').closest('label')).not.toHaveClass('active');
   });
 
-  it('restores the light theme from localStorage on mount', () => {
-    localStorage.setItem('theme-color', 'light');
+  it('restores a saved choice with matching checkbox state', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'light');
     render(<SwitchDark />);
-
     expect(screen.getByRole('checkbox')).toBeChecked();
     expect(screen.getByRole('checkbox').closest('label')).toHaveClass('active');
-    expect(document.body.classList.contains('light')).toBe(true);
+    expect(document.body).toHaveClass('light');
   });
 
-  it('switches to light on toggle and updates the body class', async () => {
+  it('switches both ways with the pointer and persists the manual choice', async () => {
     const user = userEvent.setup();
     render(<SwitchDark />);
-
-    await user.click(screen.getByRole('checkbox'));
-
-    expect(screen.getByRole('checkbox')).toBeChecked();
-    expect(document.body.classList.contains('light')).toBe(true);
-    expect(localStorage.getItem('theme-color')).toBe('light');
+    const checkbox = screen.getByRole('checkbox');
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+    expect(document.body).toHaveClass('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+    await user.click(checkbox);
+    expect(checkbox).not.toBeChecked();
+    expect(document.body).toHaveClass('dark');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 
-  it('switches back to dark on a second toggle', async () => {
-    const user = userEvent.setup();
+  it('updates the checkbox for system and cross-tab changes', () => {
     render(<SwitchDark />);
-
-    await user.click(screen.getByRole('checkbox'));
-    await user.click(screen.getByRole('checkbox'));
-
-    expect(screen.getByRole('checkbox')).not.toBeChecked();
-    expect(document.body.classList.contains('dark')).toBe(true);
-    expect(localStorage.getItem('theme-color')).toBe('dark');
+    const checkbox = screen.getByRole('checkbox');
+    act(() => {
+      media.matches = false;
+      media.dispatchEvent(new Event('change'));
+    });
+    expect(checkbox).toBeChecked();
+    act(() => window.dispatchEvent(new StorageEvent('storage', {
+      key: THEME_STORAGE_KEY, newValue: 'dark', storageArea: localStorage,
+    })));
+    expect(checkbox).not.toBeChecked();
+    expect(checkbox.closest('label')).not.toHaveClass('active');
   });
 
-  it('exposes a named checkbox and toggles the theme with the keyboard', async () => {
+  it('retains keyboard activation and visible focus semantics', async () => {
     const user = userEvent.setup();
     render(<SwitchDark />);
     const checkbox = screen.getByRole('checkbox', { name: 'Light theme' });
-
     await user.tab();
     expect(checkbox).toHaveFocus();
     await user.keyboard(' ');
-
     expect(checkbox).toBeChecked();
     expect(document.body).toHaveClass('light');
   });

@@ -1,41 +1,198 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { handleSwitchValue } from './theme';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getThemeController, handleSwitchValue, THEME_STORAGE_KEY, themeInitScript } from './theme';
 
-let bodyClassList;
+let media;
+const systemTheme = dark => {
+  media.matches = dark;
+  media.dispatchEvent(new Event('change'));
+};
+const receiveChoice = value => {
+  window.dispatchEvent(new StorageEvent('storage', {
+    key: THEME_STORAGE_KEY, newValue: value, storageArea: localStorage,
+  }));
+};
+const expectTheme = theme => {
+  expect(document.body).toHaveClass(theme);
+  expect(document.body).not.toHaveClass(theme === 'light' ? 'dark' : 'light');
+  expect(document.documentElement.style.colorScheme).toBe(theme);
+};
 
 beforeEach(() => {
-  bodyClassList = { add: vi.fn(), remove: vi.fn() };
-  global.localStorage = { setItem: vi.fn() };
-  global.document = { body: { classList: bodyClassList } };
+  window.__myowinTheme?.destroy();
+  delete window.__myowinTheme;
+  localStorage.clear();
+  document.body.className = 'unrelated-class';
+  document.documentElement.style.colorScheme = '';
+  media = new EventTarget();
+  media.matches = false;
+  vi.stubGlobal('matchMedia', vi.fn(() => media));
 });
 
-describe('handleSwitchValue', () => {
-  it('applies the dark theme when value is truthy', () => {
-    handleSwitchValue(true);
-    expect(localStorage.setItem).toHaveBeenCalledWith('theme-color', 'dark');
-    expect(bodyClassList.add).toHaveBeenCalledWith('dark');
-    expect(bodyClassList.remove).toHaveBeenCalledWith('light');
+afterEach(() => {
+  window.__myowinTheme?.destroy();
+  delete window.__myowinTheme;
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('theme preference lifecycle', () => {
+  it.each([false, true])('uses system dark=%s without saving an automatic choice', dark => {
+    media.matches = dark;
+    getThemeController();
+    expectTheme(dark ? 'dark' : 'light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    expect(document.body).toHaveClass('unrelated-class');
   });
 
-  it('applies the light theme when value is falsy', () => {
+  it('follows live system changes in automatic mode', () => {
+    getThemeController();
+    systemTheme(true);
+    expectTheme('dark');
+    systemTheme(false);
+    expectTheme('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+  });
+
+  it.each(['light', 'dark'])('restores an explicit %s choice over the system', theme => {
+    media.matches = theme === 'light';
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    getThemeController();
+    expectTheme(theme);
+    systemTheme(theme !== 'dark');
+    expectTheme(theme);
+  });
+
+  it('keeps a manual choice authoritative even when it initially matches the system', () => {
+    getThemeController();
     handleSwitchValue(false);
-    expect(localStorage.setItem).toHaveBeenCalledWith('theme-color', 'light');
-    expect(bodyClassList.add).toHaveBeenCalledWith('light');
-    expect(bodyClassList.remove).toHaveBeenCalledWith('dark');
-  });
-
-  it.each([null, undefined, 0, ''])('treats %p as light', (value) => {
-    handleSwitchValue(value);
-    expect(localStorage.setItem).toHaveBeenCalledWith('theme-color', 'light');
-    expect(bodyClassList.add).toHaveBeenCalledWith('light');
-  });
-
-  it('always writes to the theme-color storage key', () => {
+    systemTheme(true);
+    expectTheme('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
     handleSwitchValue(true);
-    expect(localStorage.setItem.mock.calls[0][0]).toBe('theme-color');
+    systemTheme(false);
+    expectTheme('dark');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
   });
 
-  it('dispatches a theme-change event for unrelated listeners to react to', () => {
+  it('resumes automatic mode when the override is cleared', () => {
+    const controller = getThemeController();
+    controller.set('dark');
+    controller.set(null);
+    expectTheme('light');
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    systemTheme(true);
+    expectTheme('dark');
+  });
+
+  it.each(['light', 'dark'])('migrates the existing %s preference once', theme => {
+    localStorage.setItem('theme-color', theme);
+    getThemeController();
+    expectTheme(theme);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe(theme);
+    expect(localStorage.getItem('theme-color')).toBeNull();
+    getThemeController().set(null);
+    window.__myowinTheme.destroy();
+    delete window.__myowinTheme;
+    getThemeController();
+    expectTheme('light');
+  });
+
+  it.each(['invalid', '', 'system'])('ignores invalid saved value %j', value => {
+    localStorage.setItem(THEME_STORAGE_KEY, value);
+    getThemeController();
+    expectTheme('light');
+    systemTheme(true);
+    expectTheme('dark');
+  });
+
+  it('syncs explicit choices from another tab without writing them back', () => {
+    getThemeController();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    receiveChoice('dark');
+    expectTheme('dark');
+    systemTheme(false);
+    expectTheme('dark');
+    receiveChoice('light');
+    expectTheme('light');
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it.each([null, 'invalid'])('returns to automatic mode for a remote %j choice', value => {
+    handleSwitchValue(true);
+    receiveChoice(value);
+    expectTheme('light');
+    systemTheme(true);
+    expectTheme('dark');
+  });
+
+  it('handles storage.clear from another tab and ignores other project/session keys', () => {
+    handleSwitchValue(true);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'another-project-theme', newValue: 'light' }));
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: THEME_STORAGE_KEY, newValue: 'light', storageArea: sessionStorage,
+    }));
+    expectTheme('dark');
+    window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }));
+    expectTheme('light');
+  });
+
+  it('keeps manual toggles in memory if obtaining localStorage throws', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => { throw new Error('Blocked'); });
+    getThemeController();
+    expectTheme('light');
+    handleSwitchValue(true);
+    systemTheme(false);
+    expectTheme('dark');
+    handleSwitchValue(false);
+    systemTheme(true);
+    expectTheme('light');
+    window.__myowinTheme.destroy();
+    delete window.__myowinTheme;
+    getThemeController();
+    expectTheme('dark');
+  });
+
+  it('keeps manual toggles in memory if saving exceeds the storage quota', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('Quota'); });
+    getThemeController();
+    handleSwitchValue(true);
+    systemTheme(false);
+    expectTheme('dark');
+    getThemeController().set(null);
+    expectTheme('light');
+  });
+
+  it('uses the portfolio dark fallback if matchMedia is unavailable', () => {
+    vi.stubGlobal('matchMedia', undefined);
+    getThemeController();
+    expectTheme('dark');
+    handleSwitchValue(false);
+    expectTheme('light');
+  });
+
+  it('supports the older media-query listener API', () => {
+    let onChange;
+    media = { matches: false, addListener: vi.fn(listener => { onChange = listener; }), removeListener: vi.fn() };
+    getThemeController();
+    media.matches = true;
+    onChange();
+    expectTheme('dark');
+    getThemeController().destroy();
+    expect(media.removeListener).toHaveBeenCalledWith(onChange);
+  });
+
+  it('runs the serialized pre-paint initializer and reuses its controller', () => {
+    localStorage.setItem(THEME_STORAGE_KEY, 'light');
+    const writes = vi.spyOn(Storage.prototype, 'setItem');
+    new Function('window', themeInitScript)(window);
+    const initialized = window.__myowinTheme;
+    expectTheme('light');
+    expect(getThemeController()).toBe(initialized);
+    expect(writes).not.toHaveBeenCalled();
+  });
+
+  it('notifies Nyo and other listeners when the appearance changes', () => {
+    getThemeController();
     const listener = vi.fn();
     window.addEventListener('theme-change', listener);
     handleSwitchValue(true);
