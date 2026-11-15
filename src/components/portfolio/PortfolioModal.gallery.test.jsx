@@ -207,10 +207,30 @@ describe('project gallery interactions', () => {
     pointer('pointermove', 1000, 1000);
     expect(image.querySelector('img').style.transform).toBe('translate(200px, 150px) scale(2)');
     pointer('pointerup', 1000, 1000);
-    fireEvent.click(image); // suppress the click generated after dragging
+    fireEvent.click(image, { detail: 1 }); // suppress the click generated after dragging
     expect(image).toHaveAttribute('aria-pressed', 'true');
     await user.keyboard('{Escape}');
     await user.click(image);
     expect(image).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('pans with arrow keys on a zoomed image instead of changing the slide', async () => {
+    const user = userEvent.setup();
+    render(<PortfolioModal modalProject={{ ...project, media: [project.media[2], project.media[3]] }} setGetModal={vi.fn()} />);
+    const image = screen.getAllByRole('button', { name: 'Enlarge image' })[0];
+    await user.click(image);
+    vi.spyOn(image, 'getBoundingClientRect').mockReturnValue({ width: 400, height: 300 });
+    await user.click(image);
+    image.focus();
+    await user.keyboard('{ArrowRight}{ArrowDown}');
+    expect(image.querySelector('img').style.transform).toBe('translate(-80px, -80px) scale(2)');
+    expect(slider.goTo).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Pan left' }));
+    await user.keyboard('{ArrowLeft}');
+    expect(image.querySelector('img').style.transform).toBe('translate(80px, -80px) scale(2)');
+    expect(slider.goTo).not.toHaveBeenCalled();
+    screen.getByRole('button', { name: 'next' }).focus();
+    await user.keyboard('{ArrowRight}');
+    expect(slider.goTo).toHaveBeenCalledWith({ index: 1, direction: true });
   });
 });

@@ -433,7 +433,7 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             cursor: grab !important;
             touch-action: none;
 
-            &:active { cursor: grabbing !important; }
+            &.is-panning { cursor: grabbing !important; }
         }
 
         img { user-select: none; }
@@ -448,6 +448,39 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             border-radius: 4px;
             box-shadow: 0 0 0 2px var(--control-background);
             pointer-events: none;
+        }
+    }
+
+    .portfolio-image-pan-controls {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        z-index: 2;
+        display: flex;
+        gap: 2px;
+        padding: 4px;
+        border: 1px solid var(--muted-text-color);
+        border-radius: 12px;
+        background: var(--control-background);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px;
+            background: transparent;
+            color: var(--control-text-color);
+
+            &:not([aria-disabled='true']):hover { background: var(--control-hover-background); }
+            &[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed !important; }
+            &:focus-visible { outline: 2px solid var(--main-primary-color); outline-offset: -2px; }
+            svg { width: 20px; height: 20px; }
         }
     }
 

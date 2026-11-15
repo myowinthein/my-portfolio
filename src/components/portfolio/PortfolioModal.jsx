@@ -151,7 +151,8 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && document.fullscreenElement) return;
       if (e.key === 'Escape') { handleClose(); return; }
-      if (expanded && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.tagName !== 'VIDEO') {
+      const panningImage = e.target.closest?.('.portfolio-image-preview.is-zoomed, .portfolio-image-pan-controls');
+      if (expanded && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.tagName !== 'VIDEO' && !panningImage) {
         e.preventDefault();
         navigate(e.key === 'ArrowRight' ? 1 : -1);
         return;
