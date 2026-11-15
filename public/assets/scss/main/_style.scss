@@ -1833,11 +1833,6 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   font-size: 12px;
   line-height: 1.5;
   text-align: left;
-
-  i {
-    margin-right: 4px;
-    font-size: 11px;
-  }
 }
 
 .blog .post-content .entry-content p {
@@ -1942,8 +1937,7 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   color: var(--muted-text-color);
   font-size: 13px;
 
-  > span i,
-  > time i {
+  > span i {
     padding-right: 0;
     margin-right: 4px;
     font-size: 11px;
@@ -2003,7 +1997,7 @@ body.light .article-modal .blog-post h1 {
 .article-modal .article-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px 16px;
   padding: 20px 0 0;
   margin: 0;
   border-top: 1px solid var(--control-hover-background);
@@ -2014,9 +2008,6 @@ body.light .article-modal .blog-post h1 {
 
   li {
     max-width: 100%;
-    padding: 4px 12px;
-    border-radius: 16px;
-    background: var(--control-hover-background);
     overflow-wrap: anywhere;
   }
 }
@@ -2096,6 +2087,11 @@ body.light .article-modal .blog-post h1 {
   text-align: left;
   font-size: 13px;
 
+  // A short metadata link must size to its text, including focus padding.
+  .external-text-link {
+    max-width: none;
+    white-space: nowrap;
+  }
 }
 
 .blog-spinner {

@@ -152,7 +152,6 @@ const Blog = () => {
                   </div>
                   {item.date && (
                     <time className="post-published open-sans-font" dateTime={item.dateTime}>
-                      <i className="fa fa-calendar" aria-hidden="true"></i>{" "}
                       {item.date}
                     </time>
                   )}
@@ -211,7 +210,6 @@ const Blog = () => {
                   )}
                   {singleData?.date && (
                     <time dateTime={singleData.dateTime}>
-                      <i className="fa fa-calendar" aria-hidden="true"></i>{" "}
                       {singleData.date}
                     </time>
                   )}
@@ -234,7 +232,7 @@ const Blog = () => {
               {singleData?.tags?.length > 0 && (
                 <ul className="article-tags open-sans-font">
                   {singleData.tags.map((tag, index) => (
-                    <li key={`${tag}-${index}`}>{tag}</li>
+                    <li key={`${tag}-${index}`}>#{tag}</li>
                   ))}
                 </ul>
               )}
