@@ -27,7 +27,8 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 ## Architecture Pointers
 
 - `src/pages/index.jsx` re-exports the shared `home-dark.jsx` layout. `[section].jsx` statically generates `/work`, `/profile`, `/writing` and `/contact`; `work/[project].jsx` generates every case study with its dialog content in the initial HTML. `src/config/sections.js` owns section paths and metadata. Navigation uses real links with active-page styling and arrow-key support; `404.jsx` supplies noindex error metadata.
-- `_app.jsx` installs AOS, the client-only animated cursor, the blog Context provider and Vercel Analytics. `_document.jsx` applies the font variables on `<html>`.
+- `_app.jsx` installs AOS, the client-only animated cursor, the blog Context provider and Vercel Analytics. The feed fetch/timers are enabled only on Writing; cached articles survive navigation and refresh on stale returns. `_document.jsx` applies the font variables on `<html>`.
+- `src/components/sections.jsx` lazily loads Work, Profile, Writing and Contact with SSR enabled. Shared config/navigation use the lightweight `projectSlugs.js` registry; full case-study/media data stays in the Work bundle. Project routes pass small SEO metadata through static props. The desktop hero uses responsive `next/image` delivery with top-aligned cover fitting.
 - `src/config.js` owns personal details, navigation labels, role tags, summaries, service identifiers and SEO values. Hero and other sections consume these exports.
 - `src/components/about/` composes personal information, achievements, experience, education and skills. Career and education arrays live in their components; skill categories live in `skillsData.js`.
 - `src/hooks/useExpandableList.js` supplies expansion state for experience and skills. Their initial visible counts are three companies and four skill groups; `core: true` adds a skill crown badge.
@@ -54,7 +55,7 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 
 - The site's terms describe its source as reference-only, with no permission for reuse, redistribution or derivative works. Third-party portfolio media remains owned by its rights holders.
 - `summary[0]` is also `metaDescription`; changing hero copy there changes SEO snippets.
-- `totalDeliveredProjects` is derived from portfolio data and displayed as the selected-project count.
+- `totalDeliveredProjects` is derived from the lightweight project-slug registry and displayed as the selected-project count. `Portfolio.test.jsx` checks registry/data parity and the count so shared config avoids loading gallery media metadata.
 - Experience years are computed at build time by `experienceYears(careerSince, 1)`; the gap-year deduction is intentional.
 - Technologies mentioned in case studies and skill lists describe showcased work, not necessarily this repository's stack.
 

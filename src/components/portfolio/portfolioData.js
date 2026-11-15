@@ -1,3 +1,5 @@
+import { projectSlugs } from "./projectSlugs";
+
 // Job Buddy
 import jobBuddyBan from "../../../public/assets/portfolio/job_buddy/banner.webp";
 import jobBuddyImg1 from "../../../public/assets/portfolio/job_buddy/1.webp";
@@ -141,7 +143,7 @@ const PortfolioData = [
         'company': 'StudyMe',
         'industry': 'International Education',
         'product': 'StudyMe Portal',
-        'slug': 'studyme-portal',
+        'slug': projectSlugs.studymePortal,
         'productType': 'Student Recruitment Platform',
         'role': 'Technical Lead',
         'description': [
@@ -175,7 +177,7 @@ const PortfolioData = [
         'company': 'Wellspring International Education',
         'industry': 'International Student Recruitment',
         'product': 'Wellspring Portal',
-        'slug': 'wellspring-portal',
+        'slug': projectSlugs.wellspringPortal,
         'productType': 'Admissions Management Platform',
         'role': 'Technical Lead',
         'description': [
@@ -203,7 +205,7 @@ const PortfolioData = [
         'company': 'Snappymob',
         'industry': 'EdTech',
         'product': 'Tavis',
-        'slug': 'tavis',
+        'slug': projectSlugs.tavis,
         'productType': 'Learning Platform',
         'role': 'Full Stack Developer',
         'description': [
@@ -231,7 +233,7 @@ const PortfolioData = [
         'company': 'Nexlabs',
         'industry': 'EdTech',
         'product': 'Chance Myanmar',
-        'slug': 'chance-myanmar',
+        'slug': projectSlugs.chanceMyanmar,
         'productType': 'Learning Platform',
         'role': 'Senior Full Stack Developer',
         'description': [
@@ -265,7 +267,7 @@ const PortfolioData = [
         'company': 'Nexlabs',
         'industry': 'E-commerce',
         'product': 'FastForward',
-        'slug': 'fastforward',
+        'slug': projectSlugs.fastforward,
         'productType': 'Multi-tenant SaaS Platform',
         'role': 'Head of Engineering',
         'description': [
@@ -290,7 +292,7 @@ const PortfolioData = [
         'company': 'Nexlabs',
         'industry': 'E-commerce',
         'product': 'AnyMart',
-        'slug': 'anymart',
+        'slug': projectSlugs.anymart,
         'productType': 'Marketplace Platform',
         'role': 'Senior PHP Developer',
         'description': [
@@ -316,7 +318,7 @@ const PortfolioData = [
         'company': 'Nexlabs',
         'industry': 'E-commerce',
         'product': 'LUKKY',
-        'slug': 'lukky',
+        'slug': projectSlugs.lukky,
         'productType': 'Gamified Commerce Platform',
         'role': 'Senior PHP Developer',
         'description': [
@@ -346,7 +348,7 @@ const PortfolioData = [
         'company': 'Global Wave Technology',
         'industry': 'eGovernment',
         'product': 'YCDC Business License System',
-        'slug': 'ycdc-business-license-system',
+        'slug': projectSlugs.ycdcBusinessLicenseSystem,
         'productType': 'Workflow Management System',
         'role': 'Programmer',
         'description': [
@@ -370,7 +372,7 @@ const PortfolioData = [
         'company': 'Global Wave Technology',
         'industry': 'eGovernment',
         'product': 'YCDC Building Permit System',
-        'slug': 'ycdc-building-permit-system',
+        'slug': projectSlugs.ycdcBuildingPermitSystem,
         'productType': 'Workflow Management System',
         'role': 'Developer',
         'description': [
@@ -395,7 +397,7 @@ const PortfolioData = [
         'company': 'Global Wave Technology',
         'industry': 'eGovernment',
         'product': 'YCDC Revenue Station System',
-        'slug': 'ycdc-revenue-station-system',
+        'slug': projectSlugs.ycdcRevenueStationSystem,
         'productType': 'Workflow Management System',
         'role': 'Developer',
         'description': [
@@ -419,7 +421,7 @@ const PortfolioData = [
         'company': 'Global Wave Technology',
         'industry': 'eGovernment',
         'product': 'YCDC Smart Card System',
-        'slug': 'ycdc-smart-card-system',
+        'slug': projectSlugs.ycdcSmartCardSystem,
         'productType': 'Smart Card Verification System',
         'role': 'Senior Developer',
         'description': [
@@ -442,7 +444,7 @@ const PortfolioData = [
         'company': 'Global Wave Technology',
         'industry': 'eGovernment',
         'product': 'YCDC Document Locator System',
-        'slug': 'ycdc-document-locator-system',
+        'slug': projectSlugs.ycdcDocumentLocatorSystem,
         'productType': 'RFID-enabled Tracking System',
         'role': 'Senior Developer',
         'description': [
@@ -474,7 +476,7 @@ const PortfolioData = [
         'industry': 'Recycling & Waste Management',
         'role': 'Senior Full Stack Developer',
         'product': 'Recycle Myanmar',
-        'slug': 'recycle-myanmar',
+        'slug': projectSlugs.recycleMyanmar,
         'productType': 'On-demand Collection Platform',
         'description': [
           `Recycle Myanmar is an on demand waste collection platform connecting households with waste collectors for recyclable pickup, operating on a ride-hailing model for waste. When a household submits a pickup request, the backend identifies all available collectors within a configurable radius and dispatches push notifications to them simultaneously. The platform also includes a B2B recycling company directory where businesses list the materials they buy and sell, view market prices, and find trading partners.`,
@@ -511,7 +513,7 @@ const PortfolioData = [
         'industry': 'Insurance Technology',
         'role': 'Frontend & CMS Team Lead',
         'product': 'FNI Internal Portal',
-        'slug': 'fni-internal-portal',
+        'slug': projectSlugs.fniInternalPortal,
         'productType': 'Agency Management Platform',
         'description': [
           `FNI Internal Portal is an agency management platform built for First National Insurance to manage a three tier field sales force distributing 14 life insurance products across Myanmar. Staff and field agents access the platform through two surfaces: an admin web panel for managers to track leads, proposals, KPI, commissions, and meetings, and a JWT REST API serving a companion Android app through which field agents submit proposals, monitor their pipeline, and receive real time notifications.`,
@@ -542,7 +544,7 @@ const PortfolioData = [
         'company': 'Independent',
         'industry': 'Productivity Tools',
         'product': 'Job Buddy',
-        'slug': 'job-buddy',
+        'slug': projectSlugs.jobBuddy,
         'productType': 'Chrome Extension',
         'role': 'Sole Developer',
         'description': [
@@ -567,7 +569,7 @@ const PortfolioData = [
         'company': 'Team Isora',
         'industry': 'Civic Technology',
         'product': 'Vote for Change',
-        'slug': 'vote-for-change',
+        'slug': projectSlugs.voteForChange,
         'productType': 'Election Information Portal',
         'role': 'Lead Developer',
         'description': [
@@ -592,7 +594,7 @@ const PortfolioData = [
         'company': 'Team Novit',
         'industry': 'Civic Technology',
         'product': 'Data 4 Change',
-        'slug': 'data-4-change',
+        'slug': projectSlugs.data4Change,
         'productType': 'Open Data Platform',
         'role': 'Lead Developer',
         'description': [

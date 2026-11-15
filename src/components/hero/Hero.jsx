@@ -9,10 +9,11 @@ const fullName = `${firstName} ${lastName}`;
 const Hero = () => {
   return (
     <div className="row home-details-container align-items-center">
-      <div
-        className="col-lg-4 bg position-fixed d-none d-lg-block"
-        style={{ backgroundImage: `url(${heroImage.src})` }}
-      ></div>
+      <div className="col-lg-4 bg position-fixed d-none d-lg-block">
+        <Image src={heroImage} alt="" fill priority
+          sizes="(min-width: 992px) 33vw, 0px"
+          style={{ objectFit: 'cover', objectPosition: 'top', borderRadius: 'inherit' }} />
+      </div>
       <div className="col-12 col-lg-8 offset-lg-4 home-details  text-center text-lg-start">
         <div>
           <Image

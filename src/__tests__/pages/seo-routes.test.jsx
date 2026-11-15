@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { RouterContext } from 'next/dist/shared/lib/router-context.shared-runtime';
 import { getStaticPaths, getStaticProps } from '../../pages/[section]';
@@ -6,6 +6,9 @@ import { getStaticPaths as projectPaths, getStaticProps as projectProps } from '
 import HomeDark from '../../pages/home-dark';
 import { sections } from '../../config/sections';
 import { projectEntries } from '../../components/portfolio/projectEntries';
+import * as sectionComponents from '../../components/sections';
+
+beforeAll(() => Promise.all(Object.values(sectionComponents).map(Component => Component.render.preload())));
 
 vi.mock('../../hooks/useData', () => ({ default: () => ({ blogsData: [], isLoading: true, singleData: {}, isOpen: false }) }));
 // jsdom makes react-modal think it is in a browser, even during renderToString.

@@ -279,6 +279,41 @@ describe('feed freshness', () => {
     vi.setSystemTime(new Date('2026-03-06T00:00:00Z'));
   });
 
+  it('waits for Writing, reuses fresh data on return, and refreshes stale data on return', async () => {
+    fetch.mockResolvedValueOnce(feed('old'));
+    fetch.mockResolvedValueOnce(feed('new'));
+    const { result, rerender } = renderHook(({ enabled }) => useAllBlogData({ enabled }), { initialProps: { enabled: false } });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+    await act(async () => { rerender({ enabled: true }); });
+    expect(result.current.blogsData[0].id).toBe('old');
+    act(() => rerender({ enabled: false }));
+    expect(vi.getTimerCount()).toBe(0);
+    await act(async () => { rerender({ enabled: true }); });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    act(() => rerender({ enabled: false }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000); });
+    act(() => window.dispatchEvent(new Event('focus')));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await act(async () => { rerender({ enabled: true }); });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(result.current.blogsData[0].id).toBe('new');
+  });
+
+  it('aborts a pending request on leaving Writing and ignores its late response', async () => {
+    let finish;
+    fetch.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+    fetch.mockResolvedValueOnce(feed('new'));
+    const { result, rerender } = renderHook(({ enabled }) => useAllBlogData({ enabled }), { initialProps: { enabled: true } });
+    const signal = fetch.mock.calls[0][1].signal;
+    act(() => rerender({ enabled: false }));
+    expect(signal.aborted).toBe(true);
+    await act(async () => { rerender({ enabled: true }); });
+    expect(result.current.blogsData[0].id).toBe('new');
+    await act(async () => { finish(feed('old')); });
+    expect(result.current.blogsData[0].id).toBe('new');
+  });
+
   it('keeps fresh data on focus and shares one stale refresh across return events', async () => {
     fetch.mockResolvedValueOnce(feed('old'));
     let finishRefresh;

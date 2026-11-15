@@ -3,8 +3,8 @@ import useAllBlogData from "../hooks/AllBlogData";
 
 export const BlogContext = createContext();
 
-const ContextProvider = ({ children }) => {
-  const value = useAllBlogData();
+const ContextProvider = ({ children, enabled = false }) => {
+  const value = useAllBlogData({ enabled });
   return (
     <BlogContext.Provider value={value}>
       {children}

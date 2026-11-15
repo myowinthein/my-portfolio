@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import Aos from 'aos';
 import MyApp from '../../pages/_app';
+import useAllBlogData from '../../hooks/AllBlogData';
 
 vi.mock('aos', () => ({ default: { init: vi.fn() } }));
 vi.mock('../../components/cursor/SiteCursor', () => ({
@@ -9,12 +10,21 @@ vi.mock('../../components/cursor/SiteCursor', () => ({
 }));
 vi.mock('@vercel/analytics/react', () => ({ Analytics: () => <div data-testid="analytics" /> }));
 vi.mock('../../hooks/AllBlogData', () => ({
-  default: () => ({ blogsData: [], isLoading: false, singleData: {}, isOpen: false, setIsOpen: vi.fn(), handleBlogsData: vi.fn() }),
+  default: vi.fn(() => ({ blogsData: [], isLoading: false, singleData: {}, isOpen: false, setIsOpen: vi.fn(), handleBlogsData: vi.fn() })),
 }));
 
 const StubComponent = ({ label }) => <div data-testid="page">{label}</div>;
 
 describe('MyApp', () => {
+  it('enables the Medium feed only while the Writing route is active', () => {
+    const { rerender } = render(<MyApp Component={StubComponent} pageProps={{}} />);
+    expect(useAllBlogData).toHaveBeenLastCalledWith({ enabled: false });
+    rerender(<MyApp Component={StubComponent} pageProps={{ initialSection: 'writing' }} />);
+    expect(useAllBlogData).toHaveBeenLastCalledWith({ enabled: true });
+    rerender(<MyApp Component={StubComponent} pageProps={{ initialSection: 'work' }} />);
+    expect(useAllBlogData).toHaveBeenLastCalledWith({ enabled: false });
+  });
+
   it('initializes AOS on mount', () => {
     render(<MyApp Component={StubComponent} pageProps={{ label: 'hi' }} />);
     expect(Aos.init).toHaveBeenCalledWith({ duration: 1200 });

@@ -1,9 +1,12 @@
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, it, expect, vi } from 'vitest';
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomeDark from '../../pages/home-dark';
 import { menuLabels } from '../../config';
 import { renderWithRouter } from '../../test-utils/renderWithRouter';
+import * as sectionComponents from '../../components/sections';
+
+beforeAll(() => Promise.all(Object.values(sectionComponents).map(Component => Component.render.preload())));
 
 vi.mock('../../hooks/useData', () => ({
   default: () => ({

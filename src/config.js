@@ -1,5 +1,5 @@
 import { experienceYears } from "../utils/experience";
-import PortfolioData from "./components/portfolio/portfolioData";
+import { projectSlugs } from "./components/portfolio/projectSlugs";
 
 // personal information
 export const firstName = 'Myo Win';
@@ -16,7 +16,7 @@ export const roleTags = ['PHP', 'Laravel', 'Vue', 'AWS', 'DevOps'];
 export const address = 'Bangkok, Thailand';
 export const timezone = 'GMT+7';
 export const totalExperiences = experienceYears(careerSince, 1); // subtract 1 for gap year
-export const totalDeliveredProjects = PortfolioData.reduce((count, category) => count + category.projects.length, 0);
+export const totalDeliveredProjects = Object.keys(projectSlugs).length;
 
 // links
 export const resumeURL = 'https://drive.google.com/file/d/1GXGGF_SNVm6FMNBKqhZ-I51G5SRFCfGG/view?usp=sharing';

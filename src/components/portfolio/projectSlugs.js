@@ -1,0 +1,20 @@
+// Lightweight project identifiers shared by navigation and the project count.
+export const projectSlugs = Object.freeze({
+  studymePortal: 'studyme-portal',
+  wellspringPortal: 'wellspring-portal',
+  tavis: 'tavis',
+  chanceMyanmar: 'chance-myanmar',
+  fastforward: 'fastforward',
+  anymart: 'anymart',
+  lukky: 'lukky',
+  ycdcBusinessLicenseSystem: 'ycdc-business-license-system',
+  ycdcBuildingPermitSystem: 'ycdc-building-permit-system',
+  ycdcRevenueStationSystem: 'ycdc-revenue-station-system',
+  ycdcSmartCardSystem: 'ycdc-smart-card-system',
+  ycdcDocumentLocatorSystem: 'ycdc-document-locator-system',
+  recycleMyanmar: 'recycle-myanmar',
+  fniInternalPortal: 'fni-internal-portal',
+  jobBuddy: 'job-buddy',
+  voteForChange: 'vote-for-change',
+  data4Change: 'data-4-change',
+});

@@ -3,15 +3,12 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import Hero from "../components/hero/Hero";
-import AboutMain from "../components/about";
 import Wrapper from "../layout/wrapper";
 import SEO from "../components/Seo";
-import Portfolio from "../components/portfolio/Portfolio";
-import { projectEntries } from "../components/portfolio/projectEntries";
+import { projectSlugs } from "../components/portfolio/projectSlugs";
+import { AboutMain, Portfolio, Contact, Blog } from "../components/sections";
 import Address from "../components/Address";
 import Social from "../components/Social";
-import Contact from "../components/Contact";
-import Blog from "../components/blog/Blog";
 import SwitchDark from "../components/switch/SwitchDark";
 import { seoName, menuLabels } from "../config";
 import { sections } from "../config/sections";
@@ -25,7 +22,7 @@ const TabTitle = ({ bg, children }) => (
   </div>
 );
 
-const HomeDark = ({ initialSection = "home", initialProject = null }) => {
+const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta = null }) => {
   const router = useRouter();
   const [nyoScene, setNyoScene] = useState(() => sections.findIndex(section => section.slug === initialSection));
   const [isKeyboardNavigation, setIsKeyboardNavigation] = useState(true);
@@ -44,10 +41,9 @@ const HomeDark = ({ initialSection = "home", initialProject = null }) => {
     const pathSection = router.asPath?.split(/[?#]/)[0].split('/')[1] || 'home';
     const index = sections.findIndex(section => section.slug === pathSection);
     const project = initialProject || router.query.project;
-    setNyoScene(projectEntries.some(entry => entry.slug === project) ? 1 : index >= 0 ? index : 0);
+    setNyoScene(Object.values(projectSlugs).includes(project) ? 1 : index >= 0 ? index : 0);
   }, [initialSection, initialProject, router.isReady, router.asPath, router.query.project]);
   const selectedSection = sections[nyoScene] || sections[0];
-  const selectedProject = projectEntries.find(entry => entry.slug === initialProject);
   const handleNavigation = (event, index) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
     if (index !== nyoScene) {
@@ -69,10 +65,10 @@ const HomeDark = ({ initialSection = "home", initialProject = null }) => {
   return (
     <Wrapper>
       <SEO
-        pageTitle={selectedProject ? `${selectedProject.project.product} | ${seoName}` : selectedSection.title}
-        description={selectedProject ? selectedProject.project.description[0] : selectedSection.description}
-        canonicalPath={selectedProject ? `/work/${selectedProject.slug}` : selectedSection.path}
-        image={selectedProject ? selectedProject.project.banner.src : undefined}
+        pageTitle={projectMeta ? `${projectMeta.product} | ${seoName}` : selectedSection.title}
+        description={projectMeta ? projectMeta.description : selectedSection.description}
+        canonicalPath={projectMeta ? `/work/${initialProject}` : selectedSection.path}
+        image={projectMeta ? projectMeta.image : undefined}
         profile={selectedSection.slug === 'home' || selectedSection.slug === 'profile'}
       />
 

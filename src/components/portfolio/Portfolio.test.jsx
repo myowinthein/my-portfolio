@@ -3,6 +3,8 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Portfolio from './Portfolio';
 import { projectEntries } from './projectEntries';
+import { projectSlugs } from './projectSlugs';
+import { totalDeliveredProjects } from '../../config';
 import { renderWithRouter } from '../../test-utils/renderWithRouter';
 
 const renderPortfolio = (query) => renderWithRouter(<Portfolio />, query);
@@ -81,6 +83,8 @@ describe('Portfolio', () => {
   it('assigns unique permanent slugs to every project', () => {
     expect(new Set(projectEntries.map((entry) => entry.slug)).size).toBe(projectEntries.length);
     expect(projectEntries.every((entry) => /^[a-z0-9-]+$/.test(entry.slug))).toBe(true);
+    expect(projectEntries.map(entry => entry.slug).sort()).toEqual(Object.values(projectSlugs).sort());
+    expect(totalDeliveredProjects).toBe(projectEntries.length);
   });
 
   it('opens a shared project and its category, then replaces the URL when closed', async () => {

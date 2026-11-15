@@ -4,7 +4,7 @@ import { WRITING_CACHE_SECONDS } from '../../utils/writing-cache';
 
 const REFRESH_CHECK_MS = 60 * 1000;
 
-const useAllBlogData = () => {
+const useAllBlogData = ({ enabled = true } = {}) => {
   const [blogsData, setBlogsData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [singleData, setSingleData] = useState({});
@@ -15,9 +15,13 @@ const useAllBlogData = () => {
   const hasLoadedRef = useRef(false);
   const inFlightRef = useRef(false);
   const nextRefreshAtRef = useRef(0);
+  const loadedVersionRef = useRef(0);
   const retryBlogs = useCallback(() => setRequestVersion((version) => version + 1), []);
 
   useEffect(() => {
+    if (!enabled) return;
+    if (hasLoadedRef.current && requestVersion === loadedVersionRef.current && Date.now() < nextRefreshAtRef.current) return;
+    loadedVersionRef.current = requestVersion;
     const controller = new AbortController();
     inFlightRef.current = true;
     if (!hasLoadedRef.current) setIsLoading(true);
@@ -78,10 +82,14 @@ const useAllBlogData = () => {
     };
 
     loadFeed();
-    return () => controller.abort();
-  }, [requestVersion]);
+    return () => {
+      controller.abort();
+      inFlightRef.current = false;
+    };
+  }, [requestVersion, enabled]);
 
   useEffect(() => {
+    if (!enabled) return;
     const refreshIfStale = () => {
       if (document.visibilityState === 'hidden' || inFlightRef.current || Date.now() < nextRefreshAtRef.current) return;
       // Reserve the refresh before React renders so simultaneous return events share it.
@@ -98,7 +106,7 @@ const useAllBlogData = () => {
       window.removeEventListener('online', refreshIfStale);
       document.removeEventListener('visibilitychange', refreshIfStale);
     };
-  }, [retryBlogs]);
+  }, [retryBlogs, enabled]);
 
   const handleBlogsData = useCallback((id) => {
     const find = blogsData.find((item) => item.id === id);

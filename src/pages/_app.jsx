@@ -20,7 +20,7 @@ function MyApp({ Component, pageProps }) {
     <>
       <SiteCursor />
 
-      <ContextProvider>
+      <ContextProvider enabled={pageProps.initialSection === 'writing'}>
         <Component {...pageProps} />
       </ContextProvider>
 

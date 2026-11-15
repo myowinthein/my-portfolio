@@ -8,6 +8,10 @@ export function getStaticPaths() {
 }
 
 export function getStaticProps({ params }) {
-  if (!projectEntries.some(entry => entry.slug === params.project)) return { notFound: true };
-  return { props: { initialSection: 'work', initialProject: params.project } };
+  const entry = projectEntries.find(entry => entry.slug === params.project);
+  if (!entry) return { notFound: true };
+  return { props: { initialSection: 'work', initialProject: params.project, projectMeta: {
+    product: entry.project.product, description: entry.project.description[0],
+    image: typeof entry.project.banner === 'string' ? entry.project.banner : entry.project.banner.src,
+  } } };
 }
