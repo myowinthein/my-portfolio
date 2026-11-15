@@ -1642,6 +1642,15 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
     padding-left: 0;
   }
 }
+.contactform .contact-limit {
+  margin: 6px 0 0;
+  color: var(--muted-text-color);
+  font-size: 13px;
+}
+
+.contactform .contact-limit--over { color: #ffb4b4; }
+body.light .contactform .contact-limit--over { color: #b91c1c; }
+
 .contact .contactform .output_message {
   display: block;
   color: #fff;

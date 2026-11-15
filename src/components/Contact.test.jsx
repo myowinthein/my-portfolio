@@ -72,6 +72,30 @@ afterEach(() => {
 });
 
 describe('Contact', () => {
+  it.each([
+    ['YOUR SUBJECT', 200],
+    ['YOUR MESSAGE', 5000],
+  ])('shows the %s count only near the limit and hides it after shortening', (label, limit) => {
+    render(<Contact />);
+    const field = screen.getByRole('textbox', { name: label });
+    const count = document.getElementById(`${field.id}-limit`);
+    expect(count).not.toBeVisible();
+    expect(field).not.toHaveAccessibleDescription();
+    expect(screen.queryByText(/Up to .* characters/)).not.toBeInTheDocument();
+
+    const threshold = limit * 0.8;
+    fireEvent.input(field, { target: { value: 'x'.repeat(threshold - 1) } });
+    expect(count).not.toBeVisible();
+    fireEvent.input(field, { target: { value: 'x'.repeat(threshold) } });
+    expect(count).toBeVisible();
+    expect(field).toHaveAccessibleDescription(`${threshold} / ${limit} characters`);
+
+    fireEvent.input(field, { target: { value: 'Short answer' } });
+    expect(count).not.toBeVisible();
+    expect(field).not.toHaveAccessibleDescription();
+    expect(emailjs.send).not.toHaveBeenCalled();
+  });
+
   it('provides named, required fields with practical length limits', () => {
     render(<Contact />);
     const fields = [['YOUR NAME', 100], ['YOUR EMAIL', 254], ['YOUR SUBJECT', 200], ['YOUR MESSAGE', 5000]];

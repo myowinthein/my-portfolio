@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import ExternalTextLink from "./ExternalTextLink";
 import emailjs from "@emailjs/browser";
 import InvisibleRecaptcha from "./InvisibleRecaptcha";
+import CharacterCount from "./CharacterCount";
 import { emailjsServiceId, emailjsTemplateId, emailjsPublicKey } from "../config";
 
 const FIELD_LIMITS = { name: 100, email: 254, subject: 200, message: 5000 };
@@ -19,6 +20,8 @@ const Contact = () => {
   const [invalidField, setInvalidField] = useState(null);
   const [fieldError, setFieldError] = useState("");
   const [feedback, setFeedback] = useState(null);
+  const [drafts, setDrafts] = useState({ subject: "", message: "" });
+  const [composingField, setComposingField] = useState(null);
   const isLoading = status === "verifying" || status === "sending";
 
   const updateCountdown = () => {
@@ -110,6 +113,7 @@ const Contact = () => {
       if (mounted.current) {
         setFeedback({ type: "success", message: "Message Sent Successfully!" });
         form.current.reset();
+        setDrafts({ subject: "", message: "" });
       }
     } catch {
       if (mounted.current) setFeedback({ type: "error", message: "Failed to send message!" });
@@ -128,6 +132,8 @@ const Contact = () => {
   else if (retrySeconds > 0) buttonText = `Try again in ${retrySeconds}s`;
 
   const clearFieldError = (event) => {
+    const { name, value } = event.target;
+    if (name === "subject" || name === "message") setDrafts((current) => ({ ...current, [name]: value }));
     event.target.setCustomValidity("");
     if (event.target.name === invalidField) {
       setInvalidField(null);
@@ -137,7 +143,9 @@ const Contact = () => {
 
   return (
     <>
-      <form id="myForm" className="contactform" ref={form} onSubmit={sendEmail} noValidate aria-busy={isLoading}>
+      <form id="myForm" className="contactform" ref={form} onSubmit={sendEmail} noValidate aria-busy={isLoading}
+        onCompositionStart={(event) => setComposingField(event.target.name)}
+        onCompositionEnd={() => setComposingField(null)}>
         <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />
         </div>
@@ -195,11 +203,12 @@ const Contact = () => {
                 name="subject"
                 required
                 aria-invalid={invalidField === "subject" || undefined}
-                aria-describedby={invalidField === "subject" ? "contact-subject-error" : undefined}
+                aria-describedby={`contact-subject-limit${invalidField === "subject" ? " contact-subject-error" : ""}`}
                 maxLength={FIELD_LIMITS.subject}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
+              <CharacterCount id="contact-subject-limit" value={drafts.subject} limit={FIELD_LIMITS.subject} composing={composingField === "subject"} />
               {invalidField === "subject" && (
                 <p id="contact-subject-error" className="contact-field-error" role="alert">{fieldError}</p>
               )}
@@ -214,11 +223,12 @@ const Contact = () => {
                 name="message"
                 required
                 aria-invalid={invalidField === "message" || undefined}
-                aria-describedby={invalidField === "message" ? "contact-message-error" : undefined}
+                aria-describedby={`contact-message-limit${invalidField === "message" ? " contact-message-error" : ""}`}
                 maxLength={FIELD_LIMITS.message}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
+              <CharacterCount id="contact-message-limit" value={drafts.message} limit={FIELD_LIMITS.message} composing={composingField === "message"} />
               {invalidField === "message" && (
                 <p id="contact-message-error" className="contact-field-error" role="alert">{fieldError}</p>
               )}
