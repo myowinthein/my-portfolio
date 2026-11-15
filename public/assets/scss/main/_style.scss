@@ -743,41 +743,27 @@ body:has([role="dialog"]) .back-to-top {
 .hero-credentials {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px 8px;
   margin: 12px 0 20px;
   justify-content: center;
 
   @media (min-width: 992px) {
     justify-content: flex-start;
   }
-
-  @media (max-width: 576px) {
-    gap: 6px;
-  }
-
-  @media (max-width: 374px) {
-    max-width: 200px;
-  }
 }
 
 .credential-item {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--main-primary-color);
-  border: 1px solid rgba(44, 177, 188, 0.4);
-  border-radius: 20px;
-  padding: 3px 12px;
-  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-text-color);
   white-space: nowrap;
-
-  @media (max-width: 576px) {
-    padding-inline: 7px;
-  }
 }
 
-body.light .credential-item {
-  color: var(--main-primary-color);
-  border-color: rgba(15, 115, 124, 0.5);
+.credential-separator {
+  user-select: none;
 }
 
 /*** About ***/

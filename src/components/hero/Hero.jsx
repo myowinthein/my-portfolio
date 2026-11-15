@@ -29,7 +29,10 @@ const Hero = () => {
           </h1>
           <div className="hero-credentials open-sans-font">
             {roleTags.map((tag, i) => (
-              <span className="credential-item" key={i}>{tag}</span>
+              <span className="credential-item" key={i}>
+                {i > 0 && <span className="credential-separator" aria-hidden="true">·</span>}
+                {tag}
+              </span>
             ))}
           </div>
           {summary.map((description, i) => (
