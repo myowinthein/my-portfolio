@@ -319,8 +319,10 @@ function advance(pet, world, dt, random) {
       pet.vy = 0;
       pet.hops += 1;
       enter(pet, "fall");
-    } else if (pet.x < 36 || pet.x > world.width - 110) {
-      pet.direction *= -1;
+    } else if ((pet.x < 36 && pet.direction < 0) || (pet.x > world.width - 110 && pet.direction > 0)) {
+      // Landing or resizing can leave him beyond the walking margin. Let an
+      // inward step escape instead of reversing again on every physics substep.
+      pet.direction = pet.x < 36 ? 1 : -1;
       pet.target = null;
       const next = world.platforms.find((p) => p.id !== support.id && p.top < pet.y &&
         jumpVelocity(pet, { x: clamp(pet.x, p.left + 12, p.right - 12), y: p.top }));

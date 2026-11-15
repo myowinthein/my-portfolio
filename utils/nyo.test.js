@@ -89,6 +89,21 @@ describe("Nyo physical movement", () => {
     expect(character.y).toBe(300);
     expect(character.ground).toBe("card");
   });
+  it.each([30, 60, 120].flatMap(hz => [[30, -1], [30, 1], [420, -1], [420, 1]]
+    .map(([x, direction]) => ({ hz, x, direction }))))("escapes the walking margin at x=$x, direction=$direction and $hz fps", ({ hz, x, direction }) => {
+    const scene = { ...world, width: 520, platforms: [{ ...floor, right: 496 }] };
+    const character = pet({ x, y: floor.top, ground: "floor", mode: "walk", direction });
+    let reversals = 0;
+    for (let frame = 0; frame < hz / 2; frame++) {
+      const previous = character.direction;
+      stepPet(character, scene, 1 / hz, () => 0.9);
+      if (character.direction !== previous) reversals++;
+    }
+    expect(reversals).toBeLessThanOrEqual(1);
+    expect(character.x).toBeGreaterThan(36);
+    expect(character.x).toBeLessThan(scene.width - 110);
+    expect(character.ground).toBe("floor");
+  });
   it("falls under gravity after walking past the edge", () => {
     const character = pet({ mode: "walk", x: 398, direction: 1 });
     simulate(character, world, 0.2);
