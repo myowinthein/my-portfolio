@@ -1,5 +1,7 @@
 .external-text-link {
   --external-link-gap: 0.35em;
+  --external-link-color: var(--main-primary-color);
+  color: var(--external-link-color);
   display: inline-flex;
   align-items: baseline;
   gap: var(--external-link-gap);
@@ -8,19 +10,29 @@
   // Legacy section styles underline anchors; decorate the label alone.
   text-decoration-line: none !important;
 
+  // Override Bootstrap's blue hover colour; feedback belongs to the underline.
+  &:hover { color: var(--external-link-color); }
+
   > .external-link-label {
     min-width: 0;
     padding-block: 0.12em;
     text-decoration-line: underline;
-    text-decoration-color: inherit;
+    text-decoration-color: currentColor;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
     text-decoration-skip-ink: none;
+    transition: text-decoration-color 180ms ease-out;
   }
 
   &:hover > .external-link-label,
   &:focus-visible > .external-link-label {
+    text-decoration-color: currentColor;
     text-decoration-thickness: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    > .external-link-label { transition: none; }
   }
 }
 
@@ -40,6 +52,7 @@
 .article-external-icon { margin-inline-start: 0.35em; }
 
 .recaptcha-disclaimer .external-text-link {
+  --external-link-color: var(--muted-text-color);
   padding-block: 0.12em;
   line-height: inherit;
 }

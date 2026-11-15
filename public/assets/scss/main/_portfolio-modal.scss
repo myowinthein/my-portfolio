@@ -148,10 +148,6 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             font-weight: 500;
             text-decoration: none;
 
-            &:hover {
-                color: var(--control-text-color);
-            }
-
             &:focus-visible {
                 outline: 2px solid var(--main-primary-color);
                 outline-offset: 3px;

@@ -1074,19 +1074,7 @@ body.light .about .experience-timeline {
   color: var(--main-primary-color);
   font-size: 13px;
   line-height: 1.5;
-  text-decoration: underline;
-  text-decoration-color: rgba(44, 177, 188, 0.45);
-  text-underline-offset: 3px;
-  transition: text-decoration-color 180ms ease-out;
-
-  &:hover, &:focus-visible {
-    color: var(--main-primary-color);
-    text-decoration-color: var(--main-primary-color);
-  }
-
   &:focus-visible { background: var(--control-background); }
-
-  @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
 .experience-timeline {
@@ -1710,7 +1698,7 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
     text-decoration: underline;
 
     &:hover {
-      color: var(--main-primary-color);
+      color: var(--external-link-color, var(--muted-text-color));
       text-decoration: none;
     }
   }
