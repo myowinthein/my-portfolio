@@ -48,7 +48,7 @@ const typeConfig = {
 const Education = () => {
   return (
     <ol className="edu-timeline">
-      {educationContent.map((val, index) => (
+      {educationContent.map((val) => (
         <li key={val.degree} className={`edu-row edu-row--${val.type}`}>
           <span className="edu-row__type open-sans-font">
             <i className={`fa ${typeConfig[val.type].icon}`} aria-hidden="true"></i>
@@ -68,8 +68,6 @@ const Education = () => {
           </p>
           <small className="edu-row__year open-sans-font">
             <span>{val.year}</span>
-            {/* Temporary visual preview; the education dates remain unchanged. */}
-            {index === 0 && <span className="profile-current-demo">Current</span>}
           </small>
           {val.details && (
             <p className="open-sans-font edu-row__detail">{val.details}</p>
