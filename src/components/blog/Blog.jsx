@@ -204,7 +204,6 @@ const Blog = () => {
                 <div className="meta open-sans-font">
                   {singleData?.author && (
                     <span>
-                      <i className="fa fa-user" aria-hidden="true"></i>{" "}
                       {singleData.author}
                     </span>
                   )}

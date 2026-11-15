@@ -1900,10 +1900,6 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   }
 }
 
-.blog-post .meta i {
-  padding-right: 3px;
-}
-
 /* Article reader */
 .article-modal .box_inner.blog-post {
   width: 800px;
@@ -1936,12 +1932,6 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
   gap: 8px 20px;
   color: var(--muted-text-color);
   font-size: 13px;
-
-  > span i {
-    padding-right: 0;
-    margin-right: 4px;
-    font-size: 11px;
-  }
 }
 
 body.light .article-modal .blog-post h1 {
@@ -2412,8 +2402,7 @@ body.light::-webkit-scrollbar-thumb {
 }
 
 // this css fixed with yellow color other color does not work
-.title-section h1 span,
-.blog-post .meta i {
+.title-section h1 span {
   color: var(--main-primary-color);
 }
 .portfolio-tab-list {
