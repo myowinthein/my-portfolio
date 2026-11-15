@@ -83,7 +83,7 @@ export const experienceContent = [
 const VISIBLE_COUNT = 3;
 const DETAILS_COUNT = 4;
 
-const ExperienceEntry = ({ company }) => {
+const ExperienceEntry = ({ company, showCurrentDemo = false }) => {
   const { visible: details, showAll, toggle } = useExpandableList(company.details, DETAILS_COUNT);
   const id = useId();
 
@@ -114,6 +114,8 @@ const ExperienceEntry = ({ company }) => {
             <small className="exp-year open-sans-font">
               <i className="fa fa-calendar" aria-hidden="true"></i>
               {item.year}
+              {/* Temporary visual preview; the career dates remain unchanged. */}
+              {showCurrentDemo && <span className="profile-current-demo">Current</span>}
             </small>
           </div>
         ))}
@@ -150,8 +152,8 @@ const Experience = () => {
   return (
     <>
       <ul id={id}>
-        {visibleContent.map((company) => (
-          <ExperienceEntry key={company.companyName} company={company} />
+        {visibleContent.map((company, index) => (
+          <ExperienceEntry key={company.companyName} company={company} showCurrentDemo={index === 0} />
         ))}
       </ul>
       <div className="exp-toggle-area">
