@@ -1523,7 +1523,7 @@ body.light .contact .custom-span-contact a {
 .contact .contactform input[type="email"]:focus-visible,
 .contact .contactform textarea:focus-visible {
   outline: 2px solid var(--main-primary-color);
-  outline-offset: 3px;
+  outline-offset: 0;
 }
 
 .contact .contactform input[type="text"],
