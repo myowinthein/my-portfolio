@@ -132,18 +132,20 @@ const Blog = () => {
                 <div className="post-content">
                   <div className="entry-header">
                     <h3>
-                      <button
-                        type="button"
+                      <a
+                        href={item.link}
                         className="post-open"
                         ref={index === 6 ? firstAdditionalArticleRef : null}
                         aria-haspopup="dialog"
                         onClick={(event) => {
+                          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
+                          event.preventDefault();
                           event.currentTarget.focus({ preventScroll: true });
                           handleBlogsData(item.id);
                         }}
                       >
                         {item.title}
-                      </button>
+                      </a>
                     </h3>
                   </div>
                   <div className="entry-content open-sans-font">

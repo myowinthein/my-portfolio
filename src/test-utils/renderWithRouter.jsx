@@ -3,34 +3,38 @@ import { RouterContext } from 'next/dist/shared/lib/router-context.shared-runtim
 import { vi } from 'vitest';
 
 export function renderWithRouter(component, initialQuery = {}) {
-  const history = [initialQuery];
+  const resolve = (url) => {
+    const parsed = new URL(typeof url === 'string' ? url : `${url.pathname}?${new URLSearchParams(url.query)}`, 'http://localhost');
+    const query = Object.fromEntries(parsed.searchParams);
+    const project = parsed.pathname.match(/^\/work\/([^/]+)$/);
+    if (project) query.project = project[1];
+    return { pathname: project ? '/work/[project]' : parsed.pathname, asPath: parsed.pathname + parsed.search, query };
+  };
+  const initial = typeof initialQuery === 'string' ? resolve(initialQuery) : { ...resolve({ pathname: '/', query: initialQuery }), query: initialQuery };
+  const history = [initial];
   let historyIndex = 0;
   let view;
   const router = {
-    route: '/', pathname: '/', asPath: '/', query: initialQuery, isReady: true,
+    route: '/', ...initial, isReady: true,
     push: vi.fn(), replace: vi.fn(), back: vi.fn(), forward: vi.fn(),
     prefetch: vi.fn().mockResolvedValue(undefined),
   };
   const tree = () => <RouterContext.Provider value={{ ...router }}>{component}</RouterContext.Provider>;
-  const update = (query) => {
-    router.query = query;
-    router.asPath = `/?${new URLSearchParams(query)}`;
+  const update = (location) => {
+    Object.assign(router, location);
     view.rerender(tree());
   };
-  const queryFrom = (url) => typeof url === 'string'
-    ? Object.fromEntries(new URL(url, 'http://localhost').searchParams)
-    : url.query;
 
   router.push.mockImplementation(async (url) => {
-    const query = queryFrom(url);
+    const location = resolve(url);
     history.splice(historyIndex + 1);
-    history.push(query);
+    history.push(location);
     historyIndex += 1;
-    update(query);
+    update(location);
     return true;
   });
   router.replace.mockImplementation(async (url) => {
-    history[historyIndex] = queryFrom(url);
+    history[historyIndex] = resolve(url);
     update(history[historyIndex]);
     return true;
   });

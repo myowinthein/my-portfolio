@@ -26,13 +26,13 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 
 ## Architecture Pointers
 
-- `src/pages/index.jsx` re-exports `home-dark.jsx`. Home, Work, Profile, Writing and Contact are tab panels inside `home-dark.jsx`; `404.jsx` provides the error page.
+- `src/pages/index.jsx` re-exports the shared `home-dark.jsx` layout. `[section].jsx` statically generates `/work`, `/profile`, `/writing` and `/contact`; `work/[project].jsx` generates every case study with its dialog content in the initial HTML. `src/config/sections.js` owns section paths and metadata. Navigation uses real links with active-page styling and arrow-key support; `404.jsx` supplies noindex error metadata.
 - `_app.jsx` installs AOS, the client-only animated cursor, the blog Context provider and Vercel Analytics. `_document.jsx` applies the font variables on `<html>`.
 - `src/config.js` owns personal details, navigation labels, role tags, summaries, service identifiers and SEO values. Hero and other sections consume these exports.
 - `src/components/about/` composes personal information, achievements, experience, education and skills. Career and education arrays live in their components; skill categories live in `skillsData.js`.
 - `src/hooks/useExpandableList.js` supplies expansion state for experience and skills. Their initial visible counts are three companies and four skill groups; `core: true` adds a skill crown badge.
 - `src/components/portfolio/portfolioData.js` owns project categories. A project contains `company`, `industry`, `product`, `productType`, `role`, `description[]`, `banner`, `media[]` and `preview[]`; imported image objects and video URL strings coexist.
-- `Portfolio.jsx` selects projects and keys `PortfolioModal` by product name. The modal portals to `document.body`, manages focus and media playback, and uses `useBodyScrollLock`.
+- `Portfolio.jsx` selects projects and keys `PortfolioModal` by product name. All category panels render with inactive panels hidden so their project links are crawlable. Project pages render the modal inline for static HTML; legacy client-only dialogs portal to `document.body`. The modal manages focus/media and uses `useBodyScrollLock`. Closing a direct project link returns to `/work` and focuses its card; grid visits use browser history.
 - `src/pages/api/writing.js` caches Medium RSS in memory and gives the CDN only its remaining freshness. `utils/writing-cache.js` shares the 30-minute freshness and 24-hour stale fallback policy. `src/hooks/AllBlogData.js` normalizes the feed and revalidates stale data on visible-page checks, focus and reconnect, preserving articles/dialogs during refresh failures and aborting on unmount. `ContextProvider.jsx` shares its state; `useData.js` consumes it. `Blog.jsx` renders cards and the article modal.
 - `src/layout/wrapper.jsx` hosts toast notifications. `Contact.jsx` validates and snapshots form values, applies a session-scoped 30-second send cooldown and submits explicit parameters through EmailJS. `InvisibleRecaptcha.jsx` loads the script on Contact entry and portals the widget outside animated containers.
 - `utils/theme.js` initializes before page content in `_document.jsx`, follows the system until an explicit choice, and persists `myowin-dev-theme` (migrating legacy `theme-color`). It synchronizes tabs, updates body classes and root `color-scheme`, and dispatches `theme-change`. `SwitchDark.jsx` reflects the shared controller; blocked storage falls back to page memory.
@@ -90,7 +90,7 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 - `utils/sanitizeHtml.js` strips several common injection vectors with regular expressions. It is not a general sanitizer for arbitrary untrusted HTML.
 - Blog images use an identity loader on `next/image` for external URLs. The Next configuration contains only `reactStrictMode`.
 - reCAPTCHA uses explicit rendering with a 15-second initialization deadline and a two-minute verification deadline. Cancellation and unmount reject pending verification. Duplicate callbacks are ignored, and cooldown starts only when EmailJS sending is attempted.
-- `NEXT_PUBLIC_SITE_URL` supplies app metadata and `SITE_URL` supplies next-sitemap; both fall back to the public domain. `/home-dark` is deliberately excluded from the sitemap because `/` is canonical.
+- `NEXT_PUBLIC_SITE_URL` supplies app metadata and `SITE_URL` supplies next-sitemap; both fall back to the public domain. `/home-dark` redirects permanently to `/`; legacy `?project=slug` links redirect to `/work/slug`. Sitemap URLs cover all static section/project pages and omit automatic build-time lastmod values. SEO uses per-page canonicals and matching social titles, ProfilePage/Person structured data for Home/Profile and WebPage for other routes.
 - The favicon is a single SVG, `public/favicon.svg`, referenced in `Seo.jsx`. Bootstrap JavaScript is not loaded.
 
 ## Rules

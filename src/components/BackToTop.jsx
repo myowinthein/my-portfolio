@@ -16,7 +16,7 @@ export default function BackToTop() {
 
   const scrollToTop = () => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelector('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+    document.querySelector('.header [aria-current="page"], [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
   };
 

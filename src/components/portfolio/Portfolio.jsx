@@ -6,11 +6,12 @@ import PortfolioModal from "./PortfolioModal";
 import ProjectCard from "./ProjectCard";
 import { projectEntries } from "./projectEntries";
 
-const Portfolio = () => {
+const Portfolio = ({ initialProject = null }) => {
   const router = useRouter();
-  const [categoryIndex, setCategoryIndex] = useState(0);
+  const initialEntry = projectEntries.find(entry => entry.slug === initialProject);
+  const [categoryIndex, setCategoryIndex] = useState(initialEntry?.categoryIndex || 0);
   const openedFromGrid = useRef(false);
-  const modal = router.isReady && projectEntries.find((entry) => entry.slug === router.query.project);
+  const modal = initialEntry || (router.isReady && projectEntries.find((entry) => entry.slug === router.query.project));
 
   useEffect(() => {
     if (modal) setCategoryIndex(modal.categoryIndex);
@@ -25,12 +26,18 @@ const Portfolio = () => {
       router.back();
       return;
     }
+    if (initialProject) {
+      void router.replace('/work', undefined, { scroll: false }).then((navigated) => {
+        if (navigated) document.querySelector(`.tab-container [data-project-slug="${modal.slug}"]`)?.focus({ preventScroll: true });
+      });
+      return;
+    }
     const query = { ...router.query };
     delete query.project;
     void router.replace({ pathname: router.pathname, query }, undefined, { shallow: true, scroll: false }).then((navigated) => {
       if (navigated) document.querySelector(`.tab-container [data-project-slug="${modal.slug}"]`)?.focus();
     });
-  }, [router, modal]);
+  }, [router, modal, initialProject]);
 
   return (
     <>
@@ -55,8 +62,8 @@ const Portfolio = () => {
           </TabList>
 
           <div className="container">
-            {PortfolioData.map((portfolio) => (
-              <TabPanel key={portfolio.title}>
+            {PortfolioData.map((portfolio, index) => (
+              <TabPanel key={portfolio.title} forceRender hidden={index !== categoryIndex}>
                 <div className="tab-container-wrapper">
 
                   {/* Category one-liner */}
@@ -78,7 +85,7 @@ const Portfolio = () => {
           </div>
         </Tabs>
       </div>
-      {modal && <PortfolioModal key={modal.project.product} modalProject={modal.project} setGetModal={closeModal} />}
+      {modal && <PortfolioModal key={modal.project.product} modalProject={modal.project} setGetModal={closeModal} inline={Boolean(initialProject)} />}
     </>
   );
 };

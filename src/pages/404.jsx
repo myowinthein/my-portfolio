@@ -9,7 +9,7 @@ const Nyo = dynamic(() => import("../components/nyo/Nyo"), { ssr: false });
 const NotFound = () => {
   return (
     <>
-    <SEO pageTitle="Page Not Found" />
+    <SEO pageTitle="Page Not Found" description="The page you are looking for could not be found." noindex />
     <Nyo lost />
     <div className="error_page">
       <div

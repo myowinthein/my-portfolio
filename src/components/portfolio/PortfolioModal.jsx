@@ -17,7 +17,7 @@ const DetailField = ({ iconClass, label, children }) => (
   </div>
 );
 
-const PortfolioModal = ({ modalProject, setGetModal }) => {
+const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
   const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -185,7 +185,7 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
 
   useEffect(() => pauseVideos, [pauseVideos]);
 
-  return createPortal(
+  const dialog = (
     <div
       className={`modal_portfolio${expanded ? ' modal_portfolio--image-expanded' : ''}`}
       role="dialog"
@@ -331,9 +331,9 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
           </div>
         </div>{/* end modal__body */}
       </div>
-    </div>,
-    document.body
+    </div>
   );
+  return inline ? dialog : createPortal(dialog, document.body);
 };
 
 export default PortfolioModal;

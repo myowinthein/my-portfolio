@@ -1,15 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/router';
 
 export default function ProjectCard({ entry, onOpen }) {
-  const router = useRouter();
   const { project, slug } = entry;
 
   return (
     <Link
-      href={{ pathname: router.pathname, query: { ...router.query, project: slug } }}
-      shallow
+      href={`/work/${slug}`}
       scroll={false}
       prefetch={false}
       className="project-item"

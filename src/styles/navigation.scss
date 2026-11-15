@@ -1,0 +1,20 @@
+.header .icon-box > a {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.header[data-keyboard-navigation="true"] .icon-box:focus-within span {
+  opacity: 1;
+  right: 0;
+}
+
+@media (min-width: 992px) {
+  .header[data-keyboard-navigation="true"] .icon-box:focus-within {
+    background: var(--main-primary-color);
+    i { color: var(--on-primary-color); }
+  }
+}

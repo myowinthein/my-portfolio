@@ -100,7 +100,7 @@ describe('Portfolio', () => {
   it('restores a project through Back and Forward', async () => {
     const user = userEvent.setup();
     const { router } = renderPortfolio();
-    expect(educationProject()).toHaveAttribute('href', '/?project=studyme-portal');
+    expect(educationProject()).toHaveAttribute('href', '/work/studyme-portal');
     await user.click(educationProject());
     expect(router.query.project).toBe('studyme-portal');
 
@@ -132,7 +132,7 @@ describe('Portfolio', () => {
     expect(screen.getAllByRole('link')).toHaveLength(projects.length);
     projects.forEach((entry) => {
       expect(screen.getByRole('link', { name: entry.project.product, exact: true }))
-        .toHaveAttribute('href', `/?project=${entry.slug}`);
+        .toHaveAttribute('href', `/work/${entry.slug}`);
     });
   });
 });

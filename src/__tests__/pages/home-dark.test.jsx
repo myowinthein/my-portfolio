@@ -25,27 +25,35 @@ describe('HomeDark', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders a tab for every menu item', () => {
+  it('renders a section link for every menu item', () => {
     renderWithRouter(<HomeDark />);
     Object.values(menuLabels).forEach((label) => {
-      expect(screen.getByRole('tab', { name: label })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
     });
   });
 
-  it('shows the Work tab content after clicking it', async () => {
+  it('keeps the current page active for a modified navigation click', () => {
+    const { router } = renderWithRouter(<HomeDark />);
+    const home = screen.getByRole('link', { name: menuLabels.home });
+    fireEvent.click(screen.getByRole('link', { name: menuLabels.work }), { ctrlKey: true });
+    expect(home).toHaveAttribute('aria-current', 'page');
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('shows the Work page content after clicking it', async () => {
     const user = userEvent.setup();
     renderWithRouter(<HomeDark />);
 
-    await user.click(screen.getByRole('tab', { name: menuLabels.work }));
+    await user.click(screen.getByRole('link', { name: menuLabels.work }));
 
     expect(screen.getByText('selected')).toBeInTheDocument();
     expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
-  it('tracks pointer and keyboard navigation while preserving tab focus', async () => {
+  it('tracks pointer and keyboard navigation while preserving link focus', async () => {
     const user = userEvent.setup();
     renderWithRouter(<HomeDark />);
-    const work = screen.getByRole('tab', { name: menuLabels.work });
+    const work = screen.getByRole('link', { name: menuLabels.work });
     const header = work.closest('.header');
 
     await user.click(work);
@@ -60,14 +68,14 @@ describe('HomeDark', () => {
     expect(work).toHaveFocus();
 
     await user.keyboard('{ArrowRight}');
-    const profile = screen.getByRole('tab', { name: menuLabels.profile });
+    const profile = screen.getByRole('link', { name: menuLabels.profile });
     expect(header).toHaveAttribute('data-keyboard-navigation', 'true');
-    expect(profile).toHaveAttribute('aria-selected', 'true');
+    expect(profile).toHaveAttribute('aria-current', 'page');
     expect(profile).toHaveFocus();
     await user.keyboard('{Enter}');
     expect(header).toHaveAttribute('data-keyboard-navigation', 'true');
 
-    await user.click(screen.getByRole('tab', { name: menuLabels.home }));
+    await user.click(screen.getByRole('link', { name: menuLabels.home }));
     expect(header).toHaveAttribute('data-keyboard-navigation', 'false');
     await user.click(screen.getByRole('heading', { level: 1 }));
     await user.keyboard('{Tab}');
@@ -78,46 +86,46 @@ describe('HomeDark', () => {
     const user = userEvent.setup();
     renderWithRouter(<HomeDark />);
 
-    await user.click(screen.getByRole('tab', { name: menuLabels.home }));
+    await user.click(screen.getByRole('link', { name: menuLabels.home }));
 
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
 
-  it('shows the Contact tab content, including Address and Social', async () => {
+  it('shows the Contact page content, including Address and Social', async () => {
     const user = userEvent.setup();
     renderWithRouter(<HomeDark />);
 
-    await user.click(screen.getByRole('tab', { name: menuLabels.contact }));
+    await user.click(screen.getByRole('link', { name: menuLabels.contact }));
 
     expect(screen.getByText(/LET.S CONNECT/)).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toBeInTheDocument();
   });
 
-  it('shows the About tab content after clicking it', async () => {
+  it('shows the About page content after clicking it', async () => {
     const user = userEvent.setup();
     renderWithRouter(<HomeDark />);
 
-    await user.click(screen.getByRole('tab', { name: menuLabels.profile }));
+    await user.click(screen.getByRole('link', { name: menuLabels.profile }));
 
     expect(screen.getByText('personal info')).toBeInTheDocument();
     expect(screen.getByText('Technical Skills')).toBeInTheDocument();
   });
 
-  it('shows the Blog tab content after clicking it', async () => {
+  it('shows the Writing page content after clicking it', async () => {
     const user = userEvent.setup();
     renderWithRouter(<HomeDark />);
 
-    await user.click(screen.getByRole('tab', { name: menuLabels.writing }));
+    await user.click(screen.getByRole('link', { name: menuLabels.writing }));
 
     expect(screen.getByRole('heading', { level: 1, name: 'My Articles' })).toBeInTheDocument();
-    const panel = screen.getByRole('tabpanel', { name: menuLabels.writing });
+    const panel = screen.getByRole('main');
     expect(panel.querySelector('.title-bg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('Explore more posts on', { exact: false })).toBeInTheDocument();
   });
 
-  it('selects Work and opens the project from a shared URL', () => {
+  it('selects Work and opens the project from a legacy shared URL', () => {
     renderWithRouter(<HomeDark />, { project: 'job-buddy' });
-    expect(screen.getByRole('tab', { name: menuLabels.work })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('link', { name: menuLabels.work })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('dialog', { name: 'Job Buddy' })).toBeInTheDocument();
   });
 });
