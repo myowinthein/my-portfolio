@@ -682,6 +682,16 @@ body:has([role="dialog"]) .back-to-top {
   display: flex;
   align-items: center;
   min-height: 100%;
+  animation: home-enter 500ms ease-out both;
+}
+
+@keyframes home-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .container-home { animation: none; }
 }
 
 .home .home-details > div {
@@ -769,9 +779,6 @@ body:has([role="dialog"]) .back-to-top {
   padding: 3px 12px;
   letter-spacing: 0.03em;
   white-space: nowrap;
-  transition: background-color 180ms ease-out, border-color 180ms ease-out;
-
-  @media (prefers-reduced-motion: reduce) { transition: none; }
 
   @media (max-width: 576px) {
     padding-inline: 7px;
@@ -781,13 +788,6 @@ body:has([role="dialog"]) .back-to-top {
 body.light .credential-item {
   color: var(--main-primary-color);
   border-color: rgba(15, 115, 124, 0.5);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .hero-credentials .credential-item:hover {
-    background-color: rgba(44, 177, 188, 0.1);
-    border-color: var(--main-primary-color);
-  }
 }
 
 /*** About ***/
@@ -2445,7 +2445,7 @@ body.light .article-modal .blog-post h1 {
     }
   }
 
-  &::after {
+  &:not(.home)::after {
     position: absolute;
     content: "";
     top: 0px;
@@ -2461,7 +2461,7 @@ body.light .tab-panel_list > div {
   }
 }
 
-.tab-panel_list > div.react-tabs__tab-panel--selected:after {
+.tab-panel_list > div.react-tabs__tab-panel--selected:not(.home):after {
   animation: anim 0.9s cubic-bezier(0.77, 0, 0.175, 1) both;
   right: 0px;
   bottom: 0px;
@@ -2480,7 +2480,7 @@ body.light .tab-panel_list > div {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-panel_list > div.react-tabs__tab-panel--selected:after {
+  .tab-panel_list > div.react-tabs__tab-panel--selected:not(.home):after {
     animation: none;
     visibility: hidden;
   }

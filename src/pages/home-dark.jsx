@@ -101,8 +101,6 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {nyoScene === 0 && <div className="home  react-tabs__tab-panel--selected" role="main">
               <div
                 className="container-fluid main-container container-home p-0 g-0"
-                data-aos="fade-up"
-                data-aos-duration="1200"
               >
                 <div className="color-block d-none d-lg-block"></div>
                 <Hero />
