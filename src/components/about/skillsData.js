@@ -101,9 +101,9 @@ const skillSets = [
     {
       title: 'Databases & Caching',
       skills: [
-        { icon: mysqlIcon, name: 'MySQL', softEdge: true, iconScale: 1.125, core: true },
+        { icon: mysqlIcon, name: 'MySQL', lightSurface: true, iconScale: 1.125, core: true },
         { icon: postgresqlIcon, name: 'PostgreSQL', core: true },
-        { icon: mariadbIcon, name: 'MariaDB' },
+        { icon: mariadbIcon, name: 'MariaDB', lightSurface: true },
         { icon: microsoftSQLServerIcon, name: 'Microsoft SQL Server', softEdge: true, iconScale: 1.125 },
         { icon: redisIcon, name: 'Redis' },
       ]
@@ -139,7 +139,7 @@ const skillSets = [
         { icon: apacheIcon, name: 'Apache' },
         { icon: githubActionsIcon, name: 'GitHub Actions', softEdge: true },
         { icon: gitlabIcon, name: 'GitLab CI/CD' },
-        { icon: vercelIcon, name: 'Vercel', softEdge: true },
+        { icon: vercelIcon, name: 'Vercel', lightSurface: true },
         { icon: netlifyIcon, name: 'Netlify' },
         { icon: herokuIcon, name: 'Heroku', softEdge: true },
         { icon: bugsnagIcon, name: 'Bugsnag' },
@@ -163,7 +163,7 @@ const skillSets = [
         { icon: hubspotIcon, name: 'HubSpot' },
         { icon: intercomIcon, name: 'Intercom', softEdge: true },
         { icon: socketioIcon, name: 'Socket.io', softEdge: true },
-        { icon: pusherIcon, name: 'Pusher', softEdge: true },
+        { icon: pusherIcon, name: 'Pusher', lightSurface: true },
         { icon: firebaseIcon, name: 'Firebase' },
       ]
     },

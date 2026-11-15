@@ -21,7 +21,7 @@ const Skills = ({skillSets}) => {
                   key={skill.name}
                   style={{ "--skill-icon-scale": skill.iconScale || 1 }}
                 >
-                  <div className="pLogo skill-logo">
+                  <div className={`pLogo skill-logo${skill.lightSurface ? " skill-logo--light-surface" : ""}`}>
                     {skill.core && (
                       <span className="skill-crown-badge" role="img" aria-label="Primary expertise" title="Primary expertise">
                         <i className="fa-solid fa-crown" aria-hidden="true"></i>

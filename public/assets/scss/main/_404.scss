@@ -5,7 +5,7 @@
     font-size: 125px;
     line-height: 1;
     letter-spacing: 5px;
-    color: #444;
+    color: inherit;
     @media screen and (max-width: 768px) {
       font-size: 80px;
     }
@@ -27,8 +27,9 @@
     background-size: cover;
   }
   .content {
+    position: relative;
     p {
-      color: #000;
+      color: inherit;
       margin-bottom: 35px;
       margin-top: 15px;
       font-size: 18px;
@@ -38,14 +39,15 @@
     }
     .button {
       padding-right: 35px;
-      border: 2px solid #444;
-      color: #000;
+      border: 2px solid currentColor;
+      color: inherit;
       text-decoration: none;
 
       &:hover,
       &:focus-visible {
-        background: #444;
-        color: #fff;
+        background: var(--main-primary-color);
+        border-color: var(--main-primary-color);
+        color: var(--on-primary-color);
 
         &::before {
           display: none;
@@ -53,4 +55,11 @@
       }
     }
   }
+}
+
+body.dark .error_page .bg-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(2, 27, 29, 0.94);
 }
