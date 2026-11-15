@@ -67,7 +67,6 @@ const Education = () => {
             )}
           </p>
           <small className="edu-row__year open-sans-font">
-            <i className="fa fa-calendar" aria-hidden="true"></i>
             <span>{val.year}</span>
             {/* Temporary visual preview; the education dates remain unchanged. */}
             {index === 0 && <span className="profile-current-demo">Current</span>}

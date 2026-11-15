@@ -103,7 +103,6 @@ const ExperienceEntry = ({ company, showCurrentDemo = false }) => {
           )}
         </h4>
         <p className="exp-location open-sans-font">
-          <i className="fa fa-map-marker-alt" aria-hidden="true"></i>
           <span>{company.location}</span>
         </p>
       </div>
@@ -112,7 +111,6 @@ const ExperienceEntry = ({ company, showCurrentDemo = false }) => {
           <div key={item.year} className="exp-gutter">
             <h5 className="poppins-font">{item.position}</h5>
             <small className="exp-year open-sans-font">
-              <i className="fa fa-calendar" aria-hidden="true"></i>
               {item.year}
               {/* Temporary visual preview; the career dates remain unchanged. */}
               {showCurrentDemo && <span className="profile-current-demo">Current</span>}
