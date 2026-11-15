@@ -1629,6 +1629,13 @@ body.light .contact .custom-span-contact a {
 }
 
 /* Form */
+.contact .contactform input[type="text"]:focus-visible,
+.contact .contactform input[type="email"]:focus-visible,
+.contact .contactform textarea:focus-visible {
+  outline: 2px solid var(--main-primary-color);
+  outline-offset: 3px;
+}
+
 .contact .contactform input[type="text"],
 .contact .contactform input[type="email"] {
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -1637,7 +1644,7 @@ body.light .contact .custom-span-contact a {
   color: #fff;
   padding: 11px 26px;
   border-radius: 30px;
-  outline: none !important;
+  outline: none;
   transition: 0.3s;
 }
 .contact .contactform .form-group {
@@ -1720,7 +1727,7 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
     overflow-y: auto;
     resize: vertical;
     border-radius: 30px;
-    outline: none !important;
+    outline: none;
     transition: 0.3s;
   }
 }
@@ -2623,6 +2630,10 @@ body.light::-webkit-scrollbar-thumb {
 }
 
 @media (max-width: 991px) {
+  html {
+    scroll-padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+
   .header ul.icon-menu li.icon-box span,
   .header ul.icon-menu li.icon-box:hover span,
   .header ul.icon-menu li.icon-box:focus-visible span {

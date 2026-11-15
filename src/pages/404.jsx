@@ -26,14 +26,15 @@ const NotFound = () => {
             The page you are looking for could not be found.
           </p>
 
-          <div
+          <Link
+            href="/"
             className="button"
             data-aos="fade-up"
             data-aos-duration="1200"
             data-aos-delay="100"
           >
-            <Link href="/">BACK TO HOME</Link>
-          </div>
+            BACK TO HOME
+          </Link>
           {/* End purchase_button */}
         </div>
       </div>

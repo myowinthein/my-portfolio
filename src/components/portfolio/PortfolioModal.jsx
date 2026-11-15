@@ -167,8 +167,8 @@ const PortfolioModal = ({ modalProject, setGetModal }) => {
         (e.shiftKey ? last : first).focus();
       }
     };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [handleClose, expanded, navigate]);
 
   useEffect(() => {

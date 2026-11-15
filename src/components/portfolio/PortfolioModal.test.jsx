@@ -178,4 +178,14 @@ describe('PortfolioModal', () => {
       else delete document.fullscreenElement;
     }
   });
+
+  it('handles Escape before native video controls can stop propagation', () => {
+    const closeProject = vi.fn();
+    render(<PortfolioModal modalProject={{ ...baseProject, media: [{ url: '/video.mp4', type: 'video' }] }} setGetModal={closeProject} />);
+    const video = document.querySelector('video');
+    video.addEventListener('keydown', (event) => event.stopPropagation());
+    video.focus();
+    fireEvent.keyDown(video, { key: 'Escape' });
+    expect(closeProject).toHaveBeenCalledExactlyOnceWith(false);
+  });
 });

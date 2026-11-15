@@ -437,6 +437,18 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         }
 
         img { user-select: none; }
+
+        // Paint above the positioned image so it cannot cover keyboard focus.
+        &:focus-visible::after {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            z-index: 1;
+            border: 2px solid var(--main-primary-color);
+            border-radius: 4px;
+            box-shadow: 0 0 0 2px var(--control-background);
+            pointer-events: none;
+        }
     }
 
     .portfolio-gallery-expand {

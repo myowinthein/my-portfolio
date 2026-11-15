@@ -7,6 +7,8 @@ describe('404', () => {
     render(<NotFound />);
     expect(screen.getByText('404!')).toBeInTheDocument();
     expect(screen.getByText('The page you are looking for could not be found.')).toBeInTheDocument();
-    expect(screen.getByText('BACK TO HOME').closest('a')).toHaveAttribute('href', '/');
+    const homeLink = screen.getByRole('link', { name: 'BACK TO HOME' });
+    expect(homeLink).toHaveAttribute('href', '/');
+    expect(homeLink).toHaveClass('button');
   });
 });
