@@ -843,9 +843,6 @@ body.light .about hr.separator {
   border-radius: 12px;
   border: 1px solid rgba(44, 177, 188, 0.12);
   background: rgba(44, 177, 188, 0.04);
-  transition: background-color 180ms ease-out, border-color 180ms ease-out;
-
-  @media (prefers-reduced-motion: reduce) { transition: none; }
 
   dt {
     order: 1;
@@ -868,18 +865,6 @@ body.light .about hr.separator {
     min-height: 132px;
     padding: 20px;
     .stat-number { font-size: 36px; }
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .about .box-stats:hover {
-    background-color: rgba(44, 177, 188, 0.08);
-    border-color: rgba(44, 177, 188, 0.22);
-  }
-
-  body.light .about .box-stats:hover {
-    background-color: rgba(15, 115, 124, 0.08);
-    border-color: rgba(15, 115, 124, 0.28);
   }
 }
 
@@ -947,9 +932,6 @@ body.light .about hr.separator {
   color: #888;
 }
 .about .experience-timeline {
-  --experience-hover-line: rgba(44, 177, 188, 0.32);
-  --experience-hover-ring: rgba(44, 177, 188, 0.18);
-
   .exp-company-header {
     display: flex;
     flex-wrap: wrap;
@@ -1038,27 +1020,6 @@ body.light .about hr.separator {
 
   > ul > li:last-child { margin-bottom: 18px; }
 
-  &.resume-box > ul > li {
-    &::after { transition: border-color 180ms ease-out; }
-    > .icon { transition: box-shadow 180ms ease-out; }
-
-    &:focus-within {
-      &::after { border-left-color: var(--experience-hover-line); }
-      > .icon { box-shadow: 0 0 0 4px var(--experience-hover-ring); }
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-      &:hover {
-        &::after { border-left-color: var(--experience-hover-line); }
-        > .icon { box-shadow: 0 0 0 4px var(--experience-hover-ring); }
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      &::after, > .icon { transition: none; }
-    }
-  }
-
   .exp-details-toggle { margin-top: 16px; }
 
   @media (max-width: 575px) {
@@ -1073,9 +1034,6 @@ body.light .about hr.separator {
 }
 
 body.light .about .experience-timeline {
-  --experience-hover-line: rgba(15, 115, 124, 0.32);
-  --experience-hover-ring: rgba(15, 115, 124, 0.18);
-
   .exp-company { color: #222; }
   .exp-company-country, .exp-company-info, .exp-location, .exp-year { color: #5f6b6d; }
   .exp-details { color: #444; }
@@ -1144,7 +1102,6 @@ body.light .about .experience-timeline {
 
 .edu-timeline {
   --edu-line: rgba(44, 177, 188, 0.22);
-  --edu-line-active: rgba(44, 177, 188, 0.55);
   position: relative;
   margin: 0;
   padding: 0 0 0 23px;
@@ -1180,7 +1137,6 @@ body.light .about .experience-timeline {
     border-radius: 50%;
     background: var(--edu-accent);
     box-shadow: 0 0 0 3px var(--edu-ring);
-    transition: box-shadow 180ms ease-out;
     pointer-events: none;
   }
 
@@ -1192,30 +1148,12 @@ body.light .about .experience-timeline {
     bottom: 0;
     width: 1px;
     background: var(--edu-line);
-    transition: background-color 180ms ease-out;
     pointer-events: none;
   }
 
   &.edu-row--certification {
     --edu-accent: #f5c451;
     --edu-ring: rgba(245, 196, 81, 0.16);
-    --edu-line-active: rgba(245, 196, 81, 0.5);
-  }
-
-  &:focus-within {
-    &::before { box-shadow: 0 0 0 5px var(--edu-ring); }
-    &::after { background-color: var(--edu-line-active); }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      &::before { box-shadow: 0 0 0 5px var(--edu-ring); }
-      &::after { background-color: var(--edu-line-active); }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &::before, &::after { transition: none; }
   }
 
   .edu-row__type {
@@ -1285,7 +1223,6 @@ body.light .about .experience-timeline {
 
 body.light .edu-timeline {
   --edu-line: rgba(15, 115, 124, 0.25);
-  --edu-line-active: rgba(15, 115, 124, 0.55);
 }
 
 body.light .edu-row {
@@ -1294,7 +1231,6 @@ body.light .edu-row {
   &.edu-row--certification {
     --edu-accent: #85610d;
     --edu-ring: rgba(133, 97, 13, 0.16);
-    --edu-line-active: rgba(133, 97, 13, 0.5);
   }
 }
 
@@ -1344,7 +1280,6 @@ body.light .edu-row {
   width: 56px;
   height: 56px;
   margin: 0 auto;
-  transition: transform 180ms ease-out, background-color 180ms ease-out;
 
   img {
     width: calc(var(--skill-icon-size) * var(--skill-icon-scale, 1));
@@ -1378,18 +1313,6 @@ body.light .skill-crown-badge { color: #85610d; }
   font-size: 13px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .skill-item:hover .skill-logo {
-    transform: translateY(-2px);
-    background-color: var(--control-hover-background);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skill-group .skill-logo { transition: none; }
-  .skill-item:hover .skill-logo { transform: none; }
 }
 
 @media (min-width: 992px) {
