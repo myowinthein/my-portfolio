@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Nyo from "./Nyo";
 import { frameMetrics } from "../../../utils/nyo-art";
+import { NYO_SIZE } from "../../../utils/nyo-config";
 
 let images;
 let media;
@@ -46,6 +47,63 @@ function setSection(root, className) {
 }
 
 describe("Nyo always-on visibility", () => {
+  it('notices a dialog opening and closing through style changes', async () => {
+    const dialog = document.createElement('div'); dialog.setAttribute('role', 'dialog');
+    dialog.style.display = 'none'; dialog.getClientRects = () => [{ width: 400, height: 400 }];
+    document.body.append(dialog);
+    render(<Nyo sceneKey={1} />); loadSprite();
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    const sprite = document.querySelector('.nyo-sprite');
+    expect(sprite.dataset.behindDialog).toBe('false');
+    await act(async () => { dialog.style.display = 'block'; });
+    act(() => { pendingFrame(now + 16); });
+    expect(sprite.dataset.behindDialog).toBe('true');
+    expect(screen.getByRole('button', { name: 'Pet Nyo' }).style.pointerEvents).toBe('none');
+    await act(async () => { dialog.style.display = 'none'; });
+    act(() => { pendingFrame(now + 32); });
+    expect(sprite.dataset.behindDialog).toBe('false');
+  });
+
+  it.each(['field', 'pet'])('falls safely when a supporting surface moves sideways with %s focus', async (focus) => {
+    vi.spyOn(Math, 'random').mockReturnValue(.9);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    const root = document.createElement('main'); root.className = 'tab-panel_list'; setSection(root, 'contact'); document.body.append(root);
+    render(<Nyo sceneKey={4} />); loadSprite();
+    const now = performance.now();
+    for (let frame = 0; frame < 300; frame++) act(() => { pendingFrame(now + frame * 16); });
+    const sprite = document.querySelector('.nyo-sprite'), oldSurface = sprite.dataset.surface;
+    const platform = root.querySelector('[data-nyo-platform]');
+    platform.getBoundingClientRect = () => ({ left: 700, right: 950, top: 340, bottom: 365, width: 250, height: 25 });
+    await act(async () => {
+      const field = document.createElement('input'); root.append(field);
+      if (focus === 'field') field.focus();
+      else screen.getByRole('button', { name: 'Pet Nyo' }).focus();
+    });
+    for (let frame = 300; frame < 330; frame++) act(() => { pendingFrame(now + frame * 16); });
+    expect(sprite.dataset.surface).not.toBe(oldSurface);
+    expect(Number(sprite.dataset.feet)).toBeGreaterThan(340);
+  });
+
+  it.each(Array.from({ length: 8 }, (_, mask) => mask))('renders safely with optional atlas availability %s', async mask => {
+    vi.spyOn(Math, 'random').mockReturnValue(.9);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    const root = document.createElement('main'); root.className = 'tab-panel_list'; setSection(root, 'portfolio'); document.body.append(root);
+    render(<Nyo sceneKey={1} />); loadSprite();
+    const loadedSheets = ['core'];
+    for (const [index, sheet] of ['extra', 'actions', 'special'].entries()) if (mask & (1 << index)) {
+      await act(async () => { images[index + 1].onload(); });
+      loadedSheets.push(sheet);
+    }
+    const sprite = document.querySelector('.nyo-sprite'), now = performance.now();
+    for (let frame = 0; frame < 400; frame++) {
+      act(() => { pendingFrame(now + frame * 16); });
+      expect(loadedSheets).toContain(sprite.dataset.art);
+      expect(sprite.style.transform).not.toMatch(/NaN|Infinity/);
+      expect(parseFloat(sprite.style.height) * Number(sprite.dataset.artScale)).toBeLessThanOrEqual(NYO_SIZE.height + .1);
+    }
+  });
+
   it.each([[1, 'portfolio'], [2, 'about'], [3, 'blog'], [4, 'contact']])('roams desktop section %s without pinning to its page title', (sceneKey, className) => {
     vi.spyOn(Math, 'random').mockReturnValue(.9);
     vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
@@ -638,8 +696,14 @@ describe("Nyo desktop carrying", () => {
     mousePointer("pointermove", button, 300, 250);
     act(() => { pendingFrame(now + 16); });
     expect(sprite.style.transform).toContain("rotate(0deg)");
+    const pose = sprite.style.backgroundPosition;
+    for (let frame = 1; frame <= 12; frame++) {
+      mousePointer('pointermove', button, 300 + frame, 250);
+      act(() => { pendingFrame(now + 16 + frame * 100); });
+      expect(sprite.style.backgroundPosition).toBe(pose);
+    }
     mousePointer("pointerup", button, 300, 250);
-    act(() => { pendingFrame(now + 32); });
+    act(() => { pendingFrame(now + 1232); });
     expect(sprite.dataset.animation).toBe("idle");
     expect(sprite.dataset.surface).toBe("floor");
   });

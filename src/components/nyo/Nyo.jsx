@@ -160,6 +160,8 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (previous && hitbox.hasPointerCapture?.(previous.pointerId)) hitbox.releasePointerCapture(previous.pointerId);
       return previous;
     };
+    const carriedCell = (elapsed = 0) => ({ sheet: "special", row: 2,
+      frame: reducedMotion.matches ? 0 : Math.floor(elapsed * 1.5) % 6 });
     const finishPickup = (cancelled = false) => {
       const previous = clearPickup();
       if (!previous) return;
@@ -169,7 +171,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       controls = [...document.querySelectorAll(CONTROL)];
       // Pointer-up can arrive before the next frame. Use its final coordinates
       // with the same nape/feet anchors as the carried renderer.
-      const cell = { sheet: "special", row: 2, frame: Math.floor((previous.elapsed ?? 0) * 1.5) % 6 };
+      const cell = carriedCell(previous.elapsed);
       const metrics = frameMetrics(cell), grip = carryGrip(cell);
       pet.x = previous.x + window.scrollX;
       pet.y = previous.y + window.scrollY + (metrics.sole - grip.y) * metrics.scale;
@@ -203,7 +205,7 @@ export default function Nyo({ sceneKey, lost = false }) {
     };
     const renderCarried = (dt) => {
       pet.clock += dt; pickup.elapsed = (pickup.elapsed ?? 0) + dt;
-      const cell = { sheet: "special", row: 2, frame: Math.floor(pickup.elapsed * 1.5) % 6 };
+      const cell = carriedCell(pickup.elapsed);
       const m = frameMetrics(cell), grip = carryGrip(cell);
       pet.x = pickup.x + window.scrollX;
       pet.y = pickup.y + window.scrollY + (m.sole - grip.y) * m.scale;
@@ -296,7 +298,8 @@ export default function Nyo({ sceneKey, lost = false }) {
       let x;
       let y;
       if (roaming || userPlaced) {
-        let support = world.platforms.find((surface) => surface.id === pet.ground);
+        let support = world.platforms.find((surface) => surface.id === pet.ground &&
+          pet.x >= surface.left - 10 && pet.x <= surface.right + 10);
         if (reducedMotion.matches && !support) {
           const landing = dropSurface(world, pet.x, pet.y, renderScale, hitbox, controls);
           if (landing) {
@@ -313,7 +316,7 @@ export default function Nyo({ sceneKey, lost = false }) {
           if (["walk", "run", "prepare"].includes(pet.mode)) { pet.mode = "idle"; pet.time = 0; }
           if (support) pet.y = support.top;
           stepRestingPet(pet, dt);
-        } else if (!pickup && (document.activeElement !== hitbox || !hitbox.matches(":focus-visible"))) {
+        } else if (!pickup && (!support || document.activeElement !== hitbox || !hitbox.matches(":focus-visible"))) {
           const landing = dropTarget && world.platforms.find((surface) => surface.id === dropTarget.id);
           stepPet(pet, landing ? { ...world, platforms: [landing], walls: [] } : world, dt);
           if (dropTarget && pet.ground) { dropTarget = null; restUntil = pet.clock + 15; }
@@ -502,10 +505,11 @@ export default function Nyo({ sceneKey, lost = false }) {
     const onThemeChange = () => { if (pet && startleFromTheme(pet)) schedule(); };
     const observer = new MutationObserver((records) => {
       if (records.some((record) => !(record.target instanceof Element) ||
-          !record.target.closest(".nyo-sprite, .nyo-reaction, .nyo-hitbox, .site-cursor"))) measure();
+          !record.target.closest(".nyo-sprite, .nyo-reaction, .nyo-hitbox, .nyo-parachute, .site-cursor"))) measure();
     });
     const content = document.querySelector(".tab-panel_list, .error_page");
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ["class", "style", "hidden", "aria-hidden", "open"] });
     const resizeObserver = new ResizeObserver(measure);
     if (content) resizeObserver.observe(content);
     // AOS moves sections without changing their layout dimensions, so a

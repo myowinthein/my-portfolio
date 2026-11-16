@@ -2,13 +2,17 @@
 
 Nyo uses the original dark blue/cyan character and yellow bandana. New dedicated poses reference the original core and extra atlases. The two generated PNGs are unchanged outputs from the built-in ImageGen tool, with transparency preserved. Frame rectangles and pose calibration are in `utils/nyo-art-data.json`; rendering and grip anchors are in `utils/nyo-art.js`.
 
-`utils/nyo-config.js` is the single character-size and behaviour configuration. The base is 84×91 CSS pixels at scale 1 on desktop, mobile, Contact perches and while carried. Walking and carrying fit the full animation to the shared height, with one constant scale per animation; matching their narrower heads to the front view had enlarged their bodies. Other poses retain their artwork calibration. Crouching, stretching, curling and an extended tail still change the silhouette naturally. Source image cell dimensions are not physical character dimensions.
+`utils/nyo-config.js` is the single character-size and behaviour configuration. The base is 84×91 CSS pixels at scale 1 on desktop, mobile, Contact perches and while carried. Every atlas row, including loading fallbacks and gaze poses, is capped at the shared height using one constant scale per animation. Smaller poses are not enlarged. Crouching, stretching, curling and an extended tail still change the silhouette naturally. Source image cell dimensions are not physical character dimensions.
 
 Energy costs vary by activity. Sleep lasts at least eight seconds and continues until 100%; waking by touch keeps the energy actually recovered. Running is a short accelerated gallop with clearance checks and a 15-second cooldown. Climbing is a once-per-encounter weighted decision with energy, height, failure and cooldown gates. Long falls can deploy a paw-held parachute when there is headroom. Nearby cursors can occasionally invite a paw reach. Typing, scrolling and dialogs quiet the companion; airborne movement first reaches a safe surface.
 
 Desktop fine-pointer layouts can roam on Work, Profile, Writing and Contact. Page-title foreground and background text are excluded from physical surfaces so they cannot trap the character near the ceiling. Heading perches are requested only for mobile Work, Contact and Profile; Home retains its portrait layout and reduced motion remains stationary.
 
+Hidden and accessibility-hidden elements are excluded from world surfaces. Layout and dialog changes are remeasured when visibility-related attributes change. Reading or keyboard focus can park Nyo only while his paws still have support; a moved or removed surface releases him into a safe fall. Reduced motion keeps the carried artwork on its first frame, including at release.
+
 Section changes preserve energy, personality, time and cooldowns. Visited and failed surfaces are remembered per section. Old routes, selection and drag placement are cleared; Nyo relocates safely. Sleep, sleepy, stretch and sitting continue. A full refresh starts a fresh in-memory session; no AI service or persistent pet tracking is involved.
+
+Automated coverage includes all atlas rows and posture fallbacks, all eight optional-atlas loading combinations, interrupted carrying, reduced motion, dialogs, moving surfaces and seeded one-minute movement scenarios at 520/1000/1440px and 30/60/120fps. These checks cover geometry and state transitions; they cannot guarantee every visual or browser-specific scenario.
 
 ## Generated assets and prompts
 

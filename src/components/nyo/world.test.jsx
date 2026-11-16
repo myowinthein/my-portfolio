@@ -20,6 +20,25 @@ function setup() {
 afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("Nyo rendered surfaces", () => {
+  it.each(['visibility: hidden', 'display: none', 'aria-hidden', 'hidden'])(
+    'ignores %s content across explicit, solid and text surfaces', (hidden) => {
+      const root = setup();
+      const parent = document.createElement('section'); root.append(parent);
+      if (hidden === 'aria-hidden') parent.setAttribute('aria-hidden', 'true');
+      else if (hidden === 'hidden') parent.hidden = true;
+      else parent.style.cssText = hidden;
+      const text = surface(parent, 'h3', {}, rect(100, 300, 200, 40)); text.textContent = 'Hidden text';
+      surface(parent, 'div', { 'data-nyo-solid': '' }, rect(100, 400, 200, 100));
+      surface(parent, 'div', { 'data-nyo-platform': '' }, rect(100, 550, 200, 30));
+      // A display:none ancestor normally produces no child rectangles. Give
+      // the mocked surfaces their own display style to exercise that guard.
+      if (hidden === 'display: none') for (const element of parent.children) element.style.display = 'none';
+      vi.spyOn(document, 'createRange').mockReturnValue({ selectNodeContents() {}, getClientRects: () => [rect(100, 300, 200, 40)] });
+      const world = createWorldReader()();
+      expect(world.platforms.map(p => p.id)).toEqual(['floor']);
+      expect(world.walls).toEqual([]);
+    },
+  );
   it("keeps the Home world in the portrait column and restores the full width in other sections", () => {
     const root = setup();
     const home = document.createElement("section"); home.className = "home"; root.appendChild(home);

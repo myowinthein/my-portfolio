@@ -11,15 +11,21 @@ export function createWorldReader() {
     return ids.get(element);
   };
   return ({ includeHeadingPerch = false, freePlacement = false } = {}) => {
+    const hidden = (element) => {
+      if (element.closest('[hidden], [aria-hidden="true"]')) return true;
+      const style = getComputedStyle(element);
+      return style.display === "none" || ["hidden", "collapse"].includes(style.visibility);
+    };
+    const visible = (element) => element.getClientRects().length && !hidden(element);
     const root = document.querySelector(".tab-panel_list, .error_page");
     const portraits = [...(root?.querySelectorAll(".home .bg, .home .main-img-mobile") ?? [])];
-    const portrait = portraits.find((element) => element.getClientRects().length);
+    const portrait = portraits.find(visible);
     const portraitRect = portrait?.getBoundingClientRect();
     // Heading perches are a calm mobile layout, not a desktop roaming lock.
     const perchHeading = includeHeadingPerch ? root?.querySelector(
       ".portfolio .title-section h1, .contact .title-section h1, .about .title-section h1",
     ) : null;
-    let perchRect = perchHeading?.getClientRects().length ? perchHeading.getBoundingClientRect() : null;
+    let perchRect = perchHeading && visible(perchHeading) ? perchHeading.getBoundingClientRect() : null;
     if (perchRect) {
       const range = document.createRange();
       range.selectNodeContents(perchHeading);
@@ -56,22 +62,22 @@ export function createWorldReader() {
     };
     if (root) {
       root.querySelectorAll(".home .bg, .project-item .tab-content, .post-thumb, .button, .credential-item, .box-stats, .edu-list, [data-nyo-solid]").forEach((element) => {
-        if (!element.getClientRects().length) return;
+        if (!visible(element)) return;
         add(element.getBoundingClientRect(), idFor(element), true);
       });
       root.querySelectorAll("[data-nyo-platform]").forEach((element) => {
-        if (element.getClientRects().length) add(element.getBoundingClientRect(), idFor(element));
+        if (visible(element)) add(element.getBoundingClientRect(), idFor(element));
       });
       root.querySelectorAll(TEXT_SURFACES).forEach((element) => {
         // Page-title foreground/background text moves with AOS and can form
         // overlapping ledges near the ceiling. Keep it out of roaming routes.
-        if (!element.getClientRects().length || element.closest('.title-section, [aria-hidden="true"], .project-item, .post-container') || element.closest(INTERACTIVE)) return;
+        if (!visible(element) || element.closest('.title-section, .project-item, .post-container') || element.closest(INTERACTIVE)) return;
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
         let node;
         let line = 0;
         while ((node = walker.nextNode())) {
           if (!node.textContent.trim() || node.parentElement?.closest(INTERACTIVE) ||
-              node.parentElement?.closest('.title-section, [aria-hidden="true"]')) continue;
+              node.parentElement?.closest('.title-section') || hidden(node.parentElement)) continue;
           const range = document.createRange();
           range.selectNodeContents(node);
           for (const rect of range.getClientRects()) add(rect, `${idFor(element)}-line-${line++}`);

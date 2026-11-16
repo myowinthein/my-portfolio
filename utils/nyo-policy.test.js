@@ -117,11 +117,15 @@ describe('Nyo artwork calibration', () => {
     expect(Math.max(...heights)).toBeCloseTo(NYO_SIZE.height * NYO_SIZE.scale);
     expect(new Set(scales).size).toBe(1);
   });
-  it('keeps the original head size for the new run', () => {
-    const neutral = frameMetrics({ sheet: 'core', row: 0, frame: 0 });
-    for (const [sheet, row] of [['special', 3]]) {
-      const m = frameMetrics({ sheet, row, frame: 0 });
-      expect(m.head * m.scale).toBeCloseTo(neutral.head * neutral.scale, 3);
+  it('keeps every atlas row within the shared height with one steady scale', () => {
+    for (const [sheet, data] of Object.entries(NYO_SHEETS)) for (const [row, frames] of data.frames.entries()) {
+      const scales = new Set();
+      for (const [frame] of frames.entries()) {
+        const cell = { sheet, row, frame }, m = frameMetrics(cell);
+        expect(poseBounds(cell, 200, 400).height, `${sheet}/${row}/${frame}`).toBeLessThanOrEqual(NYO_SIZE.height * NYO_SIZE.scale + .001);
+        scales.add(m.scale);
+      }
+      expect(scales.size, `${sheet}/${row}`).toBe(1);
     }
   });
   it('uses positive frame rectangles within every source atlas', () => {
