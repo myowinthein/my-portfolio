@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createPet, petCell, relocatePet, stepPet, stepRestingPet, updateEnergy } from './nyo';
 import { canRun, considerClimb, petReaction, requestInterest, requestPawReach } from './nyo-behavior';
 import { climbGrip, frameMetrics, NYO_SHEETS, parachuteHands, poseBounds } from './nyo-art';
-import { NYO_RULES } from './nyo-config';
+import { NYO_RULES, NYO_SIZE } from './nyo-config';
 
 const floor = { id: 'floor', left: 24, right: 976, top: 700 };
 const world = { width: 1000, height: 720, ceiling: 4, platforms: [floor], walls: [] };
@@ -102,9 +102,24 @@ describe('Nyo occasional actions', () => {
 });
 
 describe('Nyo artwork calibration', () => {
-  it('keeps the original head size for walking both ways and the new run', () => {
+  it.each([['core', 1], ['core', 2], ['special', 2]])('fits %s row %s to the shared height without pulsing', (sheet, row) => {
+    const heights = [];
+    const scales = [];
+    for (let frame = 0; frame < NYO_SHEETS[sheet].frames[row].length; frame++) {
+      const cell = { sheet, row, frame };
+      const m = frameMetrics(cell);
+      const bounds = poseBounds(cell, 200, 400);
+      heights.push(bounds.height); scales.push(m.scale);
+      expect(bounds.height).toBeLessThanOrEqual(NYO_SIZE.height * NYO_SIZE.scale + .001);
+      expect(poseBounds(cell, 200, 400, -1).height).toBe(bounds.height);
+      expect(bounds.top + m.sole * m.scale).toBeCloseTo(400);
+    }
+    expect(Math.max(...heights)).toBeCloseTo(NYO_SIZE.height * NYO_SIZE.scale);
+    expect(new Set(scales).size).toBe(1);
+  });
+  it('keeps the original head size for the new run', () => {
     const neutral = frameMetrics({ sheet: 'core', row: 0, frame: 0 });
-    for (const [sheet, row] of [['core', 1], ['core', 2], ['special', 3]]) {
+    for (const [sheet, row] of [['special', 3]]) {
       const m = frameMetrics({ sheet, row, frame: 0 });
       expect(m.head * m.scale).toBeCloseTo(neutral.head * neutral.scale, 3);
     }

@@ -3,6 +3,15 @@ import { NYO_SIZE } from './nyo-config';
 
 export const NYO_SHEETS = sheets;
 
+// Side-view walking and the dangling carry pose were enlarged by matching
+// their narrower heads to the front view. Fit their full animation instead,
+// using one scale per row to preserve the gait without frame-to-frame pulsing.
+const heightFittedRows = { core: [1, 2], special: [2] };
+const animationScales = Object.fromEntries(Object.entries(heightFittedRows).map(([name, rows]) => [
+  name, Object.fromEntries(rows.map(row => [row, NYO_SIZE.height /
+    Math.max(...sheets[name].frames[row].map(frame => frame.rect[3] * sheets[name].unit))])),
+]));
+
 export function frameMetrics(cell) {
   const sheet = sheets[cell.sheet] ?? sheets.core;
   const frame = sheet.frames[cell.row]?.[cell.frame] ?? sheet.frames[0][0];
@@ -11,7 +20,7 @@ export function frameMetrics(cell) {
     originX: frame.origin[0], sole: frame.origin[1],
     backgroundWidth: sheet.width * sheet.unit, backgroundHeight: sheet.height * sheet.unit,
     backgroundX: -frame.rect[0] * sheet.unit, backgroundY: -frame.rect[1] * sheet.unit,
-    scale: frame.scale * NYO_SIZE.scale,
+    scale: Math.min(frame.scale, animationScales[cell.sheet]?.[cell.row] ?? frame.scale) * NYO_SIZE.scale,
   };
 }
 
