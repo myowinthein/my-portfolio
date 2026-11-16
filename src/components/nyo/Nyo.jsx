@@ -117,6 +117,7 @@ export default function Nyo({ sceneKey, lost = false }) {
     let roaming = false;
     let sceneTransitionUntil = 0;
     const movingElements = new Set();
+    let ridingSurface = null;
     let lastTime = null;
     let lastMeasure = -Infinity;
     let currentScene = sceneRef.current;
@@ -236,6 +237,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (currentScene !== sceneRef.current) {
         finishPickup(true);
         userPlaced = false; dropTarget = null; restUntil = 0;
+        ridingSurface = null;
         if (pet) sceneMemory.set(currentScene, { visited: pet.visited, failed: pet.failed });
         currentScene = sceneRef.current;
         if (pet) Object.assign(pet, sceneMemory.get(currentScene) ?? { visited: [], failed: [] });
@@ -265,8 +267,10 @@ export default function Nyo({ sceneKey, lost = false }) {
       for (const element of movingElements) {
         if (!element.isConnected) movingElements.delete(element);
       }
+      const previousSupport = world?.platforms.find(surface => surface.id === pet?.ground);
+      const previousWall = world?.walls.find(wall => wall.id === pet?.wall);
       if (dirty || (movingElements.size && now - lastMeasure >= 1000 / 12) || (roaming && now - lastMeasure > 500)) {
-        world = readWorld({ includeHeadingPerch: !desktop.matches, freePlacement: userPlaced });
+        world = readWorld({ includeHeadingPerch: !desktop.matches, freePlacement: userPlaced, standingOn: pet?.ground });
         const view = viewport();
         world.platforms = world.platforms.filter((p) => p.id === "floor" || (p.top >= view.top + 95 && p.top < view.bottom - 12));
         world.walls = world.walls.filter((w) => world.platforms.some((p) => p.id === w.id));
@@ -284,6 +288,25 @@ export default function Nyo({ sceneKey, lost = false }) {
       else if (relocate) { relocatePet(pet, world, viewport()); relocate = false; }
       pet.emoteQuiet = Boolean(quiet || dialog || reducedMotion.matches);
       if (pickup?.active) { renderCarried(dt); return; }
+      const attachment = pet.ground === "perch"
+        ? world.headingPerch ? "heading-perch" : world.homePortrait ? "home-portrait" : null
+        : pet.wall ?? pet.ground;
+      const motion = readWorld.trackMotion(attachment, movingElements, attachment === ridingSurface);
+      ridingSurface = motion?.moving ? attachment : null;
+      if (motion) {
+        if (attachment === "heading-perch") world.headingPerch = { left: motion.left, top: motion.top };
+        else if (attachment === "home-portrait") Object.assign(world.homePortrait, { right: motion.right, bottom: motion.bottom });
+        else if (pet.ground && previousSupport && motion.top >= window.scrollY + 95 && motion.top < window.scrollY + window.innerHeight - 12) {
+          pet.x += motion.left - previousSupport.left;
+          pet.y = motion.top;
+          const platform = { id: attachment, left: motion.left, right: motion.right, top: motion.top };
+          world.platforms = [...world.platforms.filter(surface => surface.id !== attachment), platform];
+        } else if (pet.wall && previousWall) {
+          pet.y += motion.top - previousWall.top;
+        }
+        const wall = world.walls.find(wall => wall.id === attachment);
+        if (wall) Object.assign(wall, { left: motion.left, right: motion.right, top: motion.top, bottom: motion.bottom });
+      }
       roaming = desktop.matches && !reducedMotion.matches && !world.homePortrait?.mobile && !world.headingPerch;
       // Only geometry is retained; selected text is never read or transmitted.
       world.platforms = world.platforms.filter((p) => p.id !== "selection");
@@ -310,7 +333,7 @@ export default function Nyo({ sceneKey, lost = false }) {
             userPlaced = false; dirty = true; schedule(); return;
           }
         }
-        const restingBehindDialog = (dialog || quiet) && support;
+        const restingBehindDialog = (dialog || quiet || motion?.moving) && support;
         if (restingBehindDialog || (support && pet.clock < restUntil) || reducedMotion.matches) {
           pet.target = null; pet.intent = null; pet.vx = 0;
           if (["walk", "run", "prepare"].includes(pet.mode)) { pet.mode = "idle"; pet.time = 0; }
@@ -409,7 +432,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       hitbox.tabIndex = safe ? 0 : -1;
       if (reducedMotion.matches) {
         if (emoji || pet.poseUntil > pet.clock) schedule(100);
-      } else if (visible || roaming) schedule(!roaming || RESTING_MODES.includes(pet.mode) ? 1000 / 12 : 0);
+      } else if (visible || roaming) schedule(movingElements.size ? 0 : !roaming || RESTING_MODES.includes(pet.mode) ? 1000 / 12 : 0);
     };
     wakeRef.current = schedule;
     reactRef.current = (event) => {

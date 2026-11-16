@@ -10,6 +10,8 @@ Desktop fine-pointer layouts can roam on Work, Profile, Writing and Contact. Pag
 
 Hidden and accessibility-hidden elements are excluded from world surfaces. Layout and dialog changes are remeasured when visibility-related attributes change. Reading or keyboard focus can park Nyo only while his paws still have support; a moved or removed surface releases him into a safe fall. Reduced motion keeps the carried artwork on its first frame, including at release.
 
+During a content entrance transform, Nyo rides his supporting element at display cadence and pauses independent roaming. Only that attachment is measured each frame; page-wide surface discovery remains throttled. Heading and portrait perches follow the same rule, and the final transform is sampled when the transition ends or is cancelled. An occupied surface keeps its identity when overlapping geometry is deduplicated.
+
 Section changes preserve energy, personality, time and cooldowns. Visited and failed surfaces are remembered per section. Old routes, selection and drag placement are cleared; Nyo relocates safely. Sleep, sleepy, stretch and sitting continue. A full refresh starts a fresh in-memory session; no AI service or persistent pet tracking is involved.
 
 Automated coverage includes all atlas rows and posture fallbacks, all eight optional-atlas loading combinations, interrupted carrying, reduced motion, dialogs, moving surfaces and seeded one-minute movement scenarios at 520/1000/1440px and 30/60/120fps. These checks cover geometry and state transitions; they cannot guarantee every visual or browser-specific scenario.

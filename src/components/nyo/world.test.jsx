@@ -20,6 +20,38 @@ function setup() {
 afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("Nyo rendered surfaces", () => {
+  it('tracks a nested transformed text surface without rediscovering unrelated geometry', () => {
+    const root = setup();
+    const p = document.createElement('p'), span = document.createElement('span');
+    span.textContent = 'Ride this text'; p.append(span); root.append(p);
+    const bounds = rect(100, 300, 200, 30);
+    for (const element of [p, span]) element.getClientRects = () => [bounds];
+    vi.spyOn(document, 'createRange').mockImplementation(() => ({ selectNodeContents() {}, getClientRects: () => [bounds] }));
+    const unrelated = surface(root, 'div', { 'data-nyo-platform': '' }, rect(100, 500, 300, 20));
+    const measureUnrelated = vi.spyOn(unrelated, 'getBoundingClientRect');
+    const read = createWorldReader(), world = read();
+    const id = world.platforms.find(p => p.top === 300).id;
+    measureUnrelated.mockClear();
+    bounds.top = 290; bounds.bottom = 320;
+    expect(read.trackMotion(id, new Set([span]))).toMatchObject({ top: 290, moving: true });
+    expect(measureUnrelated).not.toHaveBeenCalled();
+    expect(read.trackMotion(id, new Set())).toBeNull();
+    expect(read.trackMotion(id, new Set(), true)).toMatchObject({ top: 290, moving: false });
+    span.remove();
+    expect(read.trackMotion(id, new Set([span]), true)).toBeNull();
+  });
+
+  it('retains the occupied surface when an overlapping surface would deduplicate it', () => {
+    const root = setup();
+    const first = surface(root, 'div', { 'data-nyo-platform': '' }, rect(100, 300, 300, 20));
+    const bounds = rect(200, 400, 100, 20);
+    surface(root, 'div', { 'data-nyo-platform': '' }, bounds);
+    const read = createWorldReader(), world = read();
+    const id = world.platforms.find(p => p.top === 400).id;
+    bounds.top = 300; bounds.bottom = 320;
+    expect(read({ standingOn: id }).platforms).toContainEqual(expect.objectContaining({ id, top: 300 }));
+    first.remove();
+  });
   it.each(['visibility: hidden', 'display: none', 'aria-hidden', 'hidden'])(
     'ignores %s content across explicit, solid and text surfaces', (hidden) => {
       const root = setup();

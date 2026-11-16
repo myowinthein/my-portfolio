@@ -6,21 +6,29 @@ export function createWorldReader() {
   const ids = new WeakMap();
   let sequence = 0;
   let textContext;
+  const sources = new Map();
   const idFor = (element) => {
     if (!ids.has(element)) ids.set(element, `surface-${sequence++}`);
     return ids.get(element);
   };
-  return ({ includeHeadingPerch = false, freePlacement = false } = {}) => {
+  const readWorld = ({ includeHeadingPerch = false, freePlacement = false, standingOn = null } = {}) => {
+    sources.clear();
     const hidden = (element) => {
       if (element.closest('[hidden], [aria-hidden="true"]')) return true;
       const style = getComputedStyle(element);
       return style.display === "none" || ["hidden", "collapse"].includes(style.visibility);
     };
     const visible = (element) => element.getClientRects().length && !hidden(element);
+    const track = (id, element, measure) => sources.set(id, {
+      element, measure: () => element.isConnected && visible(element) ? measure() : null,
+    });
+    const documentRect = (rect) => rect && ({ left: rect.left + window.scrollX,
+      right: rect.right + window.scrollX, top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY });
     const root = document.querySelector(".tab-panel_list, .error_page");
     const portraits = [...(root?.querySelectorAll(".home .bg, .home .main-img-mobile") ?? [])];
     const portrait = portraits.find(visible);
     const portraitRect = portrait?.getBoundingClientRect();
+    if (portrait) track('home-portrait', portrait, () => documentRect(portrait.getBoundingClientRect()));
     // Heading perches are a calm mobile layout, not a desktop roaming lock.
     const perchHeading = includeHeadingPerch ? root?.querySelector(
       ".portfolio .title-section h1, .contact .title-section h1, .about .title-section h1",
@@ -31,6 +39,7 @@ export function createWorldReader() {
       range.selectNodeContents(perchHeading);
       perchRect = Array.from(range.getClientRects?.() ?? [])
         .find((rect) => rect.width > 0 && rect.height > 0) ?? perchRect;
+      let inkInset = 0;
       if (perchHeading.textContent.trim()) {
         textContext ??= document.createElement("canvas").getContext("2d");
         if (textContext) {
@@ -39,9 +48,17 @@ export function createWorldReader() {
           const metrics = textContext.measureText(perchHeading.textContent);
           // Range rectangles include the font's ascender space above the ink.
           const inset = metrics.fontBoundingBoxAscent - metrics.actualBoundingBoxAscent;
-          if (Number.isFinite(inset)) perchRect = { left: perchRect.left, top: perchRect.top + Math.max(0, inset) };
+          if (Number.isFinite(inset)) {
+            inkInset = Math.max(0, inset);
+            perchRect = { left: perchRect.left, top: perchRect.top + inkInset };
+          }
         }
       }
+      track('heading-perch', perchHeading, () => {
+        const rect = Array.from(range.getClientRects?.() ?? [])
+          .find(rect => rect.width > 0 && rect.height > 0) ?? perchHeading.getBoundingClientRect();
+        return { left: rect.left + window.scrollX, top: rect.top + window.scrollY + inkInset };
+      });
     }
     // Home's portrait column gives Nyo room without crossing the introduction
     // or resume link. Other sections retain their full rendered world.
@@ -51,22 +68,30 @@ export function createWorldReader() {
     const height = Math.max(document.documentElement.scrollHeight, window.innerHeight);
     const platforms = [];
     const walls = [];
-    const add = (rect, id, solid = false) => {
+    const boundsFor = rect => {
+      if (!rect) return null;
       const left = Math.max(24, rect.left + window.scrollX);
       const right = Math.min(width - 105, rect.right + window.scrollX);
       const top = rect.top + window.scrollY;
-      if (right - left < 38 || top < 95 || rect.height < 1) return;
-      if (platforms.some((p) => Math.abs(p.top - top) < 5 && p.left <= left && p.right >= right)) return;
+      if (right - left < 38 || top < 95 || rect.height < 1) return null;
+      return { left, right, top, bottom: rect.bottom + window.scrollY };
+    };
+    const add = (rect, id, solid, element, measure) => {
+      const bounds = boundsFor(rect);
+      if (!bounds) return;
+      track(id, element, () => boundsFor(measure()));
+      const { left, right, top } = bounds;
+      if (id !== standingOn && platforms.some((p) => Math.abs(p.top - top) < 5 && p.left <= left && p.right >= right)) return;
       platforms.push({ id, left, right, top });
       if (solid && rect.height >= 35) walls.push({ id, left, right, top, bottom: rect.bottom + window.scrollY });
     };
     if (root) {
       root.querySelectorAll(".home .bg, .project-item .tab-content, .post-thumb, .button, .credential-item, .box-stats, .edu-list, [data-nyo-solid]").forEach((element) => {
         if (!visible(element)) return;
-        add(element.getBoundingClientRect(), idFor(element), true);
+        add(element.getBoundingClientRect(), idFor(element), true, element, () => element.getBoundingClientRect());
       });
       root.querySelectorAll("[data-nyo-platform]").forEach((element) => {
-        if (visible(element)) add(element.getBoundingClientRect(), idFor(element));
+        if (visible(element)) add(element.getBoundingClientRect(), idFor(element), false, element, () => element.getBoundingClientRect());
       });
       root.querySelectorAll(TEXT_SURFACES).forEach((element) => {
         // Page-title foreground/background text moves with AOS and can form
@@ -80,7 +105,9 @@ export function createWorldReader() {
               node.parentElement?.closest('.title-section') || hidden(node.parentElement)) continue;
           const range = document.createRange();
           range.selectNodeContents(node);
-          for (const rect of range.getClientRects()) add(rect, `${idFor(element)}-line-${line++}`);
+          for (const [index, rect] of Array.from(range.getClientRects()).entries()) {
+            add(rect, `${idFor(element)}-line-${line++}`, false, node.parentElement, () => range.getClientRects()[index]);
+          }
         }
       });
     }
@@ -99,4 +126,15 @@ export function createWorldReader() {
     } : null;
     return { platforms, walls, width, height, ceiling: window.scrollY + 4, homePortrait, headingPerch };
   };
+  // Only the current attachment is sampled at display cadence. The rest of
+  // the world retains its slower discovery cadence while AOS is moving it.
+  readWorld.trackMotion = (id, movingElements, settle = false) => {
+    const source = sources.get(id);
+    if (!source) return null;
+    const moving = [...movingElements].some(element => element.contains(source.element));
+    if (!moving && !settle) return null;
+    const bounds = source.measure();
+    return bounds ? { ...bounds, moving } : null;
+  };
+  return readWorld;
 }

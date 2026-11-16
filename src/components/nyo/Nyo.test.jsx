@@ -47,6 +47,50 @@ function setSection(root, className) {
 }
 
 describe("Nyo always-on visibility", () => {
+  it.each(['none', 'field', 'pet'].flatMap(focus => ['transitionend', 'transitioncancel'].map(end => ({ focus, end }))))(
+    'rides an entering surface with $focus focus through $end', async ({ focus, end }) => {
+    vi.spyOn(Math, 'random').mockReturnValue(.9);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    const root = document.createElement('main'); root.className = 'tab-panel_list'; setSection(root, 'about'); document.body.append(root);
+    const platform = root.querySelector('[data-nyo-platform]');
+    const unrelated = document.createElement('div'); unrelated.setAttribute('data-nyo-platform', '');
+    unrelated.getBoundingClientRect = vi.fn(() => ({ left: 100, right: 650, top: 600, bottom: 625, width: 550, height: 25 }));
+    unrelated.getClientRects = () => [unrelated.getBoundingClientRect()];
+    const bounds = { left: 200, right: 650, top: 340, bottom: 365, width: 450, height: 25 };
+    platform.getBoundingClientRect = vi.fn(() => ({ ...bounds }));
+    render(<Nyo sceneKey={2} />); loadSprite();
+    const now = performance.now();
+    for (let frame = 0; frame < 300; frame++) act(() => { pendingFrame(now + frame * 16); });
+    await act(async () => {
+      root.append(unrelated);
+      const input = document.createElement('input'); root.append(input);
+      if (focus !== 'none') (focus === 'field' ? input : screen.getByRole('button', { name: 'Pet Nyo' })).focus();
+    });
+    act(() => { pendingFrame(now + 4800); });
+    const sprite = document.querySelector('.nyo-sprite'), surfaceId = sprite.dataset.surface;
+    const center = () => Number(sprite.style.transform.match(/translate3d\(([-.\d]+)px/)[1]) + parseFloat(sprite.style.transformOrigin);
+    const startX = center();
+    const event = type => Object.assign(new Event(type, { bubbles: true }), { propertyName: 'transform' });
+    unrelated.getBoundingClientRect.mockClear();
+    fireEvent(root.querySelector('section'), event('transitionrun'));
+    for (let frame = 1; frame <= 20; frame++) {
+      bounds.top -= 1.25; bounds.bottom -= 1.25; bounds.left += .5; bounds.right += .5;
+      act(() => { pendingFrame(now + 4800 + frame * 16); });
+      expect(Number(sprite.dataset.feet)).toBeCloseTo(bounds.top, 2);
+      expect(center()).toBeCloseTo(startX + frame * .5, 1);
+      expect(sprite.dataset.surface).toBe(surfaceId);
+      expect(requestAnimationFrame).toHaveBeenCalled();
+      requestAnimationFrame.mockClear();
+    }
+    expect(unrelated.getBoundingClientRect.mock.calls.length).toBeLessThanOrEqual(10);
+    // Include the final transform between the last sampled frame and its end event.
+    bounds.top -= 1.25; bounds.bottom -= 1.25;
+    fireEvent(root.querySelector('section'), event(end));
+    act(() => { pendingFrame(now + 5152); });
+    expect(Number(sprite.dataset.feet)).toBeCloseTo(bounds.top, 2);
+    },
+  );
+
   it('notices a dialog opening and closing through style changes', async () => {
     const dialog = document.createElement('div'); dialog.setAttribute('role', 'dialog');
     dialog.style.display = 'none'; dialog.getClientRects = () => [{ width: 400, height: 400 }];
@@ -498,6 +542,12 @@ describe("Nyo always-on visibility", () => {
     const sprite = document.querySelector(".nyo-sprite");
     const transition = (type) => Object.assign(new Event(type, { bubbles: true }), { propertyName: "transform" });
     fireEvent(heading, transition("transitionrun"));
+    bounds.top = 160;
+    act(() => { pendingFrame(now + 16); });
+    expect(Number(sprite.dataset.feet)).toBe(160);
+    bounds.top = 165;
+    act(() => { pendingFrame(now + 32); });
+    expect(Number(sprite.dataset.feet)).toBe(165);
     bounds.top = 180;
     act(() => { pendingFrame(now + 100); });
     expect(Number(sprite.dataset.feet)).toBe(180);
