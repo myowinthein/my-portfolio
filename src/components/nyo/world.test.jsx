@@ -40,17 +40,18 @@ describe("Nyo rendered surfaces", () => {
     expect(read().homePortrait).toBeNull();
   });
 
-  it("perches on the visible Work or Contact heading and clears the perch when hidden", () => {
+  it("uses Work and Contact heading perches only when the mobile layout requests them", () => {
     const root = setup();
     const read = createWorldReader();
     for (const className of ["portfolio", "contact"]) {
       root.innerHTML = `<section class="${className}"><div class="title-section"></div></section>`;
       const title = root.querySelector(".title-section");
       const heading = surface(title, "h1", {}, rect(60, 140, 260, 40));
-      expect(read().headingPerch).toEqual({ left: 60, top: 140 });
-      expect(read({ freePlacement: true }).headingPerch).toBeNull();
-      heading.getClientRects = () => [];
       expect(read().headingPerch).toBeNull();
+      expect(read({ includeHeadingPerch: true }).headingPerch).toEqual({ left: 60, top: 140 });
+      expect(read({ includeHeadingPerch: true, freePlacement: true }).headingPerch).toBeNull();
+      heading.getClientRects = () => [];
+      expect(read({ includeHeadingPerch: true }).headingPerch).toBeNull();
     }
   });
 
@@ -60,7 +61,7 @@ describe("Nyo rendered surfaces", () => {
     surface(root.querySelector(".title-section"), "h1", {}, rect(30, 80, 260, 40));
     const read = createWorldReader();
     expect(read().headingPerch).toBeNull();
-    expect(read({ includeProfilePerch: true }).headingPerch).toEqual({ left: 30, top: 80 });
+    expect(read({ includeHeadingPerch: true }).headingPerch).toEqual({ left: 30, top: 80 });
     expect(read().headingPerch).toBeNull();
   });
 
@@ -76,7 +77,25 @@ describe("Nyo rendered surfaces", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       measureText: () => ({ fontBoundingBoxAscent: 50, actualBoundingBoxAscent: 40 }),
     });
-    expect(createWorldReader()().headingPerch).toEqual({ left: 280, top: 160 });
+    expect(createWorldReader()({ includeHeadingPerch: true }).headingPerch).toEqual({ left: 280, top: 160 });
+  });
+
+  it.each(['portfolio', 'about', 'blog', 'contact'])("excludes %s page-title text and decoration from roaming surfaces", (className) => {
+    const root = setup();
+    root.innerHTML = `<section class="${className}"><div class="title-section"></div></section>`;
+    const title = root.querySelector('.title-section');
+    surface(title, 'h1', {}, rect(200, 130, 600, 60)).textContent = 'Page title';
+    surface(title, 'span', { 'aria-hidden': 'true' }, rect(120, 100, 780, 100)).textContent = 'BACKGROUND';
+    const content = surface(root, 'h3', {}, rect(100, 330, 250, 30)); content.textContent = 'Real content';
+    surface(content, 'span', { 'aria-hidden': 'true' }, rect(100, 270, 200, 40)).textContent = 'Nested decoration';
+    surface(root, 'span', { 'aria-hidden': 'true' }, rect(100, 240, 200, 40)).textContent = 'Decoration';
+    vi.spyOn(document, 'createRange').mockImplementation(() => {
+      let selected;
+      return { selectNodeContents: node => { selected = node; }, getClientRects: () => [selected.parentElement.getBoundingClientRect()] };
+    });
+    const world = createWorldReader()();
+    expect(world.headingPerch).toBeNull();
+    expect(world.platforms.filter(p => p.id !== 'floor')).toEqual([expect.objectContaining({ top: 330, left: 100, right: 350 })]);
   });
 
   it("pins the floor to the window bottom at every scroll position and height", () => {

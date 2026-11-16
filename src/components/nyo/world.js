@@ -10,14 +10,15 @@ export function createWorldReader() {
     if (!ids.has(element)) ids.set(element, `surface-${sequence++}`);
     return ids.get(element);
   };
-  return ({ includeProfilePerch = false, freePlacement = false } = {}) => {
+  return ({ includeHeadingPerch = false, freePlacement = false } = {}) => {
     const root = document.querySelector(".tab-panel_list, .error_page");
     const portraits = [...(root?.querySelectorAll(".home .bg, .home .main-img-mobile") ?? [])];
     const portrait = portraits.find((element) => element.getClientRects().length);
     const portraitRect = portrait?.getBoundingClientRect();
-    const perchHeading = root?.querySelector(includeProfilePerch
-      ? ".portfolio .title-section h1, .contact .title-section h1, .about .title-section h1"
-      : ".portfolio .title-section h1, .contact .title-section h1");
+    // Heading perches are a calm mobile layout, not a desktop roaming lock.
+    const perchHeading = includeHeadingPerch ? root?.querySelector(
+      ".portfolio .title-section h1, .contact .title-section h1, .about .title-section h1",
+    ) : null;
     let perchRect = perchHeading?.getClientRects().length ? perchHeading.getBoundingClientRect() : null;
     if (perchRect) {
       const range = document.createRange();
@@ -62,12 +63,15 @@ export function createWorldReader() {
         if (element.getClientRects().length) add(element.getBoundingClientRect(), idFor(element));
       });
       root.querySelectorAll(TEXT_SURFACES).forEach((element) => {
-        if (!element.getClientRects().length || element.closest(".project-item, .post-container") || element.closest(INTERACTIVE)) return;
+        // Page-title foreground/background text moves with AOS and can form
+        // overlapping ledges near the ceiling. Keep it out of roaming routes.
+        if (!element.getClientRects().length || element.closest('.title-section, [aria-hidden="true"], .project-item, .post-container') || element.closest(INTERACTIVE)) return;
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
         let node;
         let line = 0;
         while ((node = walker.nextNode())) {
-          if (!node.textContent.trim() || node.parentElement?.closest(INTERACTIVE)) continue;
+          if (!node.textContent.trim() || node.parentElement?.closest(INTERACTIVE) ||
+              node.parentElement?.closest('.title-section, [aria-hidden="true"]')) continue;
           const range = document.createRange();
           range.selectNodeContents(node);
           for (const rect of range.getClientRects()) add(rect, `${idFor(element)}-line-${line++}`);

@@ -33,7 +33,60 @@ function loadSprite() {
   act(() => { images[0].onload(); });
 }
 
+function setSection(root, className) {
+  root.innerHTML = `<section class="${className}"><div class="title-section"><h1>Page title</h1><span class="title-bg" aria-hidden="true">BACKGROUND</span></div><div data-nyo-platform=""></div></section>`;
+  for (const [element, left, top, width, height] of [
+    [root.querySelector('h1'), 100, 120, 700, 60],
+    [root.querySelector('.title-bg'), 80, 100, 800, 100],
+    [root.querySelector('[data-nyo-platform]'), 200, 340, 450, 25],
+  ]) {
+    element.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height });
+    element.getClientRects = () => [element.getBoundingClientRect()];
+  }
+}
+
 describe("Nyo always-on visibility", () => {
+  it.each([[1, 'portfolio'], [2, 'about'], [3, 'blog'], [4, 'contact']])('roams desktop section %s without pinning to its page title', (sceneKey, className) => {
+    vi.spyOn(Math, 'random').mockReturnValue(.9);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    const root = document.createElement('main'); root.className = 'tab-panel_list'; setSection(root, className); document.body.append(root);
+    let selected;
+    vi.spyOn(document, 'createRange').mockImplementation(() => ({
+      selectNodeContents: node => { selected = node; },
+      getClientRects: () => [(selected.nodeType === Node.TEXT_NODE ? selected.parentElement : selected).getBoundingClientRect()],
+    }));
+    render(<Nyo sceneKey={sceneKey} />); loadSprite();
+    const now = performance.now();
+    for (let frame = 0; frame < 300; frame++) act(() => { pendingFrame(now + frame * 16); });
+    const sprite = document.querySelector('.nyo-sprite');
+    expect(sprite.dataset.surface).not.toBe('perch');
+    expect(sprite.dataset.animation).toBe('walk');
+    expect(Number(sprite.dataset.feet)).toBe(340);
+    const center = Number(sprite.style.transform.match(/translate3d\(([-.\d]+)px/)[1]) + parseFloat(sprite.style.transformOrigin);
+    expect(center).toBeGreaterThan(300);
+  });
+
+  it('keeps moving after navigating through Work, Profile, Writing and Contact', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(.9);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    const root = document.createElement('main'); root.className = 'tab-panel_list'; setSection(root, 'portfolio'); document.body.append(root);
+    const view = render(<Nyo sceneKey={1} />); loadSprite();
+    let now = performance.now();
+    for (let frame = 0; frame < 300; frame++) act(() => { pendingFrame(now + frame * 16); });
+    now += 4800;
+    const sprite = document.querySelector('.nyo-sprite');
+    for (const [sceneKey, className] of [[2, 'about'], [3, 'blog'], [4, 'contact']]) {
+      const before = Number(sprite.dataset.energy);
+      setSection(root, className); view.rerender(<Nyo sceneKey={sceneKey} />);
+      for (let frame = 0; frame < 220; frame++) act(() => { pendingFrame(now + frame * 16); });
+      now += 3520;
+      expect(sprite.dataset.surface).not.toBe('perch');
+      expect(sprite.dataset.animation).toBe('walk');
+      expect(Number(sprite.dataset.feet)).toBe(340);
+      expect(Number(sprite.dataset.energy)).toBeLessThan(before + 1);
+    }
+  });
+
   it("waits for selection dragging to finish before considering a visit", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.1);
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
@@ -236,8 +289,8 @@ describe("Nyo always-on visibility", () => {
     expect(cancelAnimationFrame).toHaveBeenCalled();
   });
 
-  it.each([false, true])("keeps Nyo above Work content with desktop pointer %s", (desktopPointer) => {
-    media.desktop = desktopPointer;
+  it("keeps mobile Nyo above Work content and scrolls the perch away with its heading", () => {
+    media.desktop = false;
     const root = document.createElement("main"); root.className = "tab-panel_list";
     root.innerHTML = '<section class="portfolio"><div class="title-section"><h1></h1></div></section>';
     const heading = root.querySelector("h1");
@@ -295,8 +348,8 @@ describe("Nyo always-on visibility", () => {
     expect(sprite.style.backgroundPosition).toBe(`${frameMetrics({sheet:"core",row:0,frame:0}).backgroundX}px ${frameMetrics({sheet:"core",row:0,frame:0}).backgroundY}px`);
   });
 
-  it.each([false, true])("plays a complete body reaction on a fixed perch with desktop pointer %s", async (desktopPointer) => {
-    media.desktop = desktopPointer;
+  it("plays a complete body reaction on a mobile heading perch", async () => {
+    media.desktop = false;
     const root = document.createElement("main"); root.className = "tab-panel_list";
     root.innerHTML = '<section class="portfolio"><div class="title-section"><h1></h1></div></section>';
     const heading = root.querySelector("h1");
@@ -372,6 +425,7 @@ describe("Nyo always-on visibility", () => {
   });
 
   it("tracks a heading during its entrance transform and caches the settled perch", () => {
+    media.desktop = false;
     const root = document.createElement("main"); root.className = "tab-panel_list";
     root.innerHTML = '<section class="portfolio"><div class="title-section"><h1></h1></div></section>';
     const heading = root.querySelector("h1");

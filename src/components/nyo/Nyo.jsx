@@ -264,7 +264,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         if (!element.isConnected) movingElements.delete(element);
       }
       if (dirty || (movingElements.size && now - lastMeasure >= 1000 / 12) || (roaming && now - lastMeasure > 500)) {
-        world = readWorld({ includeProfilePerch: !desktop.matches, freePlacement: userPlaced });
+        world = readWorld({ includeHeadingPerch: !desktop.matches, freePlacement: userPlaced });
         const view = viewport();
         world.platforms = world.platforms.filter((p) => p.id === "floor" || (p.top >= view.top + 95 && p.top < view.bottom - 12));
         world.walls = world.walls.filter((w) => world.platforms.some((p) => p.id === w.id));
