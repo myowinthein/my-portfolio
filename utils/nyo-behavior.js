@@ -1,4 +1,5 @@
 import { NYO_RULES } from './nyo-config';
+import { clearNyoEmote, emitNyoEmote } from './nyo-emotes';
 
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const BODY_RADIUS = 19;
@@ -133,16 +134,17 @@ export function requestInterest(pet, point, kind, random = Math.random) {
   return true;
 }
 
-export function petReaction(pet) {
-  if (pet.clock < pet.reactionAfter) return false;
+export function petReaction(pet, random = Math.random) {
+  if (!pet.ground || pet.clock < pet.reactionAfter) return false;
   pet.reactionAfter = pet.clock + 1.5;
   const sleeping = ["sleep", "sleepy"].includes(pet.mode);
-  pet.emote = sleeping ? "" : "♥";
-  pet.emoteUntil = pet.clock + 2;
+  if (sleeping) clearNyoEmote(pet);
+  pet.poseOverride = null; pet.poseUntil = 0;
   if (pet.ground) {
     pet.target = null; pet.intent = null; pet.vx = 0;
     pet.mode = sleeping ? "stretch" : "pet";
     pet.time = 0; pet.wait = sleeping ? NYO_RULES.stretchSeconds : 3.8;
+    if (!sleeping) emitNyoEmote(pet, "affection", random);
   }
   return true;
 }
@@ -155,7 +157,7 @@ export function startleFromTheme(pet, random = Math.random) {
   if (pet.clock < pet.themeAfter) return false;
   pet.themeAfter = pet.clock + 25;
   if (random() >= 0.4) return false;
-  pet.emote = ""; pet.emoteUntil = 0;
+  clearNyoEmote(pet);
   pet.poseOverride = "theme"; pet.poseUntil = pet.clock + 2.4; pet.poseStarted = pet.clock;
   pet.mode = "wait"; pet.time = 0; pet.wait = 2.4;
   pet.vx = 0; pet.target = null; pet.intent = null;

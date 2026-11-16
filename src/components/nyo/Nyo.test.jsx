@@ -58,12 +58,13 @@ describe("Nyo always-on visibility", () => {
     root.remove();
   });
   it("shows an emoji when petted without bringing back visibility controls", () => {
+    media.desktop = false;
     render(<Nyo sceneKey={0} />);
     loadSprite();
     act(() => { pendingFrame(performance.now()); });
     fireEvent.click(screen.getByRole("button", { name: "Pet Nyo" }));
     act(() => { pendingFrame(performance.now() + 16); });
-    expect(document.querySelector(".nyo-reaction").textContent).toMatch(/♥|✨|👋/);
+    expect(document.querySelector(".nyo-reaction").textContent).toMatch(/♥|♡/);
     expect(document.querySelector(".nyo-sprite")).toHaveStyle({ opacity: "1" });
   });
   it("sometimes uses the dedicated face when the light/dark theme switches", async () => {
@@ -343,7 +344,7 @@ describe("Nyo always-on visibility", () => {
     fireEvent.click(screen.getByRole("button", { name: "Pet Nyo" }));
     expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
     act(() => { pendingFrame(performance.now()); });
-    expect(document.querySelector(".nyo-reaction").textContent).toMatch(/♥|✨|👋/);
+    expect(document.querySelector(".nyo-reaction").textContent).toMatch(/♥|♡/);
     expect(document.querySelector(".nyo-sprite").style.backgroundPosition).toBe(`${frameMetrics({sheet:"core",row:0,frame:0}).backgroundX}px ${frameMetrics({sheet:"core",row:0,frame:0}).backgroundY}px`);
   });
 
@@ -479,7 +480,9 @@ async function draggablePet() {
 
 describe("Nyo desktop carrying", () => {
   it("keeps a short click as a pet reaction and waits for the drag threshold", async () => {
-    const { button, sprite, now } = await draggablePet();
+    const { button, sprite, now: started } = await draggablePet();
+    for (let i = 1; i <= 80; i++) act(() => { pendingFrame(started + i * 16); });
+    const now = started + 1280;
     mousePointer("pointerdown", button, 100, 150);
     mousePointer("pointermove", button, 103, 151);
     act(() => { pendingFrame(now + 16); });
@@ -487,12 +490,13 @@ describe("Nyo desktop carrying", () => {
     mousePointer("pointerup", button, 103, 151);
     fireEvent.click(button, { detail: 1 });
     act(() => { pendingFrame(now + 32); });
-    expect(document.querySelector(".nyo-reaction").textContent).toMatch(/♥|✨|👋/);
+    expect(document.querySelector(".nyo-reaction").textContent).toMatch(/♥|♡/);
     expect(button.setPointerCapture).toHaveBeenCalledWith(7);
     expect(button.releasePointerCapture).toHaveBeenCalledWith(7);
   });
 
   it("follows the captured pointer, suppresses the release click, and rests after landing", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(.9);
     const { button, sprite, now } = await draggablePet();
     mousePointer("pointerdown", button, 100, 150);
     mousePointer("pointermove", document.body, 300, 250);

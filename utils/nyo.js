@@ -1,6 +1,7 @@
 import { canRun, chooseDestination, considerClimb, routeTo } from "./nyo-behavior";
-import { NYO_ENERGY, NYO_RULES, NYO_SIZE } from "./nyo-config";
+import { NYO_EMOTES, NYO_ENERGY, NYO_RULES, NYO_SIZE } from "./nyo-config";
 import { climbGrip, frameMetrics } from "./nyo-art";
+import { clearNyoEmote, createEmoteState, emitNyoEmote } from "./nyo-emotes";
 
 export const NYO_WIDTH = NYO_SIZE.width;
 export const NYO_HEIGHT = NYO_SIZE.height;
@@ -78,7 +79,8 @@ export function createPet(world, viewport, random = Math.random) {
     airTime: 0, parachute: false, parachuteTried: false, parachuteTime: 0,
     lookDirection: 1, arrivalKind: null,
     selectionAfter: 0, chaseAfter: 0, reactionAfter: 0, themeAfter: 0,
-    emote: "", emoteUntil: 0, restAfter: 8, climbDistance: 0,
+    ...createEmoteState(), emoteQuiet: false, climbSuccesses: 0, climbGoal: null,
+    celebrateLanding: false, restAfter: 8, climbDistance: 0,
     // Brief single-frame face override, same pattern as emote/emoteUntil, but
     // for body pose. Doesn't touch pet.mode, so it never disturbs physics.
     poseOverride: null, poseUntil: 0,
@@ -90,12 +92,14 @@ export function updateEnergy(pet, dt, mode = pet.mode) {
   const rate = mode === "climb" && pet.climbRest > 0 ? 0.1 : (NYO_ENERGY[mode] ?? -0.15);
   pet.energy = clamp(pet.energy + Math.max(0, dt) * rate, 0, 100);
 }
-function progressRest(pet) {
+function progressRest(pet, random = Math.random) {
   if (pet.mode === "land") {
     if (pet.time >= NYO_RULES.landingSeconds) {
       const next = pet.arrivalKind ? "investigate" : pet.hardLanding ? "sad" : "proud";
       pet.wait = next === "investigate" ? 3 : next === "sad" ? 1.5 : 1.4;
       pet.arrivalKind = null; enter(pet, next);
+      if (pet.celebrateLanding && next === "proud") emitNyoEmote(pet, "achievement", random);
+      pet.celebrateLanding = false;
     }
     return true;
   }
@@ -105,7 +109,7 @@ function progressRest(pet) {
   }
   if (pet.mode === "sleep") {
     if (pet.time >= NYO_RULES.minimumSleep && pet.energy >= 99.999) {
-      pet.energy = 100; pet.wait = NYO_RULES.stretchSeconds; pet.emote = ""; enter(pet, "stretch");
+      pet.energy = 100; pet.wait = NYO_RULES.stretchSeconds; clearNyoEmote(pet); enter(pet, "stretch");
     }
     return true;
   }
@@ -120,7 +124,7 @@ export function stepRestingPet(pet, seconds) {
 export function petMemory(pet) {
   return Object.fromEntries(["clock", "energy", "curiosity", "playfulness", "visited", "failed",
     "selectionAfter", "chaseAfter", "reactionAfter", "themeAfter", "runAfter", "climbAfter",
-    "parachuteAfter", "pawAfter", "restAfter"].map(key => [key, pet[key]]));
+    "parachuteAfter", "pawAfter", "restAfter", "climbSuccesses", "emoteHistory"].map(key => [key, pet[key]]));
 }
 export function relocatePet(pet, world, viewport) {
   const resting = ["sleep", "sleepy", "stretch", "sit"].includes(pet.mode);
@@ -140,7 +144,7 @@ export function relocatePet(pet, world, viewport) {
 function arrive(pet) {
   pet.lookDirection = pet.intent?.x >= pet.x ? 1 : -1;
   pet.intent = null; pet.target = null; pet.vx = 0; pet.wait = 3;
-  pet.emote = ""; enter(pet, "investigate");
+  clearNyoEmote(pet); enter(pet, "investigate");
 }
 
 export function jumpVelocity(from, target) {
@@ -162,6 +166,7 @@ export function jumpVelocity(from, target) {
 function startJump(pet, point, random = Math.random) {
   const velocity = jumpVelocity(pet, point);
   if (!velocity) return false;
+  if (pet.mode !== "ledge") pet.climbGoal = null;
   Object.assign(pet, velocity);
   // Only borderline climbs sometimes undershoot; the resulting arc still uses gravity.
   if (point.y < pet.y - 65 && random() < 0.12) pet.vy *= 0.88;
@@ -182,11 +187,13 @@ function planWalk(pet, world, random) {
   if (!support) { pet.ground = null; enter(pet, "fall"); return; }
   pet.target = null;
   if (pet.energy < NYO_RULES.tiredEnergy && support.right - support.left > 90) {
-    pet.intent = null; pet.wait = NYO_RULES.sleepySeconds; pet.emote = ""; enter(pet, "sleepy"); return;
+    pet.intent = null; pet.wait = NYO_RULES.sleepySeconds; clearNyoEmote(pet); enter(pet, "sleepy"); return;
   }
   if (!pet.intent && pet.clock > pet.restAfter && random() < 0.2) {
     pet.restAfter = pet.clock + 12; pet.wait = 4.5;
-    enter(pet, random() < 0.7 ? "sit" : "wave"); return;
+    enter(pet, random() < 0.7 ? "sit" : "wave");
+    if (pet.mode === "wave") emitNyoEmote(pet, "greeting", random);
+    return;
   }
   if (pet.intent && (pet.intent.until < pet.clock ||
       (pet.intent.kind !== "chase" && !world.platforms.some(p => p.id === pet.intent.id)))) pet.intent = null;
@@ -215,8 +222,7 @@ function planWalk(pet, world, random) {
     }
     if (pet.intent && !pet.target) {
       pet.failed.push({ id: pet.intent.id, until: pet.clock + 15 });
-      pet.intent = null; pet.emote = "?"; pet.emoteUntil = pet.clock + 1.2;
-      pet.poseOverride = "confused"; pet.poseUntil = pet.clock + 1.2;
+      pet.intent = null; emitNyoEmote(pet, "confused", random);
     }
   }
   if (pet.target) pet.direction = pet.target.launchX >= pet.x ? 1 : -1;
@@ -240,6 +246,7 @@ function catchWall(pet, world, oldX, random) {
     return true;
   }
   pet.direction = direction; pet.wall = wall.id; pet.ground = null;
+  pet.climbGoal = wall.id;
   pet.vx = 0; pet.vy = 0; pet.climbDistance = 0; pet.climbRest = 0;
   pet.climbAfter = pet.clock + NYO_RULES.climbCooldown;
   enter(pet, "hang"); return true;
@@ -249,18 +256,22 @@ function landOn(pet, platform) {
   const reachedPoint = pet.jumpPoint && Math.abs(pet.jumpPoint.y - platform.top) < 6 && Math.abs(pet.jumpPoint.x - pet.x) < 30;
   if (pet.jumpGoal && pet.jumpGoal !== platform.id && !reachedPoint) {
     pet.failed.push({ id: pet.jumpGoal, until: pet.clock + 18 });
-    pet.intent = null; pet.emote = "😮"; pet.emoteUntil = pet.clock + 1.5;
-    pet.poseOverride = "startled"; pet.poseUntil = pet.clock + 1.5;
+    pet.intent = null; emitNyoEmote(pet, "missedLanding");
   }
   pet.jumpGoal = null;
   if (platform.id !== "floor") pet.visited = [...pet.visited.filter((id) => id !== platform.id), platform.id].slice(-5);
   if (pet.intent?.id === platform.id || (pet.intent?.kind === "selection" && reachedPoint)) {
     pet.arrivalKind = pet.intent.kind === "selection" ? "selection" : null;
     pet.lookDirection = pet.intent.x >= pet.x ? 1 : -1;
-    pet.emote = ""; pet.emoteUntil = 0; pet.intent = null;
+    clearNyoEmote(pet); pet.intent = null;
   }
   pet.jumpPoint = null;
   pet.hardLanding = pet.vy > 650;
+  if (pet.climbGoal === platform.id && !pet.hardLanding) {
+    pet.climbSuccesses += 1;
+    pet.celebrateLanding = pet.climbSuccesses % NYO_EMOTES.climbsPerCelebration === 0;
+  } else pet.celebrateLanding = false;
+  pet.climbGoal = null;
   pet.y = platform.top; pet.vx = 0; pet.vy = 0;
   pet.ground = platform.id;
   pet.wall = null;
@@ -283,7 +294,7 @@ function advance(pet, world, dt, random) {
   }
   const floor = world.platforms.find(p => p.id === "floor");
   if (floor && pet.y > floor.top && hasFooting(pet, floor)) { landOn(pet, floor); return; }
-  if (progressRest(pet)) return;
+  if (progressRest(pet, random)) return;
   if (REST_MODES.includes(pet.mode)) {
     if (pet.time >= pet.wait) planWalk(pet, world, random);
     return;
@@ -384,11 +395,10 @@ function enforceCeiling(pet, world) {
   pet.wall = null;
   pet.target = null;
   pet.intent = null;
-  if (bumped) {
-    pet.emote = "😮"; pet.emoteUntil = pet.clock + 1.2;
-    pet.poseOverride = "startled"; pet.poseUntil = pet.clock + 1.2;
-  }
   enter(pet, "fall");
+  if (bumped) {
+    pet.climbGoal = null; emitNyoEmote(pet, "ceiling");
+  }
 }
 
 export function stepPet(pet, world, seconds, random = Math.random) {

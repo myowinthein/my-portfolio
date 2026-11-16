@@ -5,6 +5,7 @@ import { createWorldReader } from "./world";
 import { petReaction, requestInterest, requestPawReach, startleFromTheme } from "../../../utils/nyo-behavior";
 import { carryGrip, drawFrame, frameMetrics, parachuteHands } from "../../../utils/nyo-art";
 import { NYO_SIZE } from "../../../utils/nyo-config";
+import { nyoEmote } from "../../../utils/nyo-emotes";
 import { CONTROL, dropSurface, safePetHitbox, selectedRange, selectionSurface } from "./interactions";
 
 // Core appears first. Extra and dedicated poses decode in the background;
@@ -179,7 +180,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       } else {
         pet.x = dropTarget.x;
         Object.assign(pet, { mode: "fall", time: 0, ground: null, wall: null, target: null,
-          intent: null, jumpGoal: null, jumpPoint: null, poseOverride: null, vx: 0, vy: 0,
+          intent: null, jumpGoal: null, jumpPoint: null, climbGoal: null, celebrateLanding: false, poseOverride: null, vx: 0, vy: 0,
           fallStartY: pet.y, airTime: 0, parachute: false, parachuteTried: true });
         if (reducedMotion.matches || Math.abs(dropTarget.top - pet.y) <= 12) {
           pet.y = dropTarget.top; pet.ground = dropTarget.id;
@@ -191,8 +192,12 @@ export default function Nyo({ sceneKey, lost = false }) {
       schedule();
     };
     const resolvedCell = (state) => {
-      let cell = petCell(state);
-      if (!assetUrlsRef.current[cell.sheet]) cell = petCell(state, false);
+      // Reduced motion holds the current posture's first frame, so sleep text
+      // still accompanies a sleeping body instead of the generic standing pose.
+      const pose = reducedMotion.matches ? { ...state, time: 0,
+        poseOverride: state.poseOverride === "theme" ? null : state.poseOverride } : state;
+      let cell = petCell(pose);
+      if (!assetUrlsRef.current[cell.sheet]) cell = petCell(pose, false);
       if (!assetUrlsRef.current[cell.sheet]) cell = { sheet: "core", row: 0, frame: 0 };
       return cell;
     };
@@ -275,6 +280,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       }
       if (!pet) pet = createPet(world, viewport());
       else if (relocate) { relocatePet(pet, world, viewport()); relocate = false; }
+      pet.emoteQuiet = Boolean(quiet || dialog || reducedMotion.matches);
       if (pickup?.active) { renderCarried(dt); return; }
       roaming = desktop.matches && !reducedMotion.matches && !world.homePortrait?.mobile && !world.headingPerch;
       // Only geometry is retained; selected text is never read or transmitted.
@@ -322,7 +328,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         }
         cell = resolvedCell(pet);
         if (lost && ["idle", "proud"].includes(pet.mode)) cell = resolvedCell({ ...pet, mode: "wait" });
-        if (["idle", "sit", "wait"].includes(pet.mode) && pointer && now < lookUntil && !quiet) {
+        if (["idle", "sit", "wait"].includes(pet.mode) && !(pet.poseOverride && pet.poseUntil > pet.clock) && pointer && now < lookUntil && !quiet) {
           const dx = pointer.x + window.scrollX - pet.x;
           const dy = pointer.y + window.scrollY - (pet.y - 55);
           if (Math.hypot(dx, dy) < 450 && assetUrlsRef.current.extra) cell = gazeCell(dx, dy);
@@ -335,7 +341,7 @@ export default function Nyo({ sceneKey, lost = false }) {
           if (!restful) Object.assign(pet, { mode: "idle", time: 0 });
         }
         stepRestingPet(pet, dt);
-        cell = reducedMotion.matches ? { sheet: "core", row: 0, frame: 0 } : resolvedCell(pet);
+        cell = resolvedCell(pet);
         x = (desktop.matches ? 16 : 128) + NYO_WIDTH / 2;
         y = Math.max(NYO_HEIGHT + 16, window.innerHeight - (desktop.matches ? 70 : 89));
         if (world.homePortrait) {
@@ -390,7 +396,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         const a=hands[0].x-left,b=hands[1].x-left;
         ropesRef.current.setAttribute("d",`M${80+(8-80)*opening} 48L${a} 125M${80+(56-80)*opening} 48L${a} 125M${80+(104-80)*opening} 48L${b} 125M${80+(152-80)*opening} 48L${b} 125`);
       }
-      const emoji = pet.emoteUntil > pet.clock ? pet.emote : pet.mode === "sleep" ? "Zzz" : "";
+      const emoji = nyoEmote(pet, { quiet: Boolean(quiet || dialog), reducedMotion: reducedMotion.matches });
       if (bubble.textContent !== emoji) bubble.textContent = emoji;
       bubble.style.opacity = visible && emoji ? "1" : "0";
       bubble.style.transform = `translate3d(${Math.max(8, Math.min(window.innerWidth - 52, bounds.left + bounds.width / 2 - 20))}px, ${Math.max(8, bounds.top - 32)}px, 0)`;

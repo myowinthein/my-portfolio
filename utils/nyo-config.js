@@ -18,3 +18,18 @@ export const NYO_ENERGY = Object.freeze({
   stretch: -0.1, investigate: -0.15, pet: -0.1, reach: -0.1,
   wave: -0.15, proud: 0.2, sad: 0.2, carried: 0,
 });
+
+// Each event has a small semantic vocabulary. Pick once per event, never on a timer.
+export const NYO_EMOTES = Object.freeze({
+  ambientGap: 20,
+  climbsPerCelebration: 3,
+  reactions: {
+    confused: { symbols: ['?'], seconds: 1.2, cooldown: 4, priority: 3, pose: 'confused' },
+    missedLanding: { symbols: ['😮'], seconds: 1.5, cooldown: 4, priority: 3, pose: 'startled' },
+    ceiling: { symbols: ['😮'], seconds: 1.2, cooldown: 4, priority: 3, pose: 'startled' },
+    affection: { symbols: ['♥', '♡'], seconds: 2, cooldown: 3, priority: 4, modes: ['pet'], direct: true },
+    greeting: { symbols: ['👋'], seconds: 1.3, cooldown: 90, priority: 1, modes: ['wave'], ambient: true, chance: 0.4 },
+    achievement: { symbols: ['✨', '⭐'], seconds: 1.4, cooldown: 60, priority: 2, modes: ['proud'], ambient: true },
+    sleep: { symbols: ['Zzz'], modes: ['sleep'] },
+  },
+});
