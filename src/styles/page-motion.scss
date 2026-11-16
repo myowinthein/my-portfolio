@@ -1,0 +1,11 @@
+// Shared rise distance comes from config through the server-rendered <html>.
+// AOS's more specific .aos-animate rule supplies the final zero transform.
+[data-aos="fade-up"] {
+  transform: translate3d(0, var(--page-motion-rise), 0);
+}
+
+// The approved entrance has no covering wipe on any main section.
+.tab-panel_list > div.react-tabs__tab-panel--selected::after {
+  animation: none;
+  visibility: hidden;
+}

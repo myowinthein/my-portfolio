@@ -13,13 +13,13 @@ const NotFound = () => {
     <main className="error_page">
       <div className="hero">
         <div className="content">
-          <div className="error-code" data-aos="fade-up" data-aos-duration="1200">
+          <div className="error-code" data-aos="fade-up">
             404
           </div>
-          <h1 data-aos="fade-up" data-aos-duration="1200">
+          <h1 data-aos="fade-up">
             Page not found
           </h1>
-          <p data-aos="fade-up" data-aos-duration="1200" data-aos-delay="50">
+          <p data-aos="fade-up" data-aos-delay="50">
             The page you are looking for could not be found.
           </p>
 
@@ -27,7 +27,6 @@ const NotFound = () => {
             href="/"
             className="button"
             data-aos="fade-up"
-            data-aos-duration="1200"
             data-aos-delay="100"
           >
             <span className="button-text">BACK TO HOME</span>

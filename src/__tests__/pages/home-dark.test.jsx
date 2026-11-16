@@ -56,12 +56,10 @@ describe('HomeDark', () => {
   it('tracks pointer and keyboard navigation while preserving link focus', async () => {
     const user = userEvent.setup();
     renderWithRouter(<HomeDark />);
-    expect(screen.getByRole('region', { name: 'Try an entrance pair' })).toBeInTheDocument();
     const work = screen.getByRole('link', { name: menuLabels.work });
     const header = work.closest('.header');
 
     await user.click(work);
-    expect(screen.queryByRole('region', { name: 'Try an entrance pair' })).not.toBeInTheDocument();
     expect(header).toHaveAttribute('data-keyboard-navigation', 'false');
     expect(work).toHaveFocus();
 

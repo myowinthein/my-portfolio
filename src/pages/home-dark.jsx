@@ -12,12 +12,11 @@ import Social from "../components/Social";
 import SwitchDark from "../components/switch/SwitchDark";
 import { seoName, menuLabels } from "../config";
 import { sections } from "../config/sections";
-import HomeEntryPreview from "../components/preview/HomeEntryPreview";
 
 const Nyo = dynamic(() => import("../components/nyo/Nyo"), { ssr: false });
 
 const TabTitle = ({ bg, children }) => (
-  <div className="title-section text-center" data-aos="fade-up" data-aos-duration="1200">
+  <div className="title-section text-center" data-aos="fade-up">
     <h1>{children}</h1>
     <span className="title-bg" aria-hidden="true">{bg}</span>
   </div>
@@ -102,7 +101,6 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
               <div
                 className="container-fluid main-container container-home p-0 g-0"
                 data-aos="fade-up"
-                data-aos-duration="1200"
               >
                 <div className="color-block d-none d-lg-block"></div>
                 <Hero />
@@ -136,7 +134,6 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
               <div
                 className="container"
                 data-aos="fade-up"
-                data-aos-duration="1200"
               >
                 {/*  Articles Starts  */}
                 <div className="pb-50">
@@ -155,7 +152,6 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
               <div
                 className="container"
                 data-aos="fade-up"
-                data-aos-duration="1200"
               >
                 <div className="row">
                   {/*  Left Side Starts */}
@@ -185,7 +181,6 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             </div>}
             {/* Contact Content Ends */}
           </div>
-          {nyoScene === 0 && <HomeEntryPreview />}
         </div>
       </div>
       <Nyo sceneKey={nyoScene} />

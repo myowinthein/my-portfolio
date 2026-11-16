@@ -25,9 +25,9 @@ describe('MyApp', () => {
     expect(useAllBlogData).toHaveBeenLastCalledWith({ enabled: false });
   });
 
-  it('initializes AOS on mount', () => {
+  it('initializes the shared page entrance on mount', () => {
     render(<MyApp Component={StubComponent} pageProps={{ label: 'hi' }} />);
-    expect(Aos.init).toHaveBeenCalledWith({ duration: 1200 });
+    expect(Aos.init).toHaveBeenCalledWith({ duration: 650, easing: 'ease-out' });
   });
 
   it('renders the page Component with pageProps', () => {
