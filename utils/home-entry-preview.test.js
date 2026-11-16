@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { homeEntryPreviewDefinition as definition, pageMotionDefaults } from '../src/config/pageMotion';
+import { homeEntryPreviewDefinition as definition, originalPageMotion, pageMotionDefaults } from '../src/config/pageMotion';
 import { homeEntryPreviewScript, initializeHomeEntryPreview } from './home-entry-preview';
 
 const initialize = () => initializeHomeEntryPreview(window, definition);
@@ -14,11 +14,14 @@ afterEach(() => {
 });
 
 describe('Home entrance preview bootstrap', () => {
-  it('keeps the original pair and preserves distinct content/cover easing', () => {
+  it('defaults to the recommended stationary fade with no cover', () => {
     expect(initialize()).toEqual(pageMotionDefaults);
     const style = document.documentElement.style;
-    expect(style.getPropertyValue('--home-entry-from-transform')).toBe('translate3d(0, 100px, 0)');
-    expect(style.getPropertyValue('--home-entry-content-duration')).toBe('1200ms');
+    expect(style.getPropertyValue('--home-entry-from-transform')).toBe('none');
+    expect(style.getPropertyValue('--home-entry-content-duration')).toBe('450ms');
+    expect(style.getPropertyValue('--home-entry-content-easing')).toBe('ease-out');
+    expect(style.getPropertyValue('--home-entry-cover-animation')).toBe('none');
+    expect(style.getPropertyValue('--home-entry-cover-visibility')).toBe('hidden');
     expect(style.getPropertyValue('--home-entry-cover-duration')).toBe('900ms');
     expect(style.getPropertyValue('--home-entry-cover-easing')).toBe('cubic-bezier(0.77, 0, 0.175, 1)');
   });
@@ -40,7 +43,7 @@ describe('Home entrance preview bootstrap', () => {
     sessionStorage.setItem(definition.storageKey, 'null'); history.replaceState({}, '', '/'); expect(initialize()).toEqual(pageMotionDefaults);
   });
   it('uses defaults for omitted fields in a shared URL instead of leaking a previous pair', () => {
-    sessionStorage.setItem(definition.storageKey, JSON.stringify({ ...pageMotionDefaults, cover: 'none' }));
+    sessionStorage.setItem(definition.storageKey, JSON.stringify({ ...pageMotionDefaults, cover: 'wipe-left' }));
     history.replaceState({}, '', query({ content: 'zoom-in' }));
     expect(initialize()).toEqual({ ...pageMotionDefaults, content: 'zoom-in' });
   });
@@ -54,6 +57,11 @@ describe('Home entrance preview bootstrap', () => {
   it('restores original settings even when submitted fields and saved preferences differ', () => {
     sessionStorage.setItem(definition.storageKey, JSON.stringify({ ...pageMotionDefaults, content: 'zoom-in' }));
     history.replaceState({}, '', '/?motion-reset=1&motion-content=flip-left');
+    expect(initialize()).toEqual(originalPageMotion); expect(stored()).toEqual(originalPageMotion);
+  });
+  it('loads the recommendation over both old saved settings and URL fields', () => {
+    sessionStorage.setItem(definition.storageKey, JSON.stringify(originalPageMotion));
+    history.replaceState({}, '', '/?motion-reset=recommended&motion-content=flip-left&motion-cover=wipe-right');
     expect(initialize()).toEqual(pageMotionDefaults); expect(stored()).toEqual(pageMotionDefaults);
   });
   it('disables both layers independently and leaves reduced-motion CSS authoritative', () => {

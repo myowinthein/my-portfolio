@@ -1,8 +1,12 @@
-// Shared entrance defaults. The temporary Home panel can override this pair
-// for a tab; keeping the final pair only requires changing these defaults.
-export const pageMotionDefaults = Object.freeze({
+// Keep the original pair available for comparison while the temporary panel
+// uses the recommended pair as its default.
+export const originalPageMotion = Object.freeze({
   content: 'fade-up', contentDuration: 1200, contentEasing: 'ease',
   cover: 'wipe-down', coverDuration: 900, coverEasing: 'tunis',
+});
+export const pageMotionDefaults = Object.freeze({
+  ...originalPageMotion,
+  content: 'fade', contentDuration: 450, contentEasing: 'ease-out', cover: 'none',
 });
 
 export const contentEntrances = [
@@ -47,6 +51,6 @@ export const entranceEasings = [
 ];
 
 export const homeEntryPreviewDefinition = {
-  defaults: pageMotionDefaults, contentEntrances, coverEntrances, entranceEasings,
+  defaults: pageMotionDefaults, original: originalPageMotion, contentEntrances, coverEntrances, entranceEasings,
   storageKey: 'myowin-home-entry-preview', queryPrefix: 'motion-',
 };

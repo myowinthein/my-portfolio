@@ -3,11 +3,12 @@ import { homeEntryPreviewDefinition } from '../src/config/pageMotion';
 // Self-contained for the pre-paint script and the React panel. No DOM inside
 // React's hydrated tree is edited; root CSS variables control only Home.
 export function initializeHomeEntryPreview(win, definition) {
-  const { defaults, contentEntrances, coverEntrances, entranceEasings, storageKey, queryPrefix } = definition;
+  const { defaults, original, contentEntrances, coverEntrances, entranceEasings, storageKey, queryPrefix } = definition;
   let candidate = {};
   try {
     const params = new win.URL(win.location.href).searchParams;
-    if (params.get(`${queryPrefix}reset`) === '1') candidate = defaults;
+    if (params.get(`${queryPrefix}reset`) === '1') candidate = original;
+    else if (params.get(`${queryPrefix}reset`) === 'recommended') candidate = defaults;
     else if (Object.keys(defaults).some(key => params.has(`${queryPrefix}${key}`))) {
       candidate = Object.fromEntries(Object.keys(defaults).map(key => [key, params.get(`${queryPrefix}${key}`)]));
     } else candidate = JSON.parse(win.sessionStorage.getItem(storageKey) || '{}');

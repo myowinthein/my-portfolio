@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { contentEntrances, coverEntrances, entranceEasings, homeEntryPreviewDefinition, pageMotionDefaults } from '../../config/pageMotion';
+import { contentEntrances, coverEntrances, entranceEasings, homeEntryPreviewDefinition, originalPageMotion, pageMotionDefaults } from '../../config/pageMotion';
 import { getHomeEntryPreview } from '../../../utils/home-entry-preview';
 import useReducedMotion from '../../hooks/useReducedMotion';
 
@@ -11,6 +11,7 @@ export default function HomeEntryPreview() {
   useEffect(() => { setSettings({ ...getHomeEntryPreview() }); }, []);
   const update = (key, value) => setSettings(previous => ({ ...previous, [key]: value }));
   const name = key => `${homeEntryPreviewDefinition.queryPrefix}${key}`;
+  const label = (options, value) => options.find(option => option.value === value)?.label;
   return (
     <section className="home-entry-preview" aria-labelledby="home-entry-preview-title">
       <p className="home-entry-preview__eyebrow">Temporary preview</p>
@@ -37,9 +38,11 @@ export default function HomeEntryPreview() {
         </fieldset>)}
         <div className="home-entry-preview__actions">
           <button className="home-entry-preview__apply" type="submit">Apply &amp; reload</button>
+          <button type="submit" name={name('reset')} value="recommended" formNoValidate>Try recommendation</button>
           <button type="submit" name={name('reset')} value="1" formNoValidate>Restore original</button>
         </div>
-        <p className="home-entry-preview__original">Original: Fade up ({pageMotionDefaults.contentDuration} ms) + Top to bottom ({pageMotionDefaults.coverDuration} ms).</p>
+        <p className="home-entry-preview__original">Recommended: {label(contentEntrances, pageMotionDefaults.content)} ({pageMotionDefaults.contentDuration} ms, {label(entranceEasings, pageMotionDefaults.contentEasing)}) + {pageMotionDefaults.cover === 'none' ? 'No cover' : label(coverEntrances, pageMotionDefaults.cover)}.<br />
+          Original: Fade up ({originalPageMotion.contentDuration} ms) + Top to bottom ({originalPageMotion.coverDuration} ms).</p>
       </form>}
     </section>
   );

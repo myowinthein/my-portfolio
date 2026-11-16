@@ -48,6 +48,12 @@ it('offers a reset that bypasses invalid draft durations', () => {
   expect(reset).toHaveAttribute('value', '1'); expect(reset).toHaveAttribute('formnovalidate');
   expect(screen.getByLabelText('Content duration (ms)')).toHaveAttribute('min', '100');
   expect(screen.getByLabelText('Content duration (ms)')).toHaveAttribute('max', '3000');
+  const recommended = screen.getByRole('button', { name: 'Try recommendation' });
+  expect(recommended).toHaveAttribute('name', 'motion-reset');
+  expect(recommended).toHaveAttribute('value', 'recommended');
+  expect(recommended).toHaveAttribute('formnovalidate');
+  expect(screen.getByText(/Recommended: Fade \(450 ms, Ease out\) \+ No cover/)).toBeInTheDocument();
+  expect(screen.getByText(/Original: Fade up \(1200 ms\) \+ Top to bottom \(900 ms\)/)).toBeInTheDocument();
 });
 
 it('explains why reduced-motion users do not see the selected animations', () => {
