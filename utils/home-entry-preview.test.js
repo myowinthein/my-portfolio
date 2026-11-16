@@ -14,11 +14,11 @@ afterEach(() => {
 });
 
 describe('Home entrance preview bootstrap', () => {
-  it('defaults to the recommended stationary fade with no cover', () => {
+  it('defaults to the recommended short upward fade with no cover', () => {
     expect(initialize()).toEqual(pageMotionDefaults);
     const style = document.documentElement.style;
-    expect(style.getPropertyValue('--home-entry-from-transform')).toBe('none');
-    expect(style.getPropertyValue('--home-entry-content-duration')).toBe('450ms');
+    expect(style.getPropertyValue('--home-entry-from-transform')).toBe('translate3d(0, 40px, 0)');
+    expect(style.getPropertyValue('--home-entry-content-duration')).toBe('650ms');
     expect(style.getPropertyValue('--home-entry-content-easing')).toBe('ease-out');
     expect(style.getPropertyValue('--home-entry-cover-animation')).toBe('none');
     expect(style.getPropertyValue('--home-entry-cover-visibility')).toBe('hidden');

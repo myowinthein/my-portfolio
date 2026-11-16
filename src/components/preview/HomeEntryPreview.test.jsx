@@ -52,7 +52,7 @@ it('offers a reset that bypasses invalid draft durations', () => {
   expect(recommended).toHaveAttribute('name', 'motion-reset');
   expect(recommended).toHaveAttribute('value', 'recommended');
   expect(recommended).toHaveAttribute('formnovalidate');
-  expect(screen.getByText(/Recommended: Fade \(450 ms, Ease out\) \+ No cover/)).toBeInTheDocument();
+  expect(screen.getByText(/Recommended: Gentle rise \(40px\) \(650 ms, Ease out\) \+ No cover/)).toBeInTheDocument();
   expect(screen.getByText(/Original: Fade up \(1200 ms\) \+ Top to bottom \(900 ms\)/)).toBeInTheDocument();
 });
 

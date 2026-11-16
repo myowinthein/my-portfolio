@@ -6,13 +6,14 @@ export const originalPageMotion = Object.freeze({
 });
 export const pageMotionDefaults = Object.freeze({
   ...originalPageMotion,
-  content: 'fade', contentDuration: 450, contentEasing: 'ease-out', cover: 'none',
+  content: 'fade-up-soft', contentDuration: 650, contentEasing: 'ease-out', cover: 'none',
 });
 
 export const contentEntrances = [
   { value: 'none', label: 'None', transform: 'none', toTransform: 'none', opacity: 1 },
   { value: 'fade', label: 'Fade', transform: 'none', opacity: 0 },
   ...[
+    ['fade-up-soft', 'Gentle rise (40px)', 'translate3d(0, 40px, 0)'],
     ['fade-up', 'Fade up', 'translate3d(0, 100px, 0)'],
     ['fade-down', 'Fade down', 'translate3d(0, -100px, 0)'],
     ['fade-left', 'Fade from right', 'translate3d(100px, 0, 0)'],
