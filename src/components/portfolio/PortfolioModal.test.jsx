@@ -46,7 +46,7 @@ describe('PortfolioModal', () => {
     expect(screen.queryByRole('heading', { name: 'My contribution' })).not.toBeInTheDocument();
   });
 
-  it('renders preview links in the header without dot separators', () => {
+  it('renders preview links below the four attributes without dot separators', () => {
     render(
       <PortfolioModal
         modalCategory="SaaS"
@@ -61,7 +61,10 @@ describe('PortfolioModal', () => {
       />
     );
 
-    expect(screen.getByText('App Store').closest('.portfolio-modal-header')).not.toBeNull();
+    expect(screen.getByText('App Store').closest('.portfolio-modal-header')).toBeNull();
+    const preview = screen.getByRole('navigation', { name: 'Preview' });
+    expect(preview.closest('.modal__details')).not.toBeNull();
+    expect(document.querySelector('.portfolio-details-grid').compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('App Store').closest('a')).toHaveAttribute('href', 'https://apps.apple.com/x');
     expect(screen.getByText('Google Play').closest('a')).toHaveAttribute('href', 'https://play.google.com/x');
     expect(screen.queryByText('·')).not.toBeInTheDocument();

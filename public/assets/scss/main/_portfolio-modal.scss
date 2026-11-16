@@ -82,7 +82,7 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
 
     .portfolio-modal-header {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-columns: minmax(0, 1fr);
         align-items: center;
         gap: 12px 24px;
         flex-shrink: 0;
@@ -129,15 +129,19 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
         }
     }
 
-    .portfolio-header-preview {
+    .portfolio-preview-row {
+        margin-top: 20px;
+    }
+
+    .portfolio-preview-links {
         display: flex;
         align-items: center;
-        gap: 14px;
+        flex-wrap: wrap;
+        gap: 6px 20px;
         min-width: 0;
         color: var(--muted-text-color);
         font-size: 11px;
         line-height: 1.5;
-        white-space: nowrap;
 
         .preview-link {
             display: inline-flex;
@@ -152,10 +156,6 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
                 outline: 2px solid var(--main-primary-color);
                 outline-offset: 3px;
             }
-        }
-
-        @media (max-width: 767px) {
-            grid-column: 1 / -1;
         }
     }
 
@@ -230,12 +230,6 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
             letter-spacing: 0.05em;
         }
 
-        .preview-link {
-            color: var(--main-primary-color);
-            text-decoration: underline;
-            font-size: 15px;
-            font-weight: 600;
-        }
     }
     .modal__img {
         width: 100%;

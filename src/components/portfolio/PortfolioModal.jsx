@@ -226,20 +226,6 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
         </button>
         <header className="portfolio-modal-header" hidden={expanded}>
           <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
-          {modalProject.preview?.length > 0 && (
-            <nav className="portfolio-header-preview open-sans-font" aria-label="Preview">
-              {modalProject.preview.map((preview) => (
-                <ExternalTextLink
-                  key={preview.url}
-                  className="preview-link"
-                  rel="noopener noreferrer nofollow"
-                  href={preview.url}
-                >
-                  {preview.platform}
-                </ExternalTextLink>
-              ))}
-            </nav>
-          )}
         </header>
         <div className="modal__body">
           <div className="portfolio-dialog-layout">
@@ -309,6 +295,23 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
                     {modalProject.industry || "N/A"}
                   </DetailField>
                 </dl>
+                {modalProject.preview?.length > 0 && (
+                  <div className="portfolio-preview-row open-sans-font">
+                    <div className="detail-label">Preview</div>
+                    <nav className="portfolio-preview-links" aria-label="Preview">
+                      {modalProject.preview.map((preview) => (
+                        <ExternalTextLink
+                          key={preview.url}
+                          className="preview-link"
+                          rel="noopener noreferrer nofollow"
+                          href={preview.url}
+                        >
+                          {preview.platform}
+                        </ExternalTextLink>
+                      ))}
+                    </nav>
+                  </div>
+                )}
               </div>
             </div>
 
