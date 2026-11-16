@@ -24,18 +24,24 @@ export function selectionSurface(range, pet) {
 
 // Never let the small pet hitbox steal a link, field, or navigation click.
 // `controls` is a caller-cached snapshot (see Nyo.jsx) refreshed alongside world
-// measurement, not re-queried here every frame — querySelectorAll(CONTROL) over
-// the whole page is the expensive part, and rects still update every call.
-export function safePetHitbox(button, left, top, width, height, controls) {
-  button.style.pointerEvents = "none";
-  // Catch thin links crossing between the sampled points as well.
+// measurement. The caller refreshes rectangles when layout, scroll, focus,
+// hover or an active transition can move a control.
+export function readControlRects(controls, button) {
+  const rectangles = [];
   for (const control of controls) {
     if (control === button) continue;
     for (const rect of control.getClientRects()) {
-      if (rect.width > 0 && rect.height > 0 && rect.left < left + width && rect.right > left &&
-          rect.top < top + height && rect.bottom > top) return false;
+      if (rect.width > 0 && rect.height > 0) rectangles.push(rect);
     }
   }
+  return rectangles;
+}
+
+export function safePetHitbox(button, left, top, width, height, controls, rectangles = readControlRects(controls, button)) {
+  // Geometry is read before painting. The sole hit-testing write here affects
+  // pointer routing, not layout, and prevents the old pet hitbox hiding a link.
+  if (button.style.pointerEvents !== 'none') button.style.pointerEvents = 'none';
+  if (rectangles.some(rect => rect.left < left + width && rect.right > left && rect.top < top + height && rect.bottom > top)) return false;
   if (!document.elementFromPoint) return true;
   return [[left + width / 2, top + height / 2], [left, top], [left + width, top],
     [left, top + height], [left + width, top + height]].every(([x, y]) =>

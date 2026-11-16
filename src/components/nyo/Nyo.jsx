@@ -3,17 +3,12 @@ import { createPortal } from "react-dom";
 import { createPet, gazeCell, NYO_HEIGHT, NYO_WIDTH, petCell, petMemory, poseIsMoving, relocatePet, sleepBlend, stepPet, stepRestingPet } from "../../../utils/nyo";
 import { createWorldReader } from "./world";
 import { petReaction, requestInterest, requestPawReach, startleFromTheme } from "../../../utils/nyo-behavior";
-import { carryGrip, drawFrame, frameMetrics, parachuteHands } from "../../../utils/nyo-art";
+import { carryGrip, drawFrame, frameMetrics, parachuteHands, poseBounds } from "../../../utils/nyo-art";
 import { NYO_SIZE } from "../../../utils/nyo-config";
 import { nyoEmote } from "../../../utils/nyo-emotes";
-import { CONTROL, dropSurface, safePetHitbox, selectedRange, selectionSurface } from "./interactions";
+import { CONTROL, dropSurface, readControlRects, safePetHitbox, selectedRange, selectionSurface } from "./interactions";
+import { createNyoAssetLoader, nyoMediaPreferences } from "./assets";
 
-// Core appears first. Extra and dedicated poses decode in the background;
-// original-art fallbacks keep Nyo visible during loading or a retry.
-const CORE_ASSET = "/assets/nyo/spritesheet-core.webp";
-const EXTRA_ASSET = "/assets/nyo/spritesheet-extra.webp";
-const ACTIONS_ASSET = "/assets/nyo/spritesheet-actions.png";
-const CARRIED_ASSET = "/assets/nyo/spritesheet-special.png";
 const RESTING_MODES = ["idle", "wait", "wave", "proud", "sad", "sit", "sleepy", "sleep", "stretch", "pet", "reach", "investigate", "ledge"];
 export default function Nyo({ sceneKey, lost = false }) {
   const [loaded, setLoaded] = useState(null);
@@ -29,87 +24,37 @@ export default function Nyo({ sceneKey, lost = false }) {
   const reactRef = useRef(() => {});
   const carriedAssetRef = useRef(null);
   const prepareCarryRef = useRef(() => {});
+  const requestAssetsRef = useRef(() => {});
   const sceneRef = useRef(sceneKey);
   useEffect(() => { sceneRef.current = sceneKey; wakeRef.current(); }, [sceneKey]);
 
   useEffect(() => {
-    let disposed = false;
-    let stopExtra = () => {};
-    let stopActions = () => {};
-    let stopCarried = null;
-    // Retry a single image URL with exponential backoff, capped at 30s, and
-    // resuming immediately when connectivity returns. `decode` waits for the
-    // image to finish decoding before calling onReady - core skips this and
-    // reports ready the instant it loads, since it must appear fast; extra
-    // uses it, since it swaps in later and can afford to avoid a decode flash.
-    const loadWithRetry = (url, onReady, { decode = false } = {}) => {
-      let image;
-      let timer;
-      let attempts = 0;
-      let complete = false;
-      const load = () => {
-        if (complete) return;
-        window.clearTimeout(timer);
-        if (image) { image.onload = null; image.onerror = null; }
-        image = new window.Image();
-        image.onload = () => {
-          complete = true;
-          if (!decode) { onReady(image.src); return; }
-          const decoded = typeof image.decode === "function" ? image.decode() : Promise.resolve();
-          Promise.resolve(decoded).catch(() => {}).finally(() => onReady(image.src));
-        };
-        image.onerror = () => {
-          attempts += 1;
-          timer = window.setTimeout(load, Math.min(1000 * 2 ** Math.min(attempts - 1, 5), 30000));
-        };
-        image.src = attempts ? `${url}?retry=${attempts}` : url;
-      };
-      load();
-      window.addEventListener("online", load);
-      return () => {
-        complete = true;
-        window.clearTimeout(timer);
-        if (image) { image.onload = null; image.onerror = null; }
-        window.removeEventListener("online", load);
-      };
-    };
-    prepareCarryRef.current = () => {
-      stopCarried ??= loadWithRetry(CARRIED_ASSET, (url) => {
-        if (!disposed) { assetUrlsRef.current.special = url; carriedAssetRef.current = url; wakeRef.current(); }
-      }, { decode: true });
-    };
-    const stopCore = loadWithRetry(CORE_ASSET, (url) => {
-      if (disposed) return;
-      assetUrlsRef.current.core = url;
-      setLoaded(url);
-      stopExtra = loadWithRetry(EXTRA_ASSET, (extraUrl) => {
-        if (!disposed) { assetUrlsRef.current.extra = extraUrl; wakeRef.current(); }
-      }, { decode: true });
-      stopActions = loadWithRetry(ACTIONS_ASSET, (actionsUrl) => {
-        if (!disposed) { assetUrlsRef.current.actions = actionsUrl; wakeRef.current(); }
-      }, { decode: true });
-      prepareCarryRef.current();
+    const loader = createNyoAssetLoader({
+      onCore(url) { assetUrlsRef.current.core = url; setLoaded(url); },
+      onSheet(name, url) {
+        assetUrlsRef.current[name] = url;
+        if (name === "special") carriedAssetRef.current = url;
+        wakeRef.current();
+      },
     });
+    requestAssetsRef.current = loader.request;
+    prepareCarryRef.current = () => loader.request('special');
     return () => {
-      disposed = true;
-      stopCore();
-      stopExtra();
-      stopActions();
-      stopCarried?.();
-      prepareCarryRef.current = () => {};
-      carriedAssetRef.current = null;
-      assetUrlsRef.current = {};
+      loader.dispose(); requestAssetsRef.current = () => {}; prepareCarryRef.current = () => {};
+      carriedAssetRef.current = null; assetUrlsRef.current = {};
     };
   }, []);
 
   useEffect(() => {
     const sprite = spriteRef.current;
     if (!loaded || !sprite) return;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop = window.matchMedia("(min-width: 768px) and (pointer: fine)");
+    const { desktop, reduced: reducedMotion } = nyoMediaPreferences();
     const readWorld = createWorldReader();
     let world = null;
     let controls = [];
+    let controlRects = [];
+    let controlsDirty = true;
+    const controlAnimations = new Map();
     let pet = null;
     let frameId = null;
     let frameTimer = null;
@@ -150,7 +95,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (delay > 0) frameTimer = window.setTimeout(() => { frameTimer = null; schedule(); }, delay);
       else frameId = requestAnimationFrame(tick);
     };
-    const measure = () => { dirty = true; schedule(); };
+    const measure = () => { dirty = true; controlsDirty = true; schedule(); };
     const reset = () => { finishPickup(true); userPlaced = false; dropTarget = null; restUntil = 0; relocate = Boolean(pet); measure(); };
     const viewport = () => ({ top: window.scrollY, bottom: window.scrollY + window.innerHeight });
     const clearPickup = () => {
@@ -210,9 +155,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       pet.x = pickup.x + window.scrollX;
       pet.y = pickup.y + window.scrollY + (m.sole - grip.y) * m.scale;
       pickup.swing *= Math.exp(-dt * 10);
-      drawFrame(sprite, cell, pickup.x, pet.y-window.scrollY, { url: carriedAssetRef.current });
-      sprite.style.transformOrigin = `${grip.x}px ${grip.y}px`;
-      sprite.style.transform = `translate3d(${pickup.x-grip.x}px, ${pickup.y-grip.y}px, 0) rotate(${reducedMotion.matches?0:pickup.swing}deg) scale(${m.scale})`;
+      drawFrame(sprite, cell, pickup.x, pet.y-window.scrollY, { url: carriedAssetRef.current, anchor: grip, rotation: reducedMotion.matches ? 0 : pickup.swing });
       sprite.dataset.animation = "carried"; sprite.dataset.art = "special";
       sprite.dataset.feet = pet.y.toFixed(2); sprite.dataset.standardScale = String(NYO_SIZE.scale);
       bubble.style.opacity = "0"; blendSprite.style.opacity = "0"; parachute.style.opacity = "0";
@@ -276,10 +219,9 @@ export default function Nyo({ sceneKey, lost = false }) {
         // Re-querying the control list is the expensive part of safePetHitbox;
         // only do it when the world itself is re-measured, not on every frame.
         controls = [...document.querySelectorAll(CONTROL)];
-        world.runObstacles = controls.filter(element => element !== hitbox && element.getClientRects().length).map(element => {
-          const r = element.getBoundingClientRect();
-          return { left:r.left+window.scrollX, right:r.right+window.scrollX, top:r.top+window.scrollY, bottom:r.bottom+window.scrollY };
-        });
+        controlRects = readControlRects(controls, hitbox); controlsDirty = false;
+        world.runObstacles = controlRects.map(r => ({ left:r.left+window.scrollX, right:r.right+window.scrollX,
+          top:r.top+window.scrollY, bottom:r.bottom+window.scrollY }));
         lastMeasure = now;
         dirty = false;
       }
@@ -382,9 +324,11 @@ export default function Nyo({ sceneKey, lost = false }) {
       const flip = (["climb", "hang", "ledge", "run"].includes(pet.mode) ? pet.direction :
         ["reach", "investigate"].includes(pet.mode) ? pet.lookDirection : 1) ?? 1;
       const blend = !reducedMotion.matches && assetUrlsRef.current.extra ? sleepBlend(pet) : null;
-      const bounds = drawFrame(sprite, cell, x, y, { flip, opacity:1-(blend?.amount??0), url:assetUrlsRef.current[cell.sheet] });
-      if (blend) drawFrame(blendSprite, blend.cell, x, y, { opacity:blend.amount, url:assetUrlsRef.current.extra });
-      else blendSprite.style.opacity = "0";
+      const bounds = poseBounds(cell, x, y, flip);
+      for (const element of controlAnimations.keys()) if (!element.isConnected) controlAnimations.delete(element);
+      if (controlsDirty || movingElements.size || controlAnimations.size) {
+        controlRects = readControlRects(controls, hitbox); controlsDirty = false;
+      }
       const displayArtScale = frameMetrics(cell).scale;
 
       const visible = !(world.homePortrait || world.headingPerch) || (bounds.top + bounds.height > 0 && bounds.top < window.innerHeight);
@@ -392,7 +336,10 @@ export default function Nyo({ sceneKey, lost = false }) {
       const hitTop = bounds.top + bounds.height * 0.2;
       const hitWidth = bounds.width * 0.5;
       const hitHeight = bounds.height * 0.75;
-      const safe = visible && !dragging && !dialog && safePetHitbox(hitbox, hitLeft, hitTop, hitWidth, hitHeight, controls);
+      const safe = visible && !dragging && !dialog && safePetHitbox(hitbox, hitLeft, hitTop, hitWidth, hitHeight, controls, controlRects);
+      drawFrame(sprite, cell, x, y, { flip, opacity:1-(blend?.amount??0), url:assetUrlsRef.current[cell.sheet] });
+      if (blend) drawFrame(blendSprite, blend.cell, x, y, { opacity:blend.amount, url:assetUrlsRef.current.extra });
+      else blendSprite.style.opacity = "0";
       sprite.dataset.art = cell.sheet;
       sprite.dataset.standardScale = String(NYO_SIZE.scale);
       sprite.dataset.animation = pet.mode;
@@ -429,13 +376,17 @@ export default function Nyo({ sceneKey, lost = false }) {
       hitbox.style.pointerEvents = safe ? "auto" : "none";
       hitbox.tabIndex = safe ? 0 : -1;
       if (reducedMotion.matches) {
-        if (emoji || pet.poseUntil > pet.clock) schedule(100);
-      } else if (visible || roaming) schedule(movingElements.size || poseIsMoving(pet) ? 0 : !roaming || RESTING_MODES.includes(pet.mode) ? 1000 / 12 : 0);
+        if (controlAnimations.size) schedule(16);
+        else if (emoji || pet.poseUntil > pet.clock) schedule(100);
+      } else if (visible || roaming) schedule(movingElements.size || controlAnimations.size || poseIsMoving(pet) ? 0 : !roaming || RESTING_MODES.includes(pet.mode) ? 1000 / 12 : 0);
     };
     wakeRef.current = schedule;
     reactRef.current = (event) => {
       if (suppressClick && event.detail !== 0) { suppressClick = false; return; }
-      if (!pickup && pet && petReaction(pet)) schedule();
+      if (!pickup && pet) {
+        requestAssetsRef.current('actions');
+        if (petReaction(pet)) schedule();
+      }
     };
     const onPointer = (event) => {
       const now = performance.now();
@@ -457,6 +408,8 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (!pet || pet.clock < restUntil || dragging || wasQuiet || currentDialog || event.target?.closest?.(CONTROL)) return;
       const point = { x: pointer.x + window.scrollX, y: pointer.y + window.scrollY };
       if (Math.hypot(point.x - pet.x, point.y - (pet.y - 45)) > 220) return;
+      requestAssetsRef.current('extra');
+      requestAssetsRef.current('special');
       if (now > nextLook) {
         nextLook = now + 4000;
         if (Math.random() < 0.65) lookUntil = now + 1800;
@@ -494,6 +447,7 @@ export default function Nyo({ sceneKey, lost = false }) {
     };
     const onDown = (event) => {
       dragging = event.target !== hitbox;
+      if (event.target === hitbox) requestAssetsRef.current('actions');
       if (event.target !== hitbox || !desktop.matches || !pet || currentDialog || event.button !== 0 ||
           (event.pointerType && event.pointerType !== "mouse")) return;
       event.preventDefault();
@@ -527,7 +481,7 @@ export default function Nyo({ sceneKey, lost = false }) {
     const onLostCapture = () => finishPickup(true);
     // A sudden light/dark flip is startling, same as a ceiling bump or a
     // missed jump - reuse that reaction rather than invent a new one.
-    const onThemeChange = () => { if (pet && startleFromTheme(pet)) schedule(); };
+    const onThemeChange = () => { if (pet && startleFromTheme(pet)) { requestAssetsRef.current('actions'); schedule(); } };
     const observer = new MutationObserver((records) => {
       if (records.some((record) => !(record.target instanceof Element) ||
           !record.target.closest(".nyo-sprite, .nyo-reaction, .nyo-hitbox, .nyo-parachute, .site-cursor"))) measure();
@@ -539,21 +493,42 @@ export default function Nyo({ sceneKey, lost = false }) {
     if (content) resizeObserver.observe(content);
     // AOS moves sections without changing their layout dimensions, so a
     // ResizeObserver alone cannot keep a heading perch aligned during entry.
+    const geometryProperty = /^(transform|translate|scale|rotate|width|height|top|left|right|bottom|margin.*|padding.*|font.*|lineHeight|line-height|gap|flex.*|grid.*)$/;
+    const hasControls = target => target instanceof Element &&
+      !target.closest('.nyo-sprite, .nyo-hitbox, .nyo-reaction, .nyo-parachute, .site-cursor') &&
+      (target.matches(CONTROL) || target.querySelector(CONTROL));
+    const trackControls = (target, key, active) => {
+      if (!hasControls(target)) return;
+      const properties = controlAnimations.get(target) ?? new Set();
+      if (active) properties.add(key); else properties.delete(key);
+      if (properties.size) controlAnimations.set(target, properties); else controlAnimations.delete(target);
+      controlsDirty = true; schedule();
+    };
     const onTransition = (event) => {
+      if (geometryProperty.test(event.propertyName)) trackControls(event.target, `transition:${event.propertyName}`, event.type === 'transitionrun');
       if (event.propertyName !== "transform" || !(event.target instanceof Element) ||
           !event.target.closest(".tab-panel_list, .error_page")) return;
       if (event.type === "transitionrun") movingElements.add(event.target);
       else movingElements.delete(event.target);
       measure();
     };
+    // CSS animations can move a control without changing layout attributes.
+    // Track their lifetime too; multiple properties/animations end separately.
+    const onAnimation = event => trackControls(event.target, `animation:${event.animationName}`, event.type === 'animationstart');
     for (const animation of document.getAnimations?.() ?? []) {
+      if (animation.playState !== 'running') continue;
       const target = animation.effect?.target;
-      if (animation.transitionProperty === "transform" && animation.playState === "running" &&
+      if (geometryProperty.test(animation.transitionProperty)) trackControls(target, `transition:${animation.transitionProperty}`, true);
+      else if (animation.animationName && animation.effect?.getKeyframes?.().some(frame => Object.keys(frame).some(key => geometryProperty.test(key)))) {
+        trackControls(target, `animation:${animation.animationName}`, true);
+      }
+      if (animation.transitionProperty === "transform" &&
           target instanceof Element && target.closest(".tab-panel_list, .error_page")) movingElements.add(target);
     }
     document.addEventListener("transitionrun", onTransition, true);
     document.addEventListener("transitionend", onTransition, true);
     document.addEventListener("transitioncancel", onTransition, true);
+    for (const type of ['animationstart', 'animationend', 'animationcancel']) document.addEventListener(type, onAnimation, true);
     const onResize = () => { finishPickup(true); measure(); };
     window.addEventListener("resize", onResize);
     // Scroll fires far more often than animation frames during a fling; rate-limit
@@ -561,9 +536,16 @@ export default function Nyo({ sceneKey, lost = false }) {
     let scrollDirtyAt = -Infinity;
     const onScroll = () => {
       readingUntil = performance.now() + 1800;
+      controlsDirty = true; schedule();
       const now = performance.now();
       if (now - scrollDirtyAt > 150 || Math.abs((world?.platforms.find(p => p.id === "floor")?.top ?? 0) - window.scrollY - window.innerHeight + 12) > window.innerHeight / 2) { scrollDirtyAt = now; measure(); }
     };
+    const onControlChange = event => {
+      if (event.target instanceof Element && event.target !== hitbox && event.target.closest(CONTROL)) {
+        controlsDirty = true; schedule();
+      }
+    };
+    for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout']) window.addEventListener(type, onControlChange);
     window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     window.addEventListener("pointermove", onPointer, { passive: true });
     window.addEventListener("pointerdown", onDown);
@@ -587,6 +569,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       resizeObserver.disconnect();
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll, true);
+      for (const type of ['pointerover', 'pointerout', 'focusin', 'focusout']) window.removeEventListener(type, onControlChange);
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("pointerdown", onDown);
       hitbox.removeEventListener("lostpointercapture", onLostCapture);
@@ -602,6 +585,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       document.removeEventListener("transitionrun", onTransition, true);
       document.removeEventListener("transitionend", onTransition, true);
       document.removeEventListener("transitioncancel", onTransition, true);
+      for (const type of ['animationstart', 'animationend', 'animationcancel']) document.removeEventListener(type, onAnimation, true);
       document.fonts?.removeEventListener("loadingdone", measure);
       reducedMotion.removeEventListener("change", reset);
       desktop.removeEventListener("change", reset);
@@ -621,7 +605,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         </g>
       </svg>
       <span ref={reactionRef} className="nyo-reaction" aria-hidden="true" />
-      <button ref={hitboxRef} className="nyo-hitbox" type="button" aria-label="Pet Nyo" onClick={(event) => reactRef.current(event)} />
+      <button ref={hitboxRef} className="nyo-hitbox" type="button" aria-label="Pet Nyo" onFocus={() => requestAssetsRef.current('actions')} onPointerEnter={() => requestAssetsRef.current('actions')} onClick={(event) => reactRef.current(event)} />
     </>, document.body
   );
 }

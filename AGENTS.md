@@ -48,8 +48,8 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 - `utils/nyo.js` owns physics and sprite metadata; `utils/nyo-behavior.js` owns routes, energy and transient intentions. State stays in memory, without an AI service or pet-preference persistence.
 - World discovery includes rendered text and selected component borders. `data-nyo-platform` adds landing surfaces; `data-nyo-solid` adds tops and walls. Mark actual visible elements when adding explicit geometry.
 - Nyo roams on desktop fine pointers, stays idle on mobile and uses a fixed frame with reduced motion. Dialog detection places all pet layers beneath overlays and disables the pet hitbox. Theme reactions listen for `theme-change`.
-- Core sprites load before the extra atlas and desktop carried pose, with retry/backoff and online recovery. Atlas dimensions, foot offsets, grip coordinates and artwork alignment are coupled to the controller.
-- Desktop mouse movement of at least 6px on Nyo starts pointer-captured carrying. Drops select a visible surface clear of controls and pause roaming for 15 seconds. Scene changes reset manual placement, and interrupted drags release capture.
+- `assets.js` decodes core first at low priority, then warms optional desktop sheets after page load during idle time; mobile/reduced-motion sheets are demand-loaded. Retries include decode failures and online recovery. Original artwork lives in `assets/nyo-source/`; the offline builder generates content-hashed runtime WebP files and matching frame/anchor metadata.
+- Desktop mouse movement of at least 6px on Nyo starts pointer-captured carrying. Drops inside a visible component use its top; gaps fall in the same column. Hitbox click-through protects controls separately, and landing pauses roaming for 15 seconds. Scene changes reset manual placement, and interrupted drags release capture.
 
 ## Domain Rules
 
@@ -96,6 +96,7 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 
 ## Rules
 
+- Read and follow [Nyo companion rules](.claude/rules/nyo.md) when changing Nyo or its assets.
 - Follow [.github/links.md](.github/links.md) when editing references, documentation or interface links.
 
 Read and follow these existing project rule files before work:

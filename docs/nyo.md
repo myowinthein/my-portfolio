@@ -1,6 +1,6 @@
 # Nyo artwork and behaviour
 
-Nyo uses the original dark blue/cyan character and yellow bandana. New dedicated poses reference the original core and extra atlases. The two generated PNGs are unchanged outputs from the built-in ImageGen tool, with transparency preserved. Frame rectangles and pose calibration are in `utils/nyo-art-data.json`; rendering and grip anchors are in `utils/nyo-art.js`.
+Nyo uses the original dark blue/cyan character and yellow bandana. New dedicated poses reference the original core and extra atlases. The two generated PNGs remain unchanged source outputs from the built-in ImageGen tool in `assets/nyo-source/`, with transparency preserved. The website serves generated WebP atlases. Runtime frame rectangles and pose calibration are in `utils/nyo-art-data.json`; rendering and grip anchors are in `utils/nyo-art.js`.
 
 `NYO_PALETTE` in `utils/nyo-config.js` matches the generated action and special atlases to the original navy and cream tones using contrast followed by brightness. The original core/extra artwork keeps neutral colour settings. Carrying has a row-specific correction because its source lighting differs from the other special poses. Each animation keeps the same correction across its frames and both themes; the shared renderer also applies it to carrying and sleep blends. Keyboard focus adds its outline after the colour correction.
 
@@ -22,11 +22,38 @@ Section changes preserve energy, personality, time and cooldowns. Visited and fa
 
 Automated coverage includes all atlas rows and posture fallbacks, all eight optional-atlas loading combinations, interrupted carrying, reduced motion, dialogs, moving surfaces and seeded one-minute movement scenarios at 520/1000/1440px and 30/60/120fps. Timing checks cover every active clip at 30/60/120fps, the complete anticipation/push-off/launch sequence and the renderer's active/hold scheduling. These checks cover geometry and state transitions; they cannot guarantee every visual or browser-specific scenario.
 
+## Asset delivery and performance
+
+The [Nyo companion rules](../.claude/rules/nyo.md) preserve these conventions for future changes. Original artwork and frame calibration live outside the public directory in `assets/nyo-source/`. The offline builder creates content-hashed WebP files plus matching runtime metadata:
+
+```sh
+node scripts/build-nyo-assets.mjs
+node scripts/build-nyo-assets.mjs --check
+```
+
+Regeneration needs `ffmpeg` and `cwebp` on the developer machine; deployment uses committed outputs and does not run the builder. `--check` rebuilds in a temporary directory and verifies the committed bytes and manifest. The builder packs complete existing frame crops with two-pixel edge-extruded gutters, preserves calibration/colour profiles and verifies the packed output's exact RGBA pixels after decoding. It does not resample the character. `sourceRect` retains original coordinates for anchors such as the climbing paw. Existing compressed core/extra WebP files remain byte-identical because their lossless re-encoding would increase the download. Actions/special use lossless WebP.
+
+| Atlas | Previous transfer | Current transfer | Previous RGBA estimate | Current RGBA estimate |
+| --- | ---: | ---: | ---: | ---: |
+| Core | 384,684 B | 384,684 B | 6.09 MiB | 6.09 MiB |
+| Extra | 579,176 B | 579,176 B | 9.75 MiB | 9.75 MiB |
+| Actions | 1,963,976 B | 1,458,446 B | 6.00 MiB | 4.15 MiB |
+| Special | 1,292,367 B | 766,584 B | 6.00 MiB | 2.24 MiB |
+| Total | 4,220,203 B | 3,188,890 B | 27.84 MiB | 22.23 MiB |
+
+That is about 24% fewer transfer bytes and 20% fewer RGBA pixels across all four atlases. RGBA estimates use width × height × 4; they are not measured browser/GPU memory. Mobile and reduced-motion idle layouts initially request core only, about 376 KiB. These asset checks and automated tests do not measure device frame times or CPU usage.
+
+`assets.js` uses low-priority asynchronous image loading. Core must decode successfully before Nyo appears. Optional desktop sheets warm only after page load during idle time; mobile/reduced-motion layouts request a sheet for interactions instead. Repeated requests are deduplicated, pointer/preference changes can enable warming, decode/network failures retry with capped exponential backoff and online recovery, and stale callbacks cannot publish after disposal. Original-art fallbacks stay usable while optional sheets are unavailable. See [image decoding](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode) and [fetch priority guidance](https://web.dev/articles/fetch-priority).
+
+The frame renderer caches metrics and writes only changed frame styles. Motion uses transforms; grip anchoring and rotation are painted in one pass. Control rectangles are read before painting and reused while stable, with refreshes for layout, scroll, hover, focus, transitions and CSS animations; live hit-testing still protects controls. Full world discovery stays throttled while an occupied moving support is sampled at display cadence. This follows [browser layout guidance](https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing).
+
+`next.config.js` gives only content-hashed Nyo WebP URLs a one-year immutable cache policy. Changing pixels changes the filename and manifest reference. Unversioned source art is not public, and no service worker or local-storage image cache is added. This uses [versioned-resource caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching).
+
 ## Generated assets and prompts
 
 ### Actions atlas
 
-Final asset: [spritesheet-actions.png](../public/assets/nyo/spritesheet-actions.png).
+Final asset: [spritesheet-actions.png](../assets/nyo-source/spritesheet-actions.png).
 
 ```text
 Use case: identity-preserve. Create ONE transparent animation sprite atlas matching the ORIGINAL Nyo character in the supplied original sprite sheets. These are the authoritative design references. Preserve the ORIGINAL bolder cartoon-plush look: deep saturated navy fur, strong cyan ear interiors and tail rings, cream cheek stripes/muzzle/eyebrows, amber eyes, mustard yellow bandana, bold clean silhouettes, short controlled fur texture, consistent neutral studio lighting and contrast. Do NOT drift into fluffy photoreal fur, pale blue daylight highlights or soft desaturated watercolor shading. Nyo's face and head proportions must remain exactly the original. Intended tiny-screen game sprites.
@@ -43,7 +70,7 @@ Row 8: LIGHTING CHANGE. Neutral front-facing, ears perk and eyes widen, tiny rou
 
 ### Special atlas
 
-Final asset: [spritesheet-special.png](../public/assets/nyo/spritesheet-special.png).
+Final asset: [spritesheet-special.png](../assets/nyo-source/spritesheet-special.png).
 
 ```text
 Use case: identity-preserve. Create ONE transparent game sprite atlas for the EXACT ORIGINAL Nyo character from the references. Preserve the original bolder cartoon-plush style and proportions: saturated deep navy fur, vivid cyan ear interiors and tail rings, cream cheek stripes/muzzle/eyebrows, amber eyes, mustard yellow neck bandana, strong contrast and clean short-fur silhouette. Neutral consistent lighting. Do not use pale daylight colors, fluffy photoreal fur, a different face, longer limbs, new outfit, or a redesigned character.
@@ -57,7 +84,7 @@ ROW 5 HOLDING PARACHUTE ROPES: front-facing at viewer, airborne with hind paws h
 
 ### Special atlas spacing correction
 
-Final asset: [spritesheet-special.png](../public/assets/nyo/spritesheet-special.png).
+Final asset: [spritesheet-special.png](../assets/nyo-source/spritesheet-special.png).
 
 ```text
 Edit this exact Nyo animation atlas ONLY to fix its layout, preserving all original character design, saturated navy/cyan/yellow colors, bold cartoon-plush style, faces, poses, row ordering and transparency. It is 6 columns by 5 rows, each equally sized square cell. The hanging carried poses in row 3 currently extend their tails across the bottom cell border and contaminate the running row below. Separate every character cleanly into its OWN cell, with at least 20% transparent margin on all sides, and at least 15% margin below every tail and above every ear. Reduce each complete character uniformly within its own cell by about 25%, keeping intended pose shapes and head proportions, and keep scale consistent within each row. No pixels from any character may enter a neighboring cell. Keep all 30 frames, six columns, five rows, transparent background. Row 1 quiet proud grounded front-facing. Row 2 playful paw reach. Row 3 passive scruff-carried with dangling paws and tail, not flying. Row 4 real right-facing gallop with distinct leg extension and gathering, all body parts contained. Row 5 two forepaws gripping invisible parachute lines, front-facing, hand contact points steady. No text, labels, grids, new props or backgrounds. Fix cropped muzzle at rightmost running frames too.

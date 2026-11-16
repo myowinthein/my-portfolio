@@ -1,5 +1,38 @@
-import { describe, expect, it } from 'vitest';
-import { drawFrame, NYO_SHEETS } from './nyo-art';
+import { describe, expect, it, vi } from 'vitest';
+import { carryGrip, drawFrame, frameMetrics, NYO_SHEETS } from './nyo-art';
+
+describe('Nyo frame painting', () => {
+  it('updates motion without rewriting unchanged frame styles', () => {
+    const element = document.createElement('div'), cell = { sheet: 'special', row: 0, frame: 0 };
+    const observer = new MutationObserver(() => {}); observer.observe(element, { attributes: true });
+    drawFrame(element, cell, 200, 400); observer.takeRecords();
+    drawFrame(element, cell, 200, 400);
+    expect(observer.takeRecords()).toHaveLength(0);
+    drawFrame(element, cell, 205, 400);
+    expect(observer.takeRecords()).toHaveLength(1); // only transform changes
+    drawFrame(element, { ...cell, frame: 1 }, 205, 400);
+    expect(element.style.backgroundPosition).not.toBe('');
+    observer.disconnect();
+  });
+
+  it('restores opacity after a scene fade even when the frame is unchanged', () => {
+    const element = document.createElement('div'), cell = { sheet: 'core', row: 0, frame: 0 };
+    drawFrame(element, cell, 200, 400); element.style.opacity = '0';
+    drawFrame(element, cell, 200, 400); expect(element.style.opacity).toBe('1');
+  });
+
+  it('keeps the carried grip at the pointer and avoids repainting its origin', () => {
+    const element = document.createElement('div'), cell = { sheet: 'special', row: 2, frame: 0 };
+    const m = frameMetrics(cell), grip = carryGrip(cell);
+    const feet = 250 + (m.sole - grip.y) * m.scale;
+    drawFrame(element, cell, 300, feet, { anchor: grip, rotation: 8 });
+    expect(element.style.transformOrigin).toBe(`${grip.x}px ${grip.y}px`);
+    expect(element.style.transform).toContain(`translate3d(${(300 - grip.x).toFixed(2)}px, ${(250 - grip.y).toFixed(2)}px, 0) rotate(8deg)`);
+    const set = vi.spyOn(element.style, 'setProperty');
+    drawFrame(element, cell, 310, feet, { anchor: grip, rotation: 4 });
+    expect(set).not.toHaveBeenCalled(); set.mockRestore();
+  });
+});
 
 const luminance = rgb => rgb.reduce((total, channel, i) => total + channel * [.2126, .7152, .0722][i], 0);
 const original = { navy: [20, 34, 71], cream: [209, 194, 172] };

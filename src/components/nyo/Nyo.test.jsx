@@ -2,8 +2,16 @@ import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Nyo from "./Nyo";
-import { frameMetrics } from "../../../utils/nyo-art";
+import { frameMetrics, NYO_SHEETS } from "../../../utils/nyo-art";
 import { NYO_SIZE } from "../../../utils/nyo-config";
+
+let loaders;
+vi.mock("./assets", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, createNyoAssetLoader(options) {
+    const loader = actual.createNyoAssetLoader(options); loaders.push(loader); return loader;
+  } };
+});
 
 let images;
 let media;
@@ -11,7 +19,7 @@ let pendingFrame;
 
 beforeEach(() => {
   localStorage.clear();
-  images = [];
+  images = []; loaders = [];
   media = { desktop: true, reduced: false };
   pendingFrame = null;
   vi.useFakeTimers();
@@ -30,8 +38,11 @@ afterEach(() => {
   vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals();
 });
 
-function loadSprite() {
+function loadSprite({ warm = true } = {}) {
   act(() => { images[0].onload(); });
+  // Controller scenarios explicitly request the optional sheets. Deferred
+  // page-load/idle behaviour and real decode promises are covered in assets.test.
+  if (warm) act(() => { for (const name of ['extra', 'actions', 'special']) loaders[0].request(name); });
 }
 
 function setSection(root, className) {
@@ -47,6 +58,41 @@ function setSection(root, className) {
 }
 
 describe("Nyo always-on visibility", () => {
+  it('keeps mobile interaction assets demand-loaded', () => {
+    media.desktop = false;
+    render(<Nyo sceneKey={1} />); loadSprite({ warm: false });
+    act(() => { pendingFrame(performance.now()); });
+    expect(images).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Pet Nyo' }));
+    expect(images.map(image => image.src)).toEqual([NYO_SHEETS.core.url, NYO_SHEETS.actions.url]);
+  });
+
+  it('caches stable control rectangles and refreshes them throughout overlapping transitions', () => {
+    media.reduced = true;
+    const root = document.createElement('main'); root.className = 'tab-panel_list';
+    const link = document.createElement('a'); link.href = '/work'; root.append(link); document.body.append(root);
+    let rect = { left: 0, right: 10, top: 0, bottom: 10, width: 10, height: 10 };
+    link.getClientRects = vi.fn(() => [{ ...rect }]); link.getBoundingClientRect = () => ({ ...rect });
+    render(<Nyo sceneKey={1} />); loadSprite({ warm: false });
+    const now = performance.now(); act(() => { pendingFrame(now); }); link.getClientRects.mockClear();
+    act(() => { pendingFrame(now + 16); pendingFrame(now + 32); });
+    expect(link.getClientRects).not.toHaveBeenCalled();
+    const button = screen.getByRole('button', { name: 'Pet Nyo' });
+    const [, left, top] = button.style.transform.match(/translate3d\(([-.\d]+)px, ([-.\d]+)px/);
+    rect = { left: +left, right: +left + 2, top: +top, bottom: +top + 2, width: 2, height: 2 };
+    const transition = (type, propertyName) => fireEvent(link, Object.assign(new Event(type, { bubbles: true }), { propertyName }));
+    transition('transitionrun', 'width'); transition('transitionrun', 'height');
+    act(() => { pendingFrame(now + 48); });
+    expect(link.getClientRects).toHaveBeenCalled(); expect(button.style.pointerEvents).toBe('none');
+    transition('transitionend', 'width'); act(() => { pendingFrame(now + 64); }); link.getClientRects.mockClear();
+    act(() => { pendingFrame(now + 80); }); expect(link.getClientRects).toHaveBeenCalled();
+    transition('transitioncancel', 'height'); act(() => { pendingFrame(now + 96); }); link.getClientRects.mockClear();
+    act(() => { pendingFrame(now + 112); }); expect(link.getClientRects).not.toHaveBeenCalled();
+    fireEvent.pointerOver(link); act(() => { pendingFrame(now + 128); }); expect(link.getClientRects).toHaveBeenCalled();
+    link.getClientRects.mockClear(); fireEvent.scroll(window); act(() => { pendingFrame(now + 144); });
+    expect(link.getClientRects).toHaveBeenCalled();
+  });
+
   it.each(['none', 'field', 'pet'].flatMap(focus => ['transitionend', 'transitioncancel'].map(end => ({ focus, end }))))(
     'rides an entering surface with $focus focus through $end', async ({ focus, end }) => {
     vi.spyOn(Math, 'random').mockReturnValue(.9);
@@ -261,17 +307,17 @@ describe("Nyo always-on visibility", () => {
   });
   it("requests the core artwork immediately and appears on the first animation frame", () => {
     render(<Nyo sceneKey={0} />);
-    expect(images[0].src).toBe("/assets/nyo/spritesheet-core.webp");
+    expect(images[0].src).toBe(NYO_SHEETS.core.url);
     loadSprite();
     act(() => { pendingFrame(performance.now()); });
     expect(document.querySelector(".nyo-sprite")).toHaveStyle({ opacity: "1" });
   });
 
-  it("requests the extra artwork only after the core atlas is ready", () => {
+  it("allows optional artwork requests after the core atlas is ready", () => {
     render(<Nyo sceneKey={0} />);
     expect(images).toHaveLength(1);
     loadSprite();
-    expect(images.slice(1).map((image) => image.src)).toEqual(["/assets/nyo/spritesheet-extra.webp", "/assets/nyo/spritesheet-actions.png", "/assets/nyo/spritesheet-special.png"]);
+    expect(images.slice(1).map((image) => image.src)).toEqual([NYO_SHEETS.extra.url, NYO_SHEETS.actions.url, NYO_SHEETS.special.url]);
   });
 
   it("retries failed artwork with backoff and renders the successful retry URL", () => {
@@ -651,7 +697,7 @@ async function draggablePet() {
   vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
   const view = render(<Nyo sceneKey={0} />);
   loadSprite();
-  const carried = images.find((image) => image.src === "/assets/nyo/spritesheet-special.png");
+  const carried = images.find((image) => image.src === NYO_SHEETS.special.url);
   if (carried) await act(async () => { carried.onload(); });
   const now = performance.now();
   act(() => { pendingFrame(now); });
@@ -734,7 +780,7 @@ describe("Nyo desktop carrying", () => {
     mousePointer('pointermove', button, 300, 250);
     act(() => { pendingFrame(now + 16); });
     expect(sprite.dataset.animation).toBe('carried');
-    const scale = Number(sprite.style.transform.match(/scale\(([-.\d]+)\)/)[1]);
+    const scale = Number(sprite.style.transform.match(/scale\(([-.\d]+),/)[1]);
     const carried = frameMetrics({ sheet: 'special', row: 2, frame: 0 });
     const neutral = frameMetrics({ sheet: 'core', row: 0, frame: 0 });
     expect(carried.sole * scale).toBeGreaterThanOrEqual(neutral.sole * neutral.scale * .96);
@@ -766,7 +812,7 @@ describe("Nyo desktop carrying", () => {
     mousePointer("pointermove", document.body, 300, 250);
     act(() => { pendingFrame(now + 16); });
     expect(sprite.dataset.animation).toBe("carried");
-    expect(sprite.style.backgroundImage).toContain("spritesheet-special.png");
+    expect(sprite.style.backgroundImage).toContain(NYO_SHEETS.special.url);
     expect(document.documentElement).toHaveClass("has-nyo-drag");
     mousePointer("pointermove", document.body, 350, 300);
     // The last movement can arrive between animation frames and pointer-up.
@@ -836,7 +882,7 @@ describe("Nyo desktop carrying", () => {
     mousePointer("pointermove", button, 300, 250);
     act(() => { pendingFrame(now + 16); });
     expect(document.querySelector(".nyo-sprite").dataset.animation).not.toBe("carried");
-    await act(async () => { images.find((image) => image.src === "/assets/nyo/spritesheet-special.png").onload(); });
+    await act(async () => { images.find((image) => image.src === NYO_SHEETS.special.url).onload(); });
     act(() => { pendingFrame(now + 32); });
     expect(document.querySelector(".nyo-sprite").dataset.animation).toBe("carried");
   });

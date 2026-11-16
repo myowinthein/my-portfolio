@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async headers() {
+    return [{
+      source: '/assets/nyo/:file([a-z]+\\.[a-f0-9]{12}\\.webp)',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    }];
+  },
   async redirects() {
     return [
       { source: '/home-dark', destination: '/', permanent: true },
