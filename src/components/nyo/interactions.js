@@ -1,4 +1,4 @@
-import { NYO_HEIGHT, NYO_WIDTH } from "../../../utils/nyo";
+import { NYO_HEIGHT } from "../../../utils/nyo";
 
 export const CONTROL = 'a, button, input, textarea, select, label, [role="button"], [role="tab"], [contenteditable]:not([contenteditable="false"])';
 
@@ -42,21 +42,20 @@ export function safePetHitbox(button, left, top, width, height, controls) {
     !document.elementFromPoint(x, y)?.closest(CONTROL));
 }
 
-// Select a landing below the release point whose full sprite clears controls.
-// If that column is blocked, find the nearest clear part of the viewport floor.
-export function dropSurface(world, x, y, scale, button, controls) {
-  const clear = (left, top) => safePetHitbox(button, left - NYO_WIDTH * scale / 2,
-    top - NYO_HEIGHT * scale, NYO_WIDTH * scale, NYO_HEIGHT * scale, controls);
+// Placement follows geometry; safePetHitbox independently protects controls.
+// A release inside a component places the paws on its top. Otherwise fall in
+// the release column, including when the carried paws already overlap a top.
+export function dropSurface(world, x, y, releasePoint = null) {
   const floor = world.platforms.find((surface) => surface.id === "floor");
-  const beneath = world.platforms.filter((surface) => surface.top >= y - 12 &&
-    surface.top <= (floor?.top ?? world.height) &&
-    x >= surface.left && x <= surface.right).sort((a, b) => a.top - b.top);
-  const landing = beneath.find((surface) => clear(x, surface.top));
+  const visible = surface => surface.top >= (world.ceiling ?? 0) + NYO_HEIGHT &&
+    surface.top <= (floor?.top ?? world.height ?? Infinity) && x >= surface.left && x <= surface.right;
+  const zone = releasePoint && world.dropZones?.filter(surface => visible(surface) &&
+    releasePoint.y >= surface.top && releasePoint.y <= surface.bottom)
+    .sort((a, b) => (a.right - a.left) * (a.bottom - a.top) - (b.right - b.left) * (b.bottom - b.top))[0];
+  if (zone) return { id: zone.id, left: zone.left, right: zone.right, top: zone.top, x };
+  const beneath = world.platforms.filter((surface) => visible(surface) && surface.top >= (releasePoint?.y ?? y) - 12)
+    .sort((a, b) => a.top - b.top);
+  const landing = beneath[0];
   if (landing) return { ...landing, x };
-  if (!floor) return null;
-  const positions = [];
-  for (let candidate = 42; candidate <= world.width - 100; candidate += 24) positions.push(candidate);
-  const safeX = positions.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))
-    .find((candidate) => clear(candidate, floor.top));
-  return safeX === undefined ? null : { ...floor, x: safeX };
+  return null;
 }

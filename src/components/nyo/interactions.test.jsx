@@ -74,21 +74,43 @@ describe("Nyo safe drop surfaces", () => {
   const floor = { id: "floor", left: 24, right: 976, top: 700 };
   it("chooses the closest visible surface beneath the release point", () => {
     const world = { width: 1000, platforms: [floor, { id: "ledge", left: 100, right: 400, top: 350 }] };
-    expect(dropSurface(world, 200, 250, 1, document.createElement("button"), [])).toMatchObject({ id: "ledge", x: 200 });
+    expect(dropSurface(world, 200, 250)).toMatchObject({ id: "ledge", x: 200 });
   });
-  it("moves the landing away from controls and ignores surfaces below the viewport floor", () => {
+  it("preserves the drop column over controls while keeping the pet click-through", () => {
     const button = document.createElement("button");
     const link = document.createElement("a");
     link.getClientRects = () => [{ left: 150, right: 260, top: 300, bottom: 720, width: 110, height: 420 }];
     const world = { width: 1000, platforms: [floor, { id: "hidden", left: 100, right: 400, top: 900 }] };
-    const landing = dropSurface(world, 200, 250, 1, button, [link]);
+    const landing = dropSurface(world, 200, 250);
     expect(landing.id).toBe("floor");
-    expect(landing.x + 42 <= 150 || landing.x - 42 >= 260).toBe(true);
+    expect(landing.x).toBe(200);
+    expect(safePetHitbox(button, 180, 640, 40, 60, [link])).toBe(false);
   });
-  it("rejects a drop when every visible floor position is blocked", () => {
-    const control = document.createElement("button");
-    control.getClientRects = () => [{ left: 0, right: 1000, top: 0, bottom: 800, width: 1000, height: 800 }];
-    expect(dropSurface({ width: 1000, platforms: [floor] }, 200, 250, 1,
-      document.createElement("button"), [control])).toBeNull();
+  it.each([120, 500, 900])('places a release inside a project card on its top at x=%s', x => {
+    const card = { id: 'card', left: x - 90, right: x + 90, top: 250 };
+    const world = { width: 1000, platforms: [floor, card], dropZones: [{ ...card, bottom: 550 }] };
+    expect(dropSurface(world, x, 450, { x, y: 400 })).toMatchObject({ id: 'card', x, top: 250 });
+  });
+  it.each([130, 550, 930])('places a release over a category tab on its top at x=%s', x => {
+    const tab = { id: 'category', left: x - 40, right: x + 40, top: 200 };
+    expect(dropSurface({ width: 1000, platforms: [floor, tab], dropZones: [{ ...tab, bottom: 230 }] }, x, 270, { x, y: 215 }))
+      .toMatchObject({ id: 'category', x, top: 200 });
+  });
+  it('falls straight through a gap instead of searching sideways for empty space', () => {
+    const left = { id: 'left', left: 100, right: 300, top: 250 };
+    const right = { id: 'right', left: 700, right: 900, top: 250 };
+    const world = { width: 1000, platforms: [left, right, floor], dropZones: [left, right].map(p => ({ ...p, bottom: 550 })) };
+    expect(dropSurface(world, 500, 400, { x: 500, y: 350 })).toMatchObject({ id: 'floor', x: 500 });
+  });
+  it('catches a component top between the grabbed nape and paws', () => {
+    const ledge = { id: 'ledge', left: 100, right: 400, top: 350 };
+    expect(dropSurface({ width: 1000, platforms: [floor, ledge] }, 200, 380, { x: 200, y: 330 }))
+      .toMatchObject({ id: 'ledge', x: 200 });
+  });
+  it('keeps drop targeting in document coordinates after scrolling', () => {
+    vi.stubGlobal('scrollY', 800);
+    const card = { id: 'card', left: 100, right: 400, top: 1050 };
+    const world = { width: 1000, ceiling: 804, platforms: [{ ...floor, top: 1500 }, card], dropZones: [{ ...card, bottom: 1300 }] };
+    expect(dropSurface(world, 250, 1250, { x: 250, y: 1200 })).toMatchObject({ id: 'card', x: 250, top: 1050 });
   });
 });

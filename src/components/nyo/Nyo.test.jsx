@@ -641,6 +641,71 @@ async function draggablePet() {
 }
 
 describe("Nyo desktop carrying", () => {
+  it.each([
+    ...[120, 500, 900, 950].flatMap(x => [0, 800].map(scrollY => ({ x, moveX: x, scrollY, releaseY: 450 }))),
+    { x: 500, moveX: 900, scrollY: 0, releaseY: 450 },
+    { x: 950, moveX: 950, scrollY: 0, releaseY: 220 },
+  ])(
+    'lands on the project card at release ($x,$releaseY) from x=$moveX after scrolling $scrollY px', async ({ x, moveX, scrollY, releaseY }) => {
+      vi.stubGlobal('scrollY', scrollY);
+      const root = document.createElement('main'); root.className = 'tab-panel_list'; root.innerHTML = '<section class="portfolio"></section>'; document.body.append(root);
+      for (const left of [80, 400, 760]) {
+        const card = document.createElement('a'); card.className = 'project-item'; card.href = '/work/example';
+        card.getBoundingClientRect = () => ({ left, right: left + 216, top: 350, bottom: 580, width: 216, height: 230 });
+        card.getClientRects = () => [card.getBoundingClientRect()]; root.firstChild.append(card);
+      }
+      const { button, sprite, now } = await draggablePet();
+      mousePointer('pointerdown', button, 100, 150);
+      mousePointer('pointermove', button, moveX, releaseY);
+      act(() => { pendingFrame(now + 16); });
+      mousePointer('pointerup', button, x, releaseY);
+      act(() => { pendingFrame(now + 32); });
+      for (let frame = 3; frame < 80; frame++) act(() => { pendingFrame(now + frame * 16); });
+      expect(sprite.dataset.surface).not.toBe(''); expect(sprite.dataset.surface).not.toBe('floor');
+      expect(Number(sprite.dataset.feet)).toBe(350 + scrollY);
+      const center = Number(sprite.style.transform.match(/translate3d\(([-.\d]+)px/)[1]) + parseFloat(sprite.style.transformOrigin);
+      expect(center).toBeCloseTo(x, 1);
+    },
+  );
+
+  it('places Nyo on a category tab without activating it', async () => {
+    const root = document.createElement('main'); root.className = 'tab-panel_list';
+    const tab = document.createElement('button'); tab.setAttribute('role', 'tab'); tab.setAttribute('data-nyo-platform', '');
+    tab.getBoundingClientRect = () => ({ left: 100, right: 220, top: 200, bottom: 230, width: 120, height: 30 });
+    tab.getClientRects = () => [tab.getBoundingClientRect()]; root.append(tab); document.body.append(root);
+    const select = vi.fn(); tab.addEventListener('click', select);
+    const { button, sprite, now } = await draggablePet();
+    mousePointer('pointerdown', button, 100, 150);
+    mousePointer('pointermove', button, 150, 215);
+    act(() => { pendingFrame(now + 16); });
+    mousePointer('pointerup', button, 150, 215);
+    fireEvent.click(button, { detail: 1 });
+    act(() => { pendingFrame(now + 32); });
+    expect(Number(sprite.dataset.feet)).toBe(200);
+    expect(sprite.dataset.surface).not.toBe('floor');
+    expect(select).not.toHaveBeenCalled();
+  });
+
+  it('drops through an actual card gap without moving sideways', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(.9);
+    const root = document.createElement('main'); root.className = 'tab-panel_list';
+    for (const left of [100, 600]) {
+      const card = document.createElement('a'); card.className = 'project-item'; card.href = '/work/example';
+      card.getBoundingClientRect = () => ({ left, right: left + 200, top: 250, bottom: 550, width: 200, height: 300 });
+      card.getClientRects = () => [card.getBoundingClientRect()]; root.append(card);
+    }
+    document.body.append(root);
+    const { button, sprite, now } = await draggablePet();
+    mousePointer('pointerdown', button, 100, 150);
+    mousePointer('pointermove', button, 450, 400);
+    act(() => { pendingFrame(now + 16); });
+    mousePointer('pointerup', button, 450, 400);
+    for (let frame = 2; frame < 130; frame++) act(() => { pendingFrame(now + frame * 16); });
+    expect(sprite.dataset.surface).toBe('floor');
+    const center = Number(sprite.style.transform.match(/translate3d\(([-.\d]+)px/)[1]) + parseFloat(sprite.style.transformOrigin);
+    expect(center).toBeCloseTo(450, 1);
+  });
+
   it('preserves standing body dimensions when grabbed, allowing the tail below the paws', async () => {
     const { button, sprite, now } = await draggablePet();
     mousePointer('pointerdown', button, 100, 150);

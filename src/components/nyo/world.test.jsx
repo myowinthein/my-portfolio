@@ -20,6 +20,15 @@ function setup() {
 afterEach(() => { document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("Nyo rendered surfaces", () => {
+  it('uses full project-card borders and the right side of the viewport for manual drops', () => {
+    const root = setup();
+    const card = surface(root, 'a', { class: 'project-item', href: '/work/example' }, rect(760, 250, 216, 300));
+    surface(card, 'div', { class: 'tab-content' }, rect(760, 250, 216, 180));
+    const world = createWorldReader()({ freePlacement: true });
+    expect(world.platforms).toContainEqual(expect.objectContaining({ left: 760, right: 976, top: 250 }));
+    expect(world.dropZones).toContainEqual(expect.objectContaining({ left: 760, right: 976, top: 250, bottom: 550 }));
+    expect(world.xBounds).toEqual({ left: 50, right: 950 });
+  });
   it('tracks a nested transformed text surface without rediscovering unrelated geometry', () => {
     const root = setup();
     const p = document.createElement('p'), span = document.createElement('span');

@@ -138,7 +138,6 @@ export default function Nyo({ sceneKey, lost = false }) {
     let userPlaced = false;
     let dropTarget = null;
     let restUntil = 0;
-    let renderScale = NYO_SIZE.scale;
     let suppressClick = false;
     const blendSprite = blendRef.current;
     const parachute = parachuteRef.current;
@@ -159,6 +158,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       pickup = null;
       document.documentElement.classList.remove("has-nyo-drag");
       if (previous && hitbox.hasPointerCapture?.(previous.pointerId)) hitbox.releasePointerCapture(previous.pointerId);
+      if (previous?.active) { hitbox.style.pointerEvents = "none"; hitbox.tabIndex = -1; }
       return previous;
     };
     const carriedCell = (elapsed = 0) => ({ sheet: "special", row: 2,
@@ -176,7 +176,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       const metrics = frameMetrics(cell), grip = carryGrip(cell);
       pet.x = previous.x + window.scrollX;
       pet.y = previous.y + window.scrollY + (metrics.sole - grip.y) * metrics.scale;
-      dropTarget = dropSurface(world, pet.x, pet.y, previous.scale, hitbox, controls);
+      dropTarget = dropSurface(world, pet.x, pet.y, { x: previous.x + window.scrollX, y: previous.y + window.scrollY });
       if (!dropTarget) {
         Object.assign(pet, previous.origin, petMemory(pet));
         userPlaced = previous.wasPlaced;
@@ -185,7 +185,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         Object.assign(pet, { mode: "fall", time: 0, ground: null, wall: null, target: null,
           intent: null, jumpGoal: null, jumpPoint: null, climbGoal: null, celebrateLanding: false, poseOverride: null, vx: 0, vy: 0,
           fallStartY: pet.y, airTime: 0, parachute: false, parachuteTried: true });
-        if (reducedMotion.matches || Math.abs(dropTarget.top - pet.y) <= 12) {
+        if (reducedMotion.matches || dropTarget.top <= pet.y + 12) {
           pet.y = dropTarget.top; pet.ground = dropTarget.id;
           pet.mode = reducedMotion.matches ? "idle" : "land";
           pet.wait = 0.8; dropTarget = null; restUntil = pet.clock + 15;
@@ -324,7 +324,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         let support = world.platforms.find((surface) => surface.id === pet.ground &&
           pet.x >= surface.left - 10 && pet.x <= surface.right + 10);
         if (reducedMotion.matches && !support) {
-          const landing = dropSurface(world, pet.x, pet.y, renderScale, hitbox, controls);
+          const landing = dropSurface(world, pet.x, pet.y);
           if (landing) {
             pet.x = landing.x; pet.y = landing.top; pet.ground = landing.id;
             pet.mode = "idle"; pet.time = 0;
@@ -380,7 +380,6 @@ export default function Nyo({ sceneKey, lost = false }) {
         }
         pet.x = x + window.scrollX; pet.y = y + window.scrollY;
       }
-      renderScale = NYO_SIZE.scale;
       const flip = (["climb", "hang", "ledge", "run"].includes(pet.mode) ? pet.direction :
         ["reach", "investigate"].includes(pet.mode) ? pet.lookDirection : 1) ?? 1;
       const blend = !reducedMotion.matches && assetUrlsRef.current.extra ? sleepBlend(pet) : null;
@@ -445,8 +444,9 @@ export default function Nyo({ sceneKey, lost = false }) {
       pointer = { x: event.clientX, y: event.clientY, time: now };
       const fast = previousPointer && now-previousPointer.time < 250 && Math.hypot(pointer.x-previousPointer.x,pointer.y-previousPointer.y) > 12;
       if (pickup && event.pointerId === pickup.pointerId) {
-        const x = Math.max(NYO_WIDTH / 2 + 8,
-          Math.min(window.innerWidth - NYO_WIDTH / 2 - 8, event.clientX));
+        const margin = NYO_WIDTH * NYO_SIZE.scale / 2 + 8;
+        const x = Math.max(margin,
+          Math.min((document.documentElement.clientWidth || window.innerWidth) - margin, event.clientX));
         pickup.swing = Math.max(-3, Math.min(3, (x - pickup.x) * 0.12));
         pickup.x = x;
         pickup.y = Math.max(50,
@@ -501,14 +501,17 @@ export default function Nyo({ sceneKey, lost = false }) {
       prepareCarryRef.current();
       suppressClick = false;
       pickup = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
-        x: event.clientX, y: event.clientY, scale: NYO_SIZE.scale, swing: 0,
+        x: event.clientX, y: event.clientY, swing: 0,
         active: false, moved: false, origin: { ...pet }, wasPlaced: userPlaced };
       hitbox.setPointerCapture?.(event.pointerId);
       schedule();
     };
     const onUp = (event) => {
       dragging = false;
-      if (pickup && event.pointerId === pickup.pointerId) finishPickup(event.type !== "pointerup");
+      if (pickup && event.pointerId === pickup.pointerId) {
+        if (event.type === "pointerup") onPointer(event);
+        finishPickup(event.type !== "pointerup");
+      }
       else onSelection();
     };
     const onVisibility = () => {

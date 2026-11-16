@@ -353,8 +353,9 @@ function advance(pet, world, dt, random) {
     if (!support || !hasFooting(pet, support)) {
       pet.previous = pet.ground; pet.previousUntil = pet.clock + 15;
       pet.ground = null; pet.target = null; pet.vy = 0; pet.hops += 1; enter(pet, "fall");
-    } else if ((pet.x < 36 && pet.direction < 0) || (pet.x > world.width - 110 && pet.direction > 0)) {
-      pet.direction = pet.x < 36 ? 1 : -1; pet.target = null;
+    } else if ((pet.x < (world.xBounds?.left ?? 36) && pet.direction < 0) ||
+        (pet.x > (world.xBounds?.right ?? world.width - 110) && pet.direction > 0)) {
+      pet.direction = pet.x < (world.xBounds?.left ?? 36) ? 1 : -1; pet.target = null;
       if (pet.mode === "run") { pet.vx = 0; pet.wait = 1.2; enter(pet, "wait"); }
     } else if (pet.time > 2.8 && !pet.target && pet.mode === "walk") { pet.wait = 0.7 + random(); enter(pet, "idle"); }
     return;
@@ -376,7 +377,8 @@ function advance(pet, world, dt, random) {
   if (pet.parachute) pet.vy = Math.min(pet.vy, NYO_RULES.parachuteSpeed);
   if (pet.vy >= 0 && pet.mode === "jump") enter(pet, "fall");
   if (catchWall(pet, world, oldX, random)) return;
-  if (pet.x < 30 || pet.x > world.width - 100) { pet.x = clamp(pet.x, 30, world.width - 100); pet.vx *= -0.5; }
+  const leftBoundary = world.xBounds?.left ?? 30, rightBoundary = world.xBounds?.right ?? world.width - 100;
+  if (pet.x < leftBoundary || pet.x > rightBoundary) { pet.x = clamp(pet.x, leftBoundary, rightBoundary); pet.vx *= -0.5; }
   const landing = world.platforms.filter(p => pet.vy > 0 && oldY <= p.top && pet.y >= p.top && hasFooting(pet, p)).sort((a,b) => a.top-b.top)[0];
   if (landing) landOn(pet, landing);
 }

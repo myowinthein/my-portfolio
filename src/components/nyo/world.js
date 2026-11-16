@@ -1,3 +1,5 @@
+import { NYO_SIZE } from '../../../utils/nyo-config';
+
 // Measure rendered text and component borders; no invisible waypoint rails.
 const TEXT_SURFACES = "h1, h2, h3, h4, h5, h6, p, li, blockquote, span, [data-nyo-text]";
 const INTERACTIVE = 'a, button, input, textarea, select, label, [role="button"], [role="tab"], [contenteditable]:not([contenteditable="false"])';
@@ -68,25 +70,27 @@ export function createWorldReader() {
     const height = Math.max(document.documentElement.scrollHeight, window.innerHeight);
     const platforms = [];
     const walls = [];
+    const dropZones = [];
     const boundsFor = rect => {
       if (!rect) return null;
       const left = Math.max(24, rect.left + window.scrollX);
-      const right = Math.min(width - 105, rect.right + window.scrollX);
+      const right = Math.min(width - (freePlacement ? 24 : 105), rect.right + window.scrollX);
       const top = rect.top + window.scrollY;
       if (right - left < 38 || top < 95 || rect.height < 1) return null;
       return { left, right, top, bottom: rect.bottom + window.scrollY };
     };
-    const add = (rect, id, solid, element, measure) => {
+    const add = (rect, id, solid, element, measure, dropZone = true) => {
       const bounds = boundsFor(rect);
       if (!bounds) return;
       track(id, element, () => boundsFor(measure()));
       const { left, right, top } = bounds;
       if (id !== standingOn && platforms.some((p) => Math.abs(p.top - top) < 5 && p.left <= left && p.right >= right)) return;
       platforms.push({ id, left, right, top });
+      if (dropZone) dropZones.push({ id, ...bounds });
       if (solid && rect.height >= 35) walls.push({ id, left, right, top, bottom: rect.bottom + window.scrollY });
     };
     if (root) {
-      root.querySelectorAll(".home .bg, .project-item .tab-content, .post-thumb, .button, .credential-item, .box-stats, .edu-list, [data-nyo-solid]").forEach((element) => {
+      root.querySelectorAll(".home .bg, .project-item, .post-thumb, .button, .credential-item, .box-stats, .edu-list, [data-nyo-solid]").forEach((element) => {
         if (!visible(element)) return;
         add(element.getBoundingClientRect(), idFor(element), true, element, () => element.getBoundingClientRect());
       });
@@ -106,7 +110,7 @@ export function createWorldReader() {
           const range = document.createRange();
           range.selectNodeContents(node);
           for (const [index, rect] of Array.from(range.getClientRects()).entries()) {
-            add(rect, `${idFor(element)}-line-${line++}`, false, node.parentElement, () => range.getClientRects()[index]);
+            add(rect, `${idFor(element)}-line-${line++}`, false, node.parentElement, () => range.getClientRects()[index], false);
           }
         }
       });
@@ -124,7 +128,9 @@ export function createWorldReader() {
       left: perchRect.left + window.scrollX,
       top: perchRect.top + window.scrollY,
     } : null;
-    return { platforms, walls, width, height, ceiling: window.scrollY + 4, homePortrait, headingPerch };
+    const margin = NYO_SIZE.width * NYO_SIZE.scale / 2 + 8;
+    const xBounds = freePlacement ? { left: margin, right: width - margin } : undefined;
+    return { platforms, walls, dropZones, width, height, xBounds, ceiling: window.scrollY + 4, homePortrait, headingPerch };
   };
   // Only the current attachment is sampled at display cadence. The rest of
   // the world retains its slower discovery cadence while AOS is moving it.
