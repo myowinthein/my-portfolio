@@ -1,5 +1,5 @@
 import sheets from './nyo-art-data.json';
-import { NYO_SIZE } from './nyo-config';
+import { NYO_PALETTE, NYO_SIZE } from './nyo-config';
 
 export const NYO_SHEETS = sheets;
 
@@ -53,6 +53,9 @@ export function carryGrip(cell) {
 
 export function drawFrame(element, cell, x, feet, { flip = 1, opacity = 1, url } = {}) {
   const m = frameMetrics(cell);
+  const palette = NYO_PALETTE[cell.sheet] ?? NYO_PALETTE.core;
+  const tone = palette.rows?.[cell.row] ?? palette;
+  element.style.setProperty('--nyo-art-filter', `contrast(${tone.contrast}) brightness(${tone.brightness})`);
   element.style.width = `${m.width}px`; element.style.height = `${m.height}px`;
   element.style.backgroundImage = `url("${url ?? sheets[cell.sheet].url}")`;
   element.style.backgroundSize = `${m.backgroundWidth}px ${m.backgroundHeight}px`;

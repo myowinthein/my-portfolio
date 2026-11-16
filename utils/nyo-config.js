@@ -1,6 +1,15 @@
 // One character scale across routes, perches, desktop, mobile and carrying.
 // Artwork calibration compensates for differently drawn source poses.
 export const NYO_SIZE = Object.freeze({ width: 84, height: 91, scale: 1 });
+// Match the generated atlases to the original core palette. Contrast runs
+// before brightness, deepening navy without turning the cream markings grey.
+export const NYO_PALETTE = Object.freeze({
+  core: { contrast: 1, brightness: 1 },
+  extra: { contrast: 1, brightness: 1 },
+  actions: { contrast: 1.06, brightness: 0.915 },
+  special: { contrast: 1.12, brightness: 0.88,
+    rows: { 2: { contrast: 1.115, brightness: 0.93 } } },
+});
 export const NYO_RULES = Object.freeze({
   walkSpeed: 72, runSpeed: 135, runAcceleration: 450, runDeceleration: 450,
   runSeconds: 1.8, runCooldown: 15, runEnergy: 65, runPlayfulness: 0.6,

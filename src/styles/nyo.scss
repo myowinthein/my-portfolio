@@ -6,6 +6,7 @@
   height: 91px;
   z-index: 2000;
   background-repeat: no-repeat;
+  filter: var(--nyo-art-filter, brightness(1));
   background-size: 672px 455px;
   pointer-events: none;
   user-select: none;
@@ -66,7 +67,7 @@
 }
 
 body:has(.nyo-hitbox:focus-visible) .nyo-sprite {
-  filter: drop-shadow(0 0 2px var(--main-primary-color)) drop-shadow(0 0 2px var(--main-primary-color));
+  filter: var(--nyo-art-filter, brightness(1)) drop-shadow(0 0 2px var(--main-primary-color)) drop-shadow(0 0 2px var(--main-primary-color));
 }
 
 @media (forced-colors: active) {
