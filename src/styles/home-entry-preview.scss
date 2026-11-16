@@ -1,0 +1,68 @@
+// Temporary Home-only preview. AOS supplies its normal ready/animate classes;
+// pre-paint root variables choose the initial pose without hydration mutations.
+html[data-home-entry-preview] .tab-panel_list > .home { overflow-x: clip; }
+
+html[data-home-entry-preview] .home .container-home[data-aos] {
+  opacity: var(--home-entry-from-opacity);
+  transform: var(--home-entry-from-transform);
+  backface-visibility: hidden;
+  transition-property: opacity, transform;
+  transition-duration: var(--home-entry-content-duration);
+  transition-timing-function: var(--home-entry-content-easing);
+
+  &.aos-animate { opacity: 1; transform: var(--home-entry-to-transform); }
+}
+
+html[data-home-entry-preview] .tab-panel_list > .home.react-tabs__tab-panel--selected::after {
+  visibility: var(--home-entry-cover-visibility);
+  animation: var(--home-entry-cover-animation) var(--home-entry-cover-duration) var(--home-entry-cover-easing) both;
+}
+
+@keyframes home-entry-cover {
+  from { clip-path: inset(0); opacity: 1; visibility: visible; }
+  to { clip-path: var(--home-entry-cover-clip); opacity: var(--home-entry-cover-opacity); visibility: hidden; }
+}
+
+.home-entry-preview {
+  position: relative;
+  z-index: 5;
+  width: min(860px, calc(100% - 32px));
+  margin: 32px auto 96px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--muted-text-color);
+  border-radius: 12px;
+  background: var(--control-background);
+  color: var(--control-text-color);
+
+  &__eyebrow { color: var(--main-primary-color); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
+  h2 { margin: 0 0 12px; font-size: clamp(22px, 3vw, 28px); }
+  p { line-height: 1.6; }
+  &__notice { border-left: 3px solid var(--main-primary-color); padding-left: 12px; }
+  form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+  fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+  legend { float: none; width: auto; font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+  label { display: block; font-size: 14px; margin: 16px 0 6px; }
+  input, select {
+    display: block; width: 100%; min-height: 44px; border: 1px solid var(--muted-text-color);
+    border-radius: 6px; padding: 10px 12px; background: var(--control-background); color: inherit;
+    &:focus-visible { border-color: var(--main-primary-color); outline: 2px solid var(--main-primary-color); outline-offset: -2px; }
+  }
+  &__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
+  button {
+    min-height: 44px; border: 1px solid var(--main-primary-color); border-radius: 6px;
+    padding: 10px 18px; background: transparent; color: inherit;
+    &:focus-visible { outline: 2px solid var(--main-primary-color); outline-offset: 3px; }
+  }
+  button.home-entry-preview__apply { background: var(--main-primary-color); color: var(--on-primary-color); }
+  &__original { grid-column: 1 / -1; margin: 0; color: var(--muted-text-color); font-size: 13px; }
+
+  @media (hover: hover) {
+    button:hover { background: var(--control-hover-background); color: var(--control-text-color); }
+  }
+  @media (min-width: 992px) { width: calc(66.666% - 120px); margin-left: calc(33.333% + 24px); margin-right: 96px; }
+  @media (max-width: 575px) { form { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-home-entry-preview] .tab-panel_list > .home.react-tabs__tab-panel--selected::after { animation: none; visibility: hidden; }
+}

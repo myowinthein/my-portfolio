@@ -12,6 +12,7 @@ import Social from "../components/Social";
 import SwitchDark from "../components/switch/SwitchDark";
 import { seoName, menuLabels } from "../config";
 import { sections } from "../config/sections";
+import HomeEntryPreview from "../components/preview/HomeEntryPreview";
 
 const Nyo = dynamic(() => import("../components/nyo/Nyo"), { ssr: false });
 
@@ -184,6 +185,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             </div>}
             {/* Contact Content Ends */}
           </div>
+          {nyoScene === 0 && <HomeEntryPreview />}
         </div>
       </div>
       <Nyo sceneKey={nyoScene} />
