@@ -21,7 +21,7 @@ describe("Nyo intentions and personality", () => {
     expect(route).toMatchObject({ id: "ledge", kind: "jump" });
     expect(Math.abs(route.x - route.launchX)).toBeGreaterThanOrEqual(28);
     Object.assign(p, { mode: "walk", target: route, direction: route.launchX >= p.x ? 1 : -1 });
-    run(p, scene, 1.5);
+    run(p, scene, 2.5);
     expect(p.visited).toContain("ledge");
   });
   it("uses intermediate ledges when a higher destination is out of jump range", () => {
@@ -41,7 +41,7 @@ describe("Nyo intentions and personality", () => {
     expect(route).toMatchObject({ kind: "wall-jump", wallSide: "left" });
     expect(route.x).toBeGreaterThan(route.launchX);
     expect(route.y).toBeLessThan(p.y);
-    run(p, scene, 2);
+    run(p, scene, 2, () => 0.1);
     expect(["hang", "climb"]).toContain(p.mode);
     run(p, scene, 12);
     expect(p.visited).toContain("card");
@@ -78,18 +78,19 @@ describe("Nyo intentions and personality", () => {
     const p = pet({ visited: ["visitedHigh"] });
     expect(chooseDestination(p, scene, () => 0)[0].id).toBe("freshLow");
   });
-  it("rests, sleeps, regains energy, and stretches before resuming", () => {
+  it("rests, sleeps to full energy, and stretches before resuming", () => {
     const p = pet({ energy: 15 });
     run(p, world, 0.1);
     expect(p.mode).toBe("sleepy");
-    expect(p.emote).toBe("🥱");
-    run(p, world, 2);
+    run(p, world, 4.7);
     expect(p.mode).toBe("sleep");
-    run(p, world, 19);
-    expect(p.energy).toBeGreaterThan(70);
+    run(p, world, 15);
+    expect(p.mode).toBe("sleep");
+    expect(p.energy).toBeLessThan(100);
+    for (let i=0;i<1200 && p.mode === "sleep";i++) stepPet(p, world, 1/120, () => .9);
     expect(p.mode).toBe("stretch");
-    expect(p.emote).toBe("😃");
-    run(p, world, 2);
+    expect(p.energy).toBeCloseTo(100, 2);
+    run(p, world, 5.5);
     expect(p.mode).toBe("walk");
   });
   it("occasionally sits rather than constantly roaming", () => {
@@ -121,8 +122,8 @@ describe("Nyo intentions and personality", () => {
     expect(p.emote).toBe("");
     p.clock = 26; // past the cooldown the failed attempt above still set
     expect(startleFromTheme(p, () => 0.1)).toBe(true);
-    expect(p.emote).toBe("😮");
-    expect(p.poseOverride).toBe("startled");
+    expect(p.emote).toBe("");
+    expect(p.poseOverride).toBe("theme");
     expect(startleFromTheme(p, () => 0.1)).toBe(false); // cooldown, even though the roll would pass
     p.clock = 52;
     expect(startleFromTheme(p, () => 0.1)).toBe(true);
@@ -131,14 +132,15 @@ describe("Nyo intentions and personality", () => {
     const p = pet({ mode: "sleep", energy: 20 });
     expect(petReaction(p)).toBe(true);
     expect(p.mode).toBe("stretch");
-    expect(p.emote).toBe("🥱");
+    expect(p.emote).toBe("");
+    expect(p.energy).toBe(20);
     expect(petReaction(p)).toBe(false);
   });
   it("sometimes undershoots a marginal jump and remembers the miss", () => {
     const ledge = { id: "ledge", left: 100, right: 300, top: 610 };
     const scene = { ...world, platforms: [ledge, floor] };
     const p = pet({ mode: "prepare", target: { id: "ledge", x: 246, y: 610, launchX: 150 } });
-    run(p, scene, 1.3, () => 0);
+    run(p, scene, 2.5, () => 0);
     expect(p.ground).toBe("floor");
     expect(p.failed.map(f => f.id)).toContain("ledge");
   });

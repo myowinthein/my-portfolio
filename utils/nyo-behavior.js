@@ -1,3 +1,5 @@
+import { NYO_RULES } from './nyo-config';
+
 const clamp = (n, low, high) => Math.max(low, Math.min(high, n));
 const BODY_RADIUS = 19;
 const PLATFORM_INSET = 16;
@@ -52,7 +54,7 @@ function directJump(from, to, x, jump) {
 function wallJump(from, to, x, world, jump) {
   const wall = world.walls.find((candidate) => candidate.id === to.id);
   const climbHeight = from.top - wall?.top;
-  if (!wall || climbHeight < 25 || climbHeight > 600 || wall.bottom < from.top - 65) return null;
+  if (!wall || climbHeight < 25 || climbHeight > NYO_RULES.climbMaxHeight || wall.bottom < from.top - 65) return null;
 
   const sourceLeft = from.left + 8;
   const sourceRight = from.right - 8;
@@ -117,7 +119,7 @@ export function chooseDestination(pet, world, random = Math.random) {
 }
 
 export function requestInterest(pet, point, kind, random = Math.random) {
-  if (!pet.ground || ["sleep", "sleepy", "prepare", "land"].includes(pet.mode) || pet.energy < 28) return false;
+  if (!pet.ground || ["sleep", "sleepy", "stretch", "prepare", "land", "pet", "reach", "investigate", "run"].includes(pet.mode) || pet.energy < 28) return false;
   const selection = kind === "selection";
   const key = selection ? "selectionAfter" : "chaseAfter";
   if (pet.clock < pet[key]) return false;
@@ -131,17 +133,16 @@ export function requestInterest(pet, point, kind, random = Math.random) {
   return true;
 }
 
-export function petReaction(pet, random = Math.random) {
+export function petReaction(pet) {
   if (pet.clock < pet.reactionAfter) return false;
   pet.reactionAfter = pet.clock + 1.5;
   const sleeping = ["sleep", "sleepy"].includes(pet.mode);
-  pet.emote = sleeping ? "🥱" : ["♥", "✨", "👋"][Math.floor(random() * 3)];
+  pet.emote = sleeping ? "" : "♥";
   pet.emoteUntil = pet.clock + 2;
   if (pet.ground) {
     pet.target = null; pet.intent = null; pet.vx = 0;
-    pet.mode = sleeping ? "stretch" : "wave";
-    pet.time = 0; pet.wait = 1.4;
-    if (sleeping) pet.energy = Math.max(45, pet.energy);
+    pet.mode = sleeping ? "stretch" : "pet";
+    pet.time = 0; pet.wait = sleeping ? NYO_RULES.stretchSeconds : 3.8;
   }
   return true;
 }
@@ -150,10 +151,51 @@ export function petReaction(pet, random = Math.random) {
 // would read as robotic rather than alive - same cooldown-plus-chance shape
 // as requestInterest, tuned for a rarer, more dramatic stimulus.
 export function startleFromTheme(pet, random = Math.random) {
+  if (!pet.ground || ["sleep", "sleepy", "run", "ledge", "carried"].includes(pet.mode)) return false;
   if (pet.clock < pet.themeAfter) return false;
   pet.themeAfter = pet.clock + 25;
   if (random() >= 0.4) return false;
-  pet.emote = "😮"; pet.emoteUntil = pet.clock + 1.2;
-  pet.poseOverride = "startled"; pet.poseUntil = pet.clock + 1.2;
+  pet.emote = ""; pet.emoteUntil = 0;
+  pet.poseOverride = "theme"; pet.poseUntil = pet.clock + 2.4; pet.poseStarted = pet.clock;
+  pet.mode = "wait"; pet.time = 0; pet.wait = 2.4;
+  pet.vx = 0; pet.target = null; pet.intent = null;
+  return true;
+}
+
+// Decide once per encounter, rather than re-rolling on every physics substep.
+export function considerClimb(pet, wall, random = Math.random) {
+  const memory = pet.climbDecision;
+  if (memory?.id === wall.id && memory.until > pet.clock) return memory.allowed && pet.energy >= 12;
+  const height = pet.y - wall.top;
+  const eligible = pet.energy >= NYO_RULES.climbEnergy && pet.clock >= pet.climbAfter &&
+    height >= 25 && height <= NYO_RULES.climbMaxHeight && wall.right - wall.left >= 40 &&
+    !pet.failed.some(item => item.id === wall.id && item.until > pet.clock);
+  const interest = pet.intent?.id === wall.id ? 0.9 : 0.55;
+  const chance = clamp(0.15 + pet.curiosity * 0.35 + interest * 0.4 - height / 350 * 0.25, 0.1, 0.85);
+  const allowed = eligible && random() < chance;
+  pet.climbDecision = { id: wall.id, allowed, until: pet.clock + NYO_RULES.climbCooldown };
+  return allowed;
+}
+
+export function canRun(pet, world, x) {
+  const support = world.platforms.find(item => item.id === pet.ground);
+  if (!support || pet.energy < NYO_RULES.runEnergy || pet.playfulness < NYO_RULES.runPlayfulness ||
+      pet.clock < pet.runAfter || !pet.intent?.fast || Math.abs(x - pet.x) < 85) return false;
+  const left = Math.min(pet.x, x), right = Math.max(pet.x, x);
+  if (left < Math.max(36, support.left + 20) || right > Math.min(world.width - 110, support.right - 20)) return false;
+  if (world.walls.some(w => w.left < right + BODY_RADIUS && w.right > left - BODY_RADIUS &&
+      w.top < pet.y && w.bottom > pet.y - 65)) return false;
+  return !(world.runObstacles ?? []).some(r => r.left < right + BODY_RADIUS && r.right > left - BODY_RADIUS &&
+    r.top < pet.y && r.bottom > pet.y - 91);
+}
+
+export function requestPawReach(pet, point, random = Math.random) {
+  if (!pet.ground || !["idle", "wait", "sit"].includes(pet.mode) || pet.energy < 28 || pet.clock < pet.pawAfter ||
+      Math.abs(point.x - pet.x) > 85 || point.y > pet.y - 25 || point.y < pet.y - 120) return false;
+  pet.pawAfter = pet.clock + 10;
+  if (random() >= 0.2) return false;
+  pet.mode = "reach"; pet.time = 0; pet.wait = 1.8;
+  pet.lookDirection = point.x >= pet.x ? 1 : -1;
+  pet.target = null; pet.intent = null; pet.vx = 0;
   return true;
 }

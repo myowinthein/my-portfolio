@@ -173,7 +173,7 @@ describe("Nyo physical movement", () => {
   it("grabs a wall, climbs it, pulls over the edge, and lands on top", () => {
     const wall = { ...platform, bottom: 490 };
     const scene = { ...world, walls: [wall] };
-    const character = pet({ ground: null, mode: "fall", x: 177, y: 400, vx: 72, vy: 10 });
+    const character = pet({ ground: null, mode: "fall", x: 177, y: 400, vx: 72, vy: 10, climbDecision: { id: "card", allowed: true, until: 10 } });
     simulate(character, scene, 0.1);
     expect(character.mode).toBe("hang");
     expect(character.wall).toBe("card");
@@ -191,18 +191,18 @@ describe("Nyo physical movement", () => {
     expect(character.y).toBe(300);
   });
   it("shows different reactions for preparation, falling, and effort", () => {
-    expect(petCell(pet({ mode: "prepare" }))).toMatchObject({ sheet: "core", row: 4 });
-    expect(petCell(pet({ mode: "fall" }))).toMatchObject({ sheet: "core", row: 3 });
+    expect(petCell(pet({ mode: "prepare" }))).toMatchObject({ sheet: "actions", row: 0 });
+    expect(petCell(pet({ mode: "fall" }))).toMatchObject({ sheet: "actions", row: 1, frame: 0 });
     expect(petCell(pet({ mode: "climb" }))).toEqual({ sheet: "extra", row: 6, frame: 0 });
     expect(petCell(pet({ mode: "hang", time: 2 }))).toEqual({ sheet: "extra", row: 6, frame: 0 });
-    expect(petCell(pet({ mode: "proud" }))).toMatchObject({ sheet: "extra", row: 2 });
+    expect(petCell(pet({ mode: "proud" }))).toMatchObject({ sheet: "special", row: 0 });
     expect(footOffset("core", 1, 0)).toBeLessThan(footOffset("core", 0, 0));
   });
   it("curls up partway through the sleepy wait instead of snapping straight to sleep", () => {
     const early = petCell(pet({ mode: "sleepy", wait: 1.5, time: 0.5 }));
-    const late = petCell(pet({ mode: "sleepy", wait: 1.5, time: 1.0 }));
-    expect(early).toMatchObject({ sheet: "core", row: 4 }); // still the ordinary sitting pose
-    expect(late).toEqual({ sheet: "extra", row: 1, frame: 3 }); // curled up, about to sleep
+    const late = petCell(pet({ mode: "sleepy", wait: 4.6, time: 4.4 }));
+    expect(early).toMatchObject({ sheet: "actions", row: 3, frame: 0 });
+    expect(late).toEqual({ sheet: "actions", row: 3, frame: 5 });
   });
   it("plays climbing frames forward from upward distance and freezes during wall rests", () => {
     const frames = [0, 7.5, 15, 22.5, 30, 37.5, 45].map((climbDistance) =>
@@ -219,8 +219,8 @@ describe("Nyo physical movement", () => {
   });
   it("uses the dedicated closed-eye artwork as a six-frame sleep loop", () => {
     expect(petCell(pet({ mode: "sleep", time: 0 }))).toEqual({ sheet: "extra", row: 7, frame: 0 });
-    expect(petCell(pet({ mode: "sleep", time: 1 }))).toEqual({ sheet: "extra", row: 7, frame: 3 });
-    expect(petCell(pet({ mode: "sleep", time: 2 }))).toEqual({ sheet: "extra", row: 7, frame: 0 });
+    expect(petCell(pet({ mode: "sleep", time: 3 }))).toEqual({ sheet: "extra", row: 7, frame: 5 });
+    expect(petCell(pet({ mode: "sleep", time: 6 }))).toEqual({ sheet: "extra", row: 7, frame: 0 });
   });
   it("shows a puzzled pose when a route to an unreachable target fails", () => {
     const faraway = { id: "faraway", left: 5000, right: 5100, top: 0 };

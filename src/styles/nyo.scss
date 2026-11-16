@@ -6,7 +6,7 @@
   height: 91px;
   z-index: 2000;
   background-repeat: no-repeat;
-  background-size: 672px 1001px;
+  background-size: 672px 455px;
   pointer-events: none;
   user-select: none;
   opacity: 0;
@@ -14,6 +14,21 @@
   will-change: transform;
   transform-origin: top left;
   contain: strict;
+}
+
+.nyo-sprite-transition { pointer-events: none; }
+
+.nyo-parachute {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 160px;
+  height: 140px;
+  z-index: 1999;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
