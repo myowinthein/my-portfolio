@@ -297,7 +297,9 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
                 </dl>
                 {modalProject.preview?.length > 0 && (
                   <div className="portfolio-preview-row open-sans-font">
-                    <div className="detail-label">Preview</div>
+                    <div className="detail-label">
+                      <i className="fa-solid fa-link pr-1" aria-hidden="true"></i>{" "}Preview
+                    </div>
                     <nav className="portfolio-preview-links" aria-label="Preview">
                       {modalProject.preview.map((preview) => (
                         <ExternalTextLink
