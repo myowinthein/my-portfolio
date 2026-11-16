@@ -143,7 +143,7 @@ export function petReaction(pet, random = Math.random) {
   if (pet.ground) {
     pet.target = null; pet.intent = null; pet.vx = 0;
     pet.mode = sleeping ? "stretch" : "pet";
-    pet.time = 0; pet.wait = sleeping ? NYO_RULES.stretchSeconds : 3.8;
+    pet.time = 0; pet.wait = sleeping ? NYO_RULES.stretchSeconds : NYO_RULES.petSeconds;
     if (!sleeping) emitNyoEmote(pet, "affection", random);
   }
   return true;
@@ -158,8 +158,8 @@ export function startleFromTheme(pet, random = Math.random) {
   pet.themeAfter = pet.clock + 25;
   if (random() >= 0.4) return false;
   clearNyoEmote(pet);
-  pet.poseOverride = "theme"; pet.poseUntil = pet.clock + 2.4; pet.poseStarted = pet.clock;
-  pet.mode = "wait"; pet.time = 0; pet.wait = 2.4;
+  pet.poseOverride = "theme"; pet.poseUntil = pet.clock + NYO_RULES.themeSeconds; pet.poseStarted = pet.clock;
+  pet.mode = "wait"; pet.time = 0; pet.wait = NYO_RULES.themeSeconds;
   pet.vx = 0; pet.target = null; pet.intent = null;
   return true;
 }
@@ -196,7 +196,7 @@ export function requestPawReach(pet, point, random = Math.random) {
       Math.abs(point.x - pet.x) > 85 || point.y > pet.y - 25 || point.y < pet.y - 120) return false;
   pet.pawAfter = pet.clock + 10;
   if (random() >= 0.2) return false;
-  pet.mode = "reach"; pet.time = 0; pet.wait = 1.8;
+  pet.mode = "reach"; pet.time = 0; pet.wait = NYO_RULES.reachSeconds;
   pet.lookDirection = point.x >= pet.x ? 1 : -1;
   pet.target = null; pet.intent = null; pet.vx = 0;
   return true;

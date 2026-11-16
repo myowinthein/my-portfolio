@@ -488,6 +488,28 @@ describe("Nyo always-on visibility", () => {
     expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
   });
 
+  it('uses display frames for an active gesture and lighter scheduling for its hold', async () => {
+    media.desktop = false;
+    render(<Nyo sceneKey={0} />); loadSprite();
+    await act(async () => { images[2].onload(); });
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    fireEvent.click(screen.getByRole('button', { name: 'Pet Nyo' }));
+    requestAnimationFrame.mockClear();
+    act(() => { pendingFrame(now + 16); });
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
+    act(() => { pendingFrame(now + 112); });
+    const sprite = document.querySelector('.nyo-sprite'), next = frameMetrics({ sheet: 'actions', row: 6, frame: 1 });
+    expect(sprite.style.backgroundPosition).toBe(`${next.backgroundX}px ${next.backgroundY}px`);
+    requestAnimationFrame.mockClear();
+    act(() => { pendingFrame(now + 208); });
+    const hold = frameMetrics({ sheet: 'actions', row: 6, frame: 2 });
+    expect(sprite.style.backgroundPosition).toBe(`${hold.backgroundX}px ${hold.backgroundY}px`);
+    expect(requestAnimationFrame).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(84); });
+    expect(requestAnimationFrame).toHaveBeenCalledTimes(1);
+  });
+
   it("sleeps between events with reduced motion and wakes for a reaction", () => {
     media.reduced = true;
     render(<Nyo sceneKey={0} />);

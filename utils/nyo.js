@@ -1,5 +1,5 @@
 import { canRun, chooseDestination, considerClimb, routeTo } from "./nyo-behavior";
-import { NYO_EMOTES, NYO_ENERGY, NYO_RULES, NYO_SIZE } from "./nyo-config";
+import { NYO_CLIPS, NYO_EMOTES, NYO_ENERGY, NYO_RULES, NYO_SIZE } from "./nyo-config";
 import { climbGrip, frameMetrics } from "./nyo-art";
 import { clearNyoEmote, createEmoteState, emitNyoEmote } from "./nyo-emotes";
 
@@ -96,7 +96,7 @@ function progressRest(pet, random = Math.random) {
   if (pet.mode === "land") {
     if (pet.time >= NYO_RULES.landingSeconds) {
       const next = pet.arrivalKind ? "investigate" : pet.hardLanding ? "sad" : "proud";
-      pet.wait = next === "investigate" ? 3 : next === "sad" ? 1.5 : 1.4;
+      pet.wait = next === "investigate" ? NYO_RULES.investigateSeconds : next === "sad" ? 1.5 : NYO_RULES.proudSeconds;
       pet.arrivalKind = null; enter(pet, next);
       if (pet.celebrateLanding && next === "proud") emitNyoEmote(pet, "achievement", random);
       pet.celebrateLanding = false;
@@ -143,7 +143,7 @@ export function relocatePet(pet, world, viewport) {
 }
 function arrive(pet) {
   pet.lookDirection = pet.intent?.x >= pet.x ? 1 : -1;
-  pet.intent = null; pet.target = null; pet.vx = 0; pet.wait = 3;
+  pet.intent = null; pet.target = null; pet.vx = 0; pet.wait = NYO_RULES.investigateSeconds;
   clearNyoEmote(pet); enter(pet, "investigate");
 }
 
@@ -454,11 +454,29 @@ function legacyCell(pet) {
   return { sheet: animation.sheet, row: animation.row, frame: Math.floor(pet.time * animation.fps) % animation.frames };
 }
 
-const heldFrame = (time, durations) => {
-  let total = 0;
-  for (let frame = 0; frame < durations.length; frame++) { total += durations[frame]; if (time < total) return frame; }
-  return durations.length - 1;
-};
+const clipLengths = Object.fromEntries(Object.entries(NYO_CLIPS).map(([name, clip]) =>
+  [name, clip.durations.reduce((sum, duration) => sum + duration, 0)]));
+
+function sampleClip(name, time) {
+  const clip = NYO_CLIPS[name];
+  if (!clip) return null;
+  const elapsed = clip.loop ? Math.max(0, time) % clipLengths[name] : Math.max(0, time);
+  let end = 0;
+  for (let frame = 0; frame < clip.durations.length; frame++) {
+    end += clip.durations[frame];
+    if (elapsed < end) return { cell: { sheet: clip.sheet, row: clip.row, frame },
+      moving: clip.durations[frame] <= .15 || end - elapsed <= .15 };
+  }
+  return { cell: { sheet: clip.sheet, row: clip.row, frame: clip.durations.length - 1 }, moving: false };
+}
+
+// Wake shortly before a hold ends, so a timer cannot skip the first quick pose.
+// Idle loops keep their existing lighter cadence; active gestures use RAF.
+export function poseIsMoving(pet) {
+  if (pet.poseOverride === 'theme' && pet.poseUntil > pet.clock) return sampleClip('theme', pet.clock - pet.poseStarted).moving;
+  if (pet.mode === 'sleepy' && sleepBlend(pet)) return true;
+  return Boolean(sampleClip(pet.mode, pet.time)?.moving);
+}
 export function petCell(pet, dedicated = true) {
   if (!dedicated) {
     const mode = ({ run: "walk", ledge: "climb", investigate: "wait", pet: "wave", reach: "wave", carried: "idle" })[pet.mode] ?? pet.mode;
@@ -466,27 +484,19 @@ export function petCell(pet, dedicated = true) {
     return legacyCell({ ...pet, mode, poseOverride: fallback });
   }
   if (pet.poseOverride && pet.poseUntil > pet.clock && !["hang", "climb", "ledge", "sleep"].includes(pet.mode)) {
-    if (pet.poseOverride === "theme") return { sheet: "actions", row: 7, frame: Math.min(5, Math.floor((pet.clock - pet.poseStarted) / 0.4)) };
+    if (pet.poseOverride === "theme") return sampleClip('theme', pet.clock - pet.poseStarted).cell;
     const pose = NYO_ANIMATIONS[pet.poseOverride];
     if (pose) return { sheet: pose.sheet, row: pose.row, frame: pose.frame };
   }
   const t = pet.time;
-  if (pet.parachute) return { sheet: "special", row: 4, frame: Math.floor(t * 1.5) % 6 };
+  if (pet.parachute) return sampleClip('parachute', pet.parachuteTime ?? t).cell;
   if (pet.mode === "fall" || (pet.mode === "jump" && pet.vy >= 0)) return { sheet: "actions", row: 1, frame: 0 };
-  if (pet.mode === "prepare") return { sheet: "actions", row: 0, frame: Math.min(4, Math.floor(t / NYO_RULES.prepareSeconds * 5)) };
-  if (pet.mode === "land") return { sheet: "actions", row: 1, frame: Math.min(5, Math.floor(t / NYO_RULES.landingSeconds * 6)) };
-  if (pet.mode === "sit") return { sheet: "actions", row: 2, frame: Math.min(5, Math.floor(t * 2.5)) };
-  if (pet.mode === "sleepy") return { sheet: "actions", row: 3, frame: heldFrame(t, [.7,.7,.9,.8,.8,.7]) };
-  if (pet.mode === "stretch") return { sheet: "actions", row: 4, frame: heldFrame(t, [.6,.65,.65,1.1,1.4,1]) };
-  if (pet.mode === "investigate") return { sheet: "actions", row: 5, frame: Math.min(5, Math.floor(t * 2)) };
-  if (pet.mode === "pet") return { sheet: "actions", row: 6, frame: heldFrame(t, [.5,.6,.9,.7,.6,.5]) };
-  if (pet.mode === "proud") return { sheet: "special", row: 0, frame: Math.min(5, Math.floor(t * 4)) };
-  if (pet.mode === "reach") return { sheet: "special", row: 1, frame: Math.min(5, Math.floor(t / 1.8 * 6)) };
-  if (pet.mode === "carried") return { sheet: "special", row: 2, frame: [0,1,2,3,4,5][Math.floor(t * 1.5) % 6] };
-  if (pet.mode === "run") return { sheet: "special", row: 3, frame: Math.floor((pet.runDistance ?? 0) / 100 * 6) % 6 };
+  const clip = sampleClip(pet.mode, t);
+  if (clip) return clip.cell;
+  if (pet.mode === "run") return { sheet: "special", row: 3, frame: Math.floor((pet.runDistance ?? 0) / NYO_RULES.runCycleDistance * 6) % 6 };
   if (pet.mode === "ledge") return { sheet: "extra", row: 6, frame: pet.ledgeFrame ?? 1 };
   if (pet.mode === "wait") return { sheet: "core", row: 0, frame: t % 6.5 > 5.95 && t % 6.5 < 6.1 ? 2 : 0 };
-  if (pet.mode === "sleep") return { sheet: "extra", row: 7, frame: [0,1,2,3,4,5,4,3,2,1][Math.floor(t/.6)%10] };
+  if (pet.mode === "sleep") return { sheet: "extra", row: 7, frame: [0,1,2,3,4,5,4,3,2,1][Math.floor(t/NYO_RULES.sleepFrameSeconds)%10] };
   return legacyCell(pet);
 }
 export function sleepBlend(pet) {

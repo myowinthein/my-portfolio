@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createPet, jumpVelocity, stepPet } from "./nyo";
 import { chooseDestination, petReaction, requestInterest, routeTo, startleFromTheme } from "./nyo-behavior";
+import { NYO_RULES } from './nyo-config';
 
 const floor = { id: "floor", top: 700, left: 24, right: 976 };
 const world = { width: 1000, height: 720, platforms: [floor], walls: [] };
@@ -90,7 +91,7 @@ describe("Nyo intentions and personality", () => {
     for (let i=0;i<1200 && p.mode === "sleep";i++) stepPet(p, world, 1/120, () => .9);
     expect(p.mode).toBe("stretch");
     expect(p.energy).toBeCloseTo(100, 2);
-    run(p, world, 5.5);
+    run(p, world, NYO_RULES.stretchSeconds + .1);
     expect(p.mode).toBe("walk");
   });
   it("occasionally sits rather than constantly roaming", () => {

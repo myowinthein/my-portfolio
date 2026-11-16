@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { createPet, gazeCell, NYO_HEIGHT, NYO_WIDTH, petCell, petMemory, relocatePet, sleepBlend, stepPet, stepRestingPet } from "../../../utils/nyo";
+import { createPet, gazeCell, NYO_HEIGHT, NYO_WIDTH, petCell, petMemory, poseIsMoving, relocatePet, sleepBlend, stepPet, stepRestingPet } from "../../../utils/nyo";
 import { createWorldReader } from "./world";
 import { petReaction, requestInterest, requestPawReach, startleFromTheme } from "../../../utils/nyo-behavior";
 import { carryGrip, drawFrame, frameMetrics, parachuteHands } from "../../../utils/nyo-art";
@@ -161,8 +161,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (previous?.active) { hitbox.style.pointerEvents = "none"; hitbox.tabIndex = -1; }
       return previous;
     };
-    const carriedCell = (elapsed = 0) => ({ sheet: "special", row: 2,
-      frame: reducedMotion.matches ? 0 : Math.floor(elapsed * 1.5) % 6 });
+    const carriedCell = (elapsed = 0) => petCell({ mode: 'carried', time: reducedMotion.matches ? 0 : elapsed });
     const finishPickup = (cancelled = false) => {
       const previous = clearPickup();
       if (!previous) return;
@@ -431,7 +430,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       hitbox.tabIndex = safe ? 0 : -1;
       if (reducedMotion.matches) {
         if (emoji || pet.poseUntil > pet.clock) schedule(100);
-      } else if (visible || roaming) schedule(movingElements.size ? 0 : !roaming || RESTING_MODES.includes(pet.mode) ? 1000 / 12 : 0);
+      } else if (visible || roaming) schedule(movingElements.size || poseIsMoving(pet) ? 0 : !roaming || RESTING_MODES.includes(pet.mode) ? 1000 / 12 : 0);
     };
     wakeRef.current = schedule;
     reactRef.current = (event) => {

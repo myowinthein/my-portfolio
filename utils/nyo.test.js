@@ -219,8 +219,8 @@ describe("Nyo physical movement", () => {
   });
   it("uses the dedicated closed-eye artwork as a six-frame sleep loop", () => {
     expect(petCell(pet({ mode: "sleep", time: 0 }))).toEqual({ sheet: "extra", row: 7, frame: 0 });
-    expect(petCell(pet({ mode: "sleep", time: 3 }))).toEqual({ sheet: "extra", row: 7, frame: 5 });
-    expect(petCell(pet({ mode: "sleep", time: 6 }))).toEqual({ sheet: "extra", row: 7, frame: 0 });
+    expect(petCell(pet({ mode: "sleep", time: 2 }))).toEqual({ sheet: "extra", row: 7, frame: 5 });
+    expect(petCell(pet({ mode: "sleep", time: 4 }))).toEqual({ sheet: "extra", row: 7, frame: 0 });
   });
   it("shows a puzzled pose when a route to an unreachable target fails", () => {
     const faraway = { id: "faraway", left: 5000, right: 5100, top: 0 };
