@@ -102,7 +102,7 @@ describe('Nyo occasional actions', () => {
 });
 
 describe('Nyo artwork calibration', () => {
-  it.each([['core', 1], ['core', 2], ['special', 2]])('fits %s row %s to the shared height without pulsing', (sheet, row) => {
+  it.each([['core', 1], ['core', 2]])('fits %s row %s to the shared height without pulsing', (sheet, row) => {
     const heights = [];
     const scales = [];
     for (let frame = 0; frame < NYO_SHEETS[sheet].frames[row].length; frame++) {
@@ -117,12 +117,28 @@ describe('Nyo artwork calibration', () => {
     expect(Math.max(...heights)).toBeCloseTo(NYO_SIZE.height * NYO_SIZE.scale);
     expect(new Set(scales).size).toBe(1);
   });
-  it('keeps every atlas row within the shared height with one steady scale', () => {
+  it('keeps the carried body the same size as standing while its tail hangs below the paws', () => {
+    const neutral = frameMetrics({ sheet: 'core', row: 0, frame: 0 });
+    const bodyHeight = neutral.sole * neutral.scale;
+    const scales = new Set();
+    for (let frame = 0; frame < 6; frame++) {
+      const m = frameMetrics({ sheet: 'special', row: 2, frame });
+      expect(m.sole * m.scale).toBeGreaterThanOrEqual(bodyHeight * .96);
+      expect(m.sole * m.scale).toBeLessThanOrEqual(bodyHeight + .001);
+      expect(m.width * m.scale).toBeGreaterThan(neutral.width * neutral.scale * .98);
+      expect(m.width * m.scale).toBeLessThan(neutral.width * neutral.scale * 1.04);
+      expect(m.height * m.scale).toBeGreaterThan(NYO_SIZE.height * NYO_SIZE.scale);
+      scales.add(m.scale);
+    }
+    expect(scales.size).toBe(1);
+  });
+  it('keeps every animation body within the shared height with one steady scale', () => {
     for (const [sheet, data] of Object.entries(NYO_SHEETS)) for (const [row, frames] of data.frames.entries()) {
       const scales = new Set();
       for (const [frame] of frames.entries()) {
         const cell = { sheet, row, frame }, m = frameMetrics(cell);
-        expect(poseBounds(cell, 200, 400).height, `${sheet}/${row}/${frame}`).toBeLessThanOrEqual(NYO_SIZE.height * NYO_SIZE.scale + .001);
+        const bodyHeight = sheet === 'special' && row === 2 ? m.sole : m.height;
+        expect(bodyHeight * m.scale, `${sheet}/${row}/${frame}`).toBeLessThanOrEqual(NYO_SIZE.height * NYO_SIZE.scale + .001);
         scales.add(m.scale);
       }
       expect(scales.size, `${sheet}/${row}`).toBe(1);

@@ -641,6 +641,21 @@ async function draggablePet() {
 }
 
 describe("Nyo desktop carrying", () => {
+  it('preserves standing body dimensions when grabbed, allowing the tail below the paws', async () => {
+    const { button, sprite, now } = await draggablePet();
+    mousePointer('pointerdown', button, 100, 150);
+    mousePointer('pointermove', button, 300, 250);
+    act(() => { pendingFrame(now + 16); });
+    expect(sprite.dataset.animation).toBe('carried');
+    const scale = Number(sprite.style.transform.match(/scale\(([-.\d]+)\)/)[1]);
+    const carried = frameMetrics({ sheet: 'special', row: 2, frame: 0 });
+    const neutral = frameMetrics({ sheet: 'core', row: 0, frame: 0 });
+    expect(carried.sole * scale).toBeGreaterThanOrEqual(neutral.sole * neutral.scale * .96);
+    expect(parseFloat(sprite.style.width) * scale).toBeGreaterThanOrEqual(neutral.width * neutral.scale * .98);
+    expect(parseFloat(sprite.style.height) * scale).toBeGreaterThan(NYO_SIZE.height);
+    expect(sprite.style.backgroundPosition).toBe(`${carried.backgroundX}px ${carried.backgroundY}px`);
+  });
+
   it("keeps a short click as a pet reaction and waits for the drag threshold", async () => {
     const { button, sprite, now: started } = await draggablePet();
     for (let i = 1; i <= 80; i++) act(() => { pendingFrame(started + i * 16); });

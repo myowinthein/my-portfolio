@@ -3,12 +3,18 @@ import { NYO_PALETTE, NYO_SIZE } from './nyo-config';
 
 export const NYO_SHEETS = sheets;
 
-// Cap every animation, including loading fallbacks and gaze poses. A constant
+// Cap animation bodies, including loading fallbacks and gaze poses. A constant
 // row scale preserves natural crouching/stretching without frame-size pulsing.
 const animationScales = Object.fromEntries(Object.entries(sheets).map(([name, sheet]) => [
   name, sheet.frames.map(frames => Math.min(...frames.map(frame => frame.scale),
     NYO_SIZE.height / Math.max(...frames.map(frame => frame.rect[3] * sheet.unit)))),
 ]));
+// The carried tail extends below the paws. Match the standing body's paw
+// baseline instead of squeezing that extra tail length into the body height.
+const standingBodyHeight = sheets.core.frames[0][0].origin[1] * animationScales.core[0];
+const carriedFrames = sheets.special.frames[2];
+animationScales.special[2] = Math.min(...carriedFrames.map(frame => frame.scale),
+  standingBodyHeight / Math.max(...carriedFrames.map(frame => frame.origin[1])));
 
 export function frameMetrics(cell) {
   const sheet = sheets[cell.sheet] ?? sheets.core;

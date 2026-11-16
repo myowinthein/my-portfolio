@@ -13,7 +13,9 @@ function assertPose(cell) {
   expect(NYO_SHEETS[cell.sheet]?.frames[cell.row]?.[cell.frame], JSON.stringify(cell)).toBeDefined();
   const m = frameMetrics(cell), bounds = poseBounds(cell, 300, 500);
   expect([m.scale, m.originX, m.sole, ...Object.values(bounds)].every(Number.isFinite)).toBe(true);
-  expect(bounds.height).toBeLessThanOrEqual(NYO_SIZE.height * NYO_SIZE.scale + .001);
+  const carried = cell.sheet === 'special' && cell.row === 2;
+  expect((carried ? m.sole : m.height) * m.scale).toBeLessThanOrEqual(NYO_SIZE.height * NYO_SIZE.scale + .001);
+  expect(bounds.height).toBeLessThanOrEqual(NYO_SIZE.height * NYO_SIZE.scale * (carried ? 1.3 : 1) + .001);
 }
 
 describe('Nyo scenario audit', () => {
