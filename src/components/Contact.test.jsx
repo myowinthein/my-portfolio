@@ -96,14 +96,14 @@ describe('Contact', () => {
     expect(emailjs.send).not.toHaveBeenCalled();
   });
 
-  it('provides named, required fields with practical length limits', () => {
+  it('lets users paste complete answers before validating their length', () => {
     render(<Contact />);
     const fields = [['YOUR NAME', 100], ['YOUR EMAIL', 254], ['YOUR SUBJECT', 200], ['YOUR MESSAGE', 5000]];
-    fields.forEach(([name, limit]) => {
+    fields.forEach(([name]) => {
       const field = screen.getByRole('textbox', { name });
       expect(screen.getByLabelText(name)).toBe(field);
       expect(field).toBeRequired();
-      expect(field).toHaveAttribute('maxlength', String(limit));
+      expect(field).not.toHaveAttribute('maxlength');
     });
   });
 
@@ -147,6 +147,7 @@ describe('Contact', () => {
     const field = document.querySelector(`[name="${name}"]`);
     expect(field).toHaveFocus();
     expect(field.validationMessage).toBe(message);
+    expect(field.value).toBe(value);
     expect(window.grecaptcha.execute).not.toHaveBeenCalled();
     expect(emailjs.send).not.toHaveBeenCalled();
   });

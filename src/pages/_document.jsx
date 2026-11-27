@@ -6,9 +6,7 @@ import { pageMotion } from '../config/pageMotion';
 export default function Document() {
   return (
     <Html lang="en" className={`${poppins.variable} ${openSans.variable}`} style={{ '--page-motion-rise': `${pageMotion.distance}px` }}>
-      <Head>
-        <link rel="preconnect" href="https://api.rss2json.com" crossOrigin="anonymous" />
-      </Head>
+      <Head />
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <Main />

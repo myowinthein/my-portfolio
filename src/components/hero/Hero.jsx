@@ -1,10 +1,8 @@
 import React from "react";
-import { firstName, lastName, position, resumeURL, roleTags, summary } from "../../config";
+import { fullName, position, resumeURL, roleTags, summary } from "../../config";
 import heroImage from "../../../public/assets/img/hero/hero-bg.jpg";
 import heroImgMobile from "../../../public/assets/img/hero/hero-photo.jpeg";
 import Image from "next/image";
-
-const fullName = `${firstName} ${lastName}`;
 
 const Hero = () => {
   return (

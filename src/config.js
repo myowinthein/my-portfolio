@@ -1,31 +1,20 @@
 import { experienceYears } from "../utils/experience";
 import { projectSlugs } from "./components/portfolio/projectSlugs";
 
-// personal information
-export const firstName = 'Myo Win';
-export const lastName = 'Thein';
-export const nickname = 'Martin';
-export const seoName = `${firstName} ${lastName} (${nickname})`;
-export const careerSince = 2013;
-export const workPreference = 'Remote / Hybrid';
-export const focus = 'Backend, Cloud & System Architecture';
-export const email = 'mwt.creative@gmail.com';
-export const languages = 'English (C1) · Burmese (Native)';
-export const position = 'Senior Full-Stack Engineer';
-export const roleTags = ['PHP', 'Laravel', 'Vue', 'AWS', 'DevOps'];
-export const address = 'Bangkok, Thailand';
-export const timezone = 'GMT+7';
+// Public identity is shared with the static-content generator.
+// Edit src/config/profile.cjs to update it everywhere.
+import profile from './config/profile.cjs';
+
+export const {
+  firstName, lastName, nickname, fullName, seoName, careerSince,
+  workPreference, focus, email, legalContactEmail, languages, position, roleTags,
+  city, country, address, timezone, defaultSiteURL, siteDomain,
+  resumeURL, githubURL, repositoryURL, mediumURL, mediumFeedURL, linkedinURL,
+} = profile;
+
 export const totalExperiences = experienceYears(careerSince, 1); // subtract 1 for gap year
 export const totalDeliveredProjects = Object.keys(projectSlugs).length;
-
-// links
-export const resumeURL = 'https://drive.google.com/file/d/1GXGGF_SNVm6FMNBKqhZ-I51G5SRFCfGG/view?usp=sharing';
-export const facebookURL = 'https://facebook.com/myowinthein91/';
-export const instagramURL = 'https://instagram.com/myowinthein91/';
-export const githubURL = 'https://github.com/myowinthein/';
-export const mediumURL = 'https://myowinthein.medium.com/';
-export const linkedinURL = 'https://linkedin.com/in/myowinthein/';
-export const siteURL = process.env.NEXT_PUBLIC_SITE_URL || 'https://myowin.dev'
+export const siteURL = process.env.NEXT_PUBLIC_SITE_URL || defaultSiteURL;
 
 // social links rendered by the Social component
 export const socialLinks = [
@@ -45,7 +34,7 @@ export const menuLabels = {
 
 // summary — first paragraph is reused as the SEO meta description
 export const summary = [
-  `Senior Full-Stack Engineer with ${totalExperiences}+ years building and owning backend-heavy SaaS products, from database and API design through cloud deployment and production reliability.`,
+  `${position} with ${totalExperiences}+ years building and owning backend-heavy SaaS products, from database and API design through cloud deployment and production reliability.`,
   `Owns projects and platforms end to end, alone or with a small team, driving technical decisions independently with strong product judgment.`,
   `Most recently led backend delivery for StudyMe, a student-university matching platform, through its acquisition by Wellspring International Education.`,
 ];
@@ -60,17 +49,3 @@ export const emailjsServiceId = 'service_ymrfc1k';
 export const emailjsTemplateId = 'template_vnchh1m';
 export const emailjsPublicKey = 'qf-Hdel_0um8Wj7YK';
 export const recaptchaSiteKey = '6LcJXnAtAAAAAFpkoXk-BCJevn9CMXoxwjMKXWEY';
-
-// blog
-export const mediumFeedURL = 'https://medium.com/feed/@myowinthein/'
-
-// toast
-export const toastOptions = {
-    position: "top-right",
-    autoClose: 2000,
-    hideProgressBar: false,
-    closeOnClick: true,
-    pauseOnHover: false,
-    draggable: true,
-    theme: "colored",
-}

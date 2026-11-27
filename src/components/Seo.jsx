@@ -1,11 +1,11 @@
 import Head from "next/head";
-import { position, metaTitle, metaDescription, metaImage, siteURL, firstName, lastName, nickname, linkedinURL, githubURL, mediumURL } from "../config";
+import { position, metaTitle, metaDescription, metaImage, siteURL, fullName, nickname, linkedinURL, githubURL, mediumURL } from "../config";
 
 const homeURL = new URL('/', siteURL).href;
 const person = {
   "@type": "Person",
   "@id": `${homeURL}#person`,
-  name: `${firstName} ${lastName}`,
+  name: fullName,
   alternateName: nickname,
   jobTitle: position,
   url: homeURL,

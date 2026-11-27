@@ -3,8 +3,10 @@
   "version": "2.3.2",
   "private": true,
   "scripts": {
-    "predev": "npm run generate:theme",
-    "prebuild": "npm run generate:theme",
+    "generate:content": "node scripts/generate-site-content.cjs",
+    "check:content": "node scripts/generate-site-content.cjs --check",
+    "predev": "npm run generate:content && npm run generate:theme",
+    "prebuild": "npm run generate:content && npm run generate:theme",
     "dev": "next dev",
     "build": "next build",
     "postbuild": "next-sitemap",

@@ -54,7 +54,6 @@ const Contact = () => {
     for (const [name, limit] of Object.entries(FIELD_LIMITS)) {
       const field = form.current.elements.namedItem(name);
       const value = field.value.trim();
-      field.value = value;
       field.setCustomValidity("");
       let error = "";
       if (!value) error = "Please complete this field.";
@@ -161,7 +160,6 @@ const Contact = () => {
                 required
                 aria-invalid={invalidField === "name" || undefined}
                 aria-describedby={invalidField === "name" ? "contact-name-error" : undefined}
-                maxLength={FIELD_LIMITS.name}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
@@ -184,7 +182,6 @@ const Contact = () => {
                 required
                 aria-invalid={invalidField === "email" || undefined}
                 aria-describedby={invalidField === "email" ? "contact-email-error" : undefined}
-                maxLength={FIELD_LIMITS.email}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
@@ -204,7 +201,6 @@ const Contact = () => {
                 required
                 aria-invalid={invalidField === "subject" || undefined}
                 aria-describedby={`contact-subject-limit${invalidField === "subject" ? " contact-subject-error" : ""}`}
-                maxLength={FIELD_LIMITS.subject}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
@@ -224,7 +220,6 @@ const Contact = () => {
                 required
                 aria-invalid={invalidField === "message" || undefined}
                 aria-describedby={`contact-message-limit${invalidField === "message" ? " contact-message-error" : ""}`}
-                maxLength={FIELD_LIMITS.message}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
@@ -252,9 +247,9 @@ const Contact = () => {
             </div>
             <p className="recaptcha-disclaimer open-sans-font">
               This site is protected by reCAPTCHA and the Google{" "}
-              <ExternalTextLink href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy <small>(opens in new tab)</small></ExternalTextLink>
+              <ExternalTextLink href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</ExternalTextLink>
               {" "}and{" "}
-              <ExternalTextLink href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer nofollow">Terms of Service <small>(opens in new tab)</small></ExternalTextLink>
+              <ExternalTextLink href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer nofollow">Terms of Service</ExternalTextLink>
               {" "}apply.
             </p>
           </div>
