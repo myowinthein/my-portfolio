@@ -15,12 +15,12 @@ const Hero = () => {
   return (
     <div className="row home-details-container align-items-center">
       <div className="col-12 col-lg-8 offset-lg-4 home-details  text-center text-lg-start">
-        <div>
-          <picture className="hero-portrait bg main-img-mobile">
-            <source media="(min-width: 992px)" srcSet={desktopPortrait.srcSet ?? desktopPortrait.src} sizes={desktopPortrait.sizes} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img {...mobilePortrait} alt={fullName} fetchpriority="high" />
-          </picture>
+        <picture className="hero-portrait bg main-img-mobile">
+          <source media="(min-width: 992px)" srcSet={desktopPortrait.srcSet ?? desktopPortrait.src} sizes={desktopPortrait.sizes} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img {...mobilePortrait} alt={fullName} fetchpriority="high" />
+        </picture>
+        <div className="hero-copy">
           <h1 className="poppins-font">
             <span className="d-block text-uppercase">{fullName}</span>
             <span className="hero-position">{position}</span>

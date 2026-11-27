@@ -1,3 +1,28 @@
+@media (prefers-reduced-motion: no-preference) {
+  // Move the glyph inside the control so pressing keeps the full hit area.
+  .button > .button-icon,
+  :is(.exp-toggle-btn, .writing-load-more) > i,
+  .back-to-top > svg,
+  .theme-switcher-label .switch-handle {
+    transition: scale 180ms ease-out;
+  }
+
+  .header .icon-box > a > i.fa {
+    transition: color 220ms ease-out, background-color 220ms ease-out, scale 180ms ease-out;
+  }
+
+  :is(.button, .exp-toggle-btn, .writing-load-more, .back-to-top):not(:disabled, [aria-disabled="true"]):active > :is(.button-icon, i, svg),
+  .header .icon-box > a:active > i.fa,
+  .theme-switcher-label:active .switch-handle {
+    scale: 0.84;
+    transition-duration: 90ms;
+  }
+
+  .theme-switcher-label :is(.light-text, .dark-text) {
+    transition: opacity 180ms ease-out, visibility 180ms ease-out;
+  }
+}
+
 // Keep these overrides after vendor styles, including AOS's attribute durations.
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -1,3 +1,29 @@
+// Run the Home entrance at first paint. Keep the fixed portrait outside the moving copy.
+@media (prefers-reduced-motion: no-preference) {
+  .home .hero-copy {
+    animation: hero-rise var(--page-motion-duration) var(--page-motion-easing);
+
+    &:focus-within {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  .home .hero-portrait {
+    animation: hero-portrait-fade var(--page-motion-duration) var(--page-motion-easing);
+  }
+}
+
+@keyframes hero-rise {
+  from { opacity: 0.88; transform: translateY(calc(var(--page-motion-rise) / 2)); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-portrait-fade {
+  from { opacity: 0.82; }
+  to { opacity: 1; }
+}
+
 // Shared rise distance comes from config through the server-rendered <html>.
 // AOS's more specific .aos-animate rule supplies the final zero transform.
 [data-aos="fade-up"] {
