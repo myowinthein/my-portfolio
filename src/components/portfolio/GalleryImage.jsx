@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { GALLERY_IMAGE_SIZES } from './projectMedia';
 
 const FIT = { scale: 1, x: 0, y: 0 };
@@ -17,6 +17,7 @@ export default function GalleryImage({ src, alt, expanded, active, onExpand, pri
   const [view, setView] = useState(FIT);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const [panning, setPanning] = useState(false);
+  const imageId = useId();
   const imageRef = useRef(null);
   const drag = useRef(null);
   const dragged = useRef(false);
@@ -103,6 +104,7 @@ export default function GalleryImage({ src, alt, expanded, active, onExpand, pri
         type="button"
         className={`portfolio-image-preview${zoomed ? ' is-zoomed' : ''}${panning ? ' is-panning' : ''}`}
         aria-label="Enlarge image"
+        aria-describedby={alt ? imageId : undefined}
         aria-pressed={expanded ? zoomed : undefined}
         aria-keyshortcuts={zoomed ? 'ArrowLeft ArrowRight ArrowUp ArrowDown' : undefined}
         onClick={(event) => {
@@ -140,7 +142,7 @@ export default function GalleryImage({ src, alt, expanded, active, onExpand, pri
         onTouchMoveCapture={(event) => { if (zoomed) event.stopPropagation(); }}
         onDragStart={(event) => event.preventDefault()}
       >
-        <Image src={src} alt={alt} unoptimized={expanded} priority={priority}
+        <Image id={imageId} src={src} alt={alt} unoptimized={expanded} priority={priority}
           sizes={expanded ? '100vw' : GALLERY_IMAGE_SIZES}
           style={{ transform: zoomed ? `translate(${view.x}px, ${view.y}px) scale(${view.scale})` : undefined }} />
       </button>

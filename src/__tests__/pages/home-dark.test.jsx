@@ -146,8 +146,6 @@ describe('HomeDark', () => {
     await user.click(screen.getByRole('link', { name: menuLabels.writing }));
 
     expect(screen.getByRole('heading', { level: 1, name: 'My Articles' })).toBeInTheDocument();
-    const panel = screen.getByRole('main');
-    expect(panel.querySelector('.title-bg')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByText('Explore more posts on', { exact: false })).toBeInTheDocument();
   });
 

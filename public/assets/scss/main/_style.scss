@@ -48,6 +48,7 @@ html {
   --control-background: #1E2D2F;
   --control-hover-background: #294347;
   --control-text-color: #D7E6E7;
+  --contact-field-border: #6F8587;
   --muted-text-color: #A9BBBD;
 }
 body {
@@ -135,6 +136,7 @@ body.light {
   --control-background: #E2EFF0;
   --control-hover-background: #D1E4E5;
   --control-text-color: #24464A;
+  --contact-field-border: #858585;
   --muted-text-color: #666;
   color: #444;
   background-color: #F5F5F4;
@@ -173,10 +175,6 @@ body.light .title-section h1 {
   color: #333;
 }
 
-body.light .title-bg {
-  color: rgba(30, 37, 48, 0.07);
-}
-
 body.light .about .box-stats {
   border-color: rgba(15, 115, 124, 0.18);
 }
@@ -203,7 +201,7 @@ body.light .contact .contactform input[type="text"],
 body.light .contact .contactform input[type="email"],
 body.light .contact .contactform textarea {
   background-color: #fff;
-  border: 1px solid #c8c8c8;
+  border-color: var(--contact-field-border);
   color: #333;
 }
 body.light .contact .contactform input[type="text"]:focus,
@@ -384,24 +382,6 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   color: #fff;
   text-transform: uppercase;
   margin: 0;
-}
-
-.title-bg {
-  font-size: 110px;
-  left: 0;
-  letter-spacing: 10px;
-  line-height: 0.7;
-  position: absolute;
-  right: 0;
-  top: 50%;
-  text-align: center;
-  text-transform: uppercase;
-  font-weight: 800;
-  transform: translateY(-50%);
-  color: rgba(255, 255, 255, 0.07);
-  @media (max-width: 767px) {
-    display: none;
-  }
 }
 
 /* [ HEADER ] */
@@ -1541,7 +1521,7 @@ body.light .contact .custom-span-contact a {
 
 .contact .contactform input[type="text"],
 .contact .contactform input[type="email"] {
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--contact-field-border);
   width: 100%;
   background: #1E2D2F;
   color: #fff;
@@ -1620,7 +1600,7 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
     }
   }
   .contactform textarea {
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--contact-field-border);
     background: #1E2D2F;
     color: #fff;
     width: 100%;

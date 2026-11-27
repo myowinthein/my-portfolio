@@ -88,7 +88,7 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
       {media.type === 'image' ? (
         <GalleryImage
           src={media.url}
-          alt={modalProject.product}
+          alt={media.alt || modalProject.product}
           expanded={expanded}
           active={index === activeIndex}
           priority={index === 0}

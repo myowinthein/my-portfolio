@@ -5,6 +5,10 @@ import MyApp from '../../pages/_app';
 import useAllBlogData from '../../hooks/AllBlogData';
 
 vi.mock('aos', () => ({ default: { init: vi.fn() } }));
+vi.mock('../../styles/fonts', () => ({
+  poppins: { style: { fontFamily: 'Poppins' } },
+  openSans: { style: { fontFamily: 'Open Sans' } },
+}));
 vi.mock('../../components/cursor/SiteCursor', () => ({
   default: () => <div data-testid="cursor" />,
 }));

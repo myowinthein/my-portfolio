@@ -3,12 +3,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PortfolioModal from './PortfolioModal';
 
+const imageDescription = 'Application form with education suggestions';
 const baseProject = {
   product: 'Job Buddy',
   company: 'Acme Co',
   role: 'Technical Lead',
   description: ['First paragraph.', 'Second paragraph.'],
-  media: [{ url: '/media/1.webp', type: 'image' }],
+  media: [{ url: '/media/1.webp', type: 'image', alt: imageDescription }],
 };
 
 describe('PortfolioModal', () => {
@@ -22,6 +23,7 @@ describe('PortfolioModal', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Job Buddy' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enlarge image' })).toHaveAccessibleDescription(imageDescription);
     expect(screen.getByText('Acme Co')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead')).toBeInTheDocument();
     expect(screen.getByText('Technical Lead').closest('.modal__details')).not.toBeNull();

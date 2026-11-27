@@ -6,6 +6,12 @@ import ContextProvider from '../context/ContextProvider';
 import { Analytics } from '@vercel/analytics/react';
 import BackToTop from '../components/BackToTop';
 import { pageMotion } from '../config/pageMotion';
+import { openSans, poppins } from '../styles/fonts';
+
+const fontVariables = `:root {
+  --font-poppins: ${poppins.style.fontFamily};
+  --font-open-sans: ${openSans.style.fontFamily};
+}`;
 
 const SiteCursor = dynamic(() => import('../components/cursor/SiteCursor'), {
   ssr: false,
@@ -20,6 +26,7 @@ function MyApp({ Component, pageProps }) {
   }, []);
   return (
     <>
+      <style>{fontVariables}</style>
       <SiteCursor />
 
       <ContextProvider enabled={pageProps.initialSection === 'writing'}>

@@ -10,15 +10,14 @@ import { AboutMain, Portfolio, Contact, Blog } from "../components/sections";
 import Address from "../components/Address";
 import Social from "../components/Social";
 import SwitchDark from "../components/switch/SwitchDark";
-import { seoName, menuLabels } from "../config";
+import { seoName } from "../config";
 import { sections } from "../config/sections";
 
 const Nyo = dynamic(() => import("../components/nyo/Nyo"), { ssr: false });
 
-const TabTitle = ({ bg, children }) => (
+const TabTitle = ({ children }) => (
   <div className="title-section text-center" data-aos="fade-up">
     <h1>{children}</h1>
-    <span className="title-bg" aria-hidden="true">{bg}</span>
   </div>
 );
 
@@ -110,7 +109,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
 
             {/* Portfolio Content Starts */}
             {nyoScene === 1 && <div className="portfolio professional react-tabs__tab-panel--selected" role="main">
-              <TabTitle bg={menuLabels.work}>
+              <TabTitle>
                 selected <span>projects</span>
               </TabTitle>
               <Portfolio initialProject={initialProject} />
@@ -119,7 +118,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
 
             {/* About Content Starts */}
             {nyoScene === 2 && <div className="about react-tabs__tab-panel--selected" role="main">
-              <TabTitle bg={menuLabels.profile}>
+              <TabTitle>
                 About <span>Me</span>
               </TabTitle>
               <AboutMain />
@@ -128,7 +127,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
 
             {/* Blog Content Starts */}
             {nyoScene === 3 && <div className="blog react-tabs__tab-panel--selected" role="main">
-              <TabTitle bg={menuLabels.writing}>
+              <TabTitle>
                 My <span>Articles</span>
               </TabTitle>
               <div
@@ -146,7 +145,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
 
             {/* Contact Content Starts */}
             {nyoScene === 4 && <div className="contact react-tabs__tab-panel--selected" role="main">
-              <TabTitle bg={menuLabels.contact}>
+              <TabTitle>
                 get in <span>touch</span>
               </TabTitle>
               <div
