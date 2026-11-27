@@ -6,6 +6,11 @@
     animation: page-rise var(--page-motion-duration) var(--page-motion-easing);
   }
 
+  // Keep the accent panel from showing through the moving photo.
+  .home .hero-portrait {
+    --page-entrance-opacity: 1;
+  }
+
   .page-entrance:focus-within,
   .home .hero-copy:focus-within {
     opacity: 1 !important;
@@ -15,7 +20,7 @@
 
 @keyframes page-rise {
   from {
-    opacity: 0.55;
+    opacity: var(--page-entrance-opacity, 0.55);
     transform: translateY(var(--page-entrance-distance, var(--page-motion-rise)));
   }
   to { opacity: 1; transform: none; }
