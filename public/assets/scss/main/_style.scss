@@ -621,16 +621,25 @@ body:has([role="dialog"]) .back-to-top {
   top: -50%;
 }
 
-.home .bg {
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: top;
-  height: calc(100vh - 80px);
-  z-index: 11;
-  border-radius: 16px;
-  left: 40px;
-  top: 40px;
-  // box-shadow: 0 0 7px rgba(0, 0, 0, 0.9);
+.hero-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: inherit;
+}
+
+@media (min-width: 992px) {
+  .home .hero-portrait {
+    position: fixed;
+    left: 40px;
+    top: 40px;
+    width: 33.33333333%;
+    height: calc(100vh - 80px);
+    z-index: 11;
+    border-radius: 16px;
+  }
 }
 
 .home .container-home {
@@ -1628,7 +1637,7 @@ body.light .contactform .contact-limit--over { color: #b91c1c; }
 }
 
 .contact .contactform .output_message.success:before {
-  font-family: FontAwesome;
+  font-family: "Portfolio Solid Icons";
   content: "\f14a";
   padding-right: 10px;
 }
@@ -1638,7 +1647,7 @@ body.light .contactform .contact-limit--over { color: #b91c1c; }
 }
 
 .contact .contactform .output_message.error:before {
-  font-family: FontAwesome;
+  font-family: "Portfolio Solid Icons";
   content: "\f071";
   padding-right: 10px;
 }

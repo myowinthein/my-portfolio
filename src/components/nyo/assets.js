@@ -50,10 +50,13 @@ export function loadNyoImage(url, onReady) {
 }
 
 // Core is non-critical but immediate. Desktop roaming sheets warm after page
-// load during idle time. Mobile/reduced-motion layouts fetch optional sheets
-// only for an interaction; preference changes can start desktop warming.
+// load during idle time on suitable connections. Other layouts and connections
+// can still request sheets for an interaction.
 export function createNyoAssetLoader({ onCore, onSheet }) {
   const { desktop, reduced } = nyoMediaPreferences();
+  const connection = window.navigator.connection;
+  const canWarm = () => desktop.matches && !reduced.matches && !connection?.saveData &&
+    !['slow-2g', '2g', '3g'].includes(connection?.effectiveType) && (connection?.downlink ?? Infinity) >= 2;
   const stops = new Map(), queued = new Set();
   let disposed = false, coreReady = false, idleId = null, timer = null;
   const request = name => {
@@ -76,16 +79,17 @@ export function createNyoAssetLoader({ onCore, onSheet }) {
   };
   const warm = () => {
     idleId = null; timer = null;
-    if (!disposed && desktop.matches && !reduced.matches) for (const name of ['extra', 'actions', 'special']) request(name);
+    if (!disposed && canWarm()) for (const name of ['extra', 'actions', 'special']) request(name);
   };
   const scheduleWarm = () => {
     cancelWarm();
-    if (disposed || !coreReady || document.readyState !== 'complete' || !desktop.matches || reduced.matches) return;
+    if (disposed || !coreReady || document.readyState !== 'complete' || !canWarm()) return;
     if (window.requestIdleCallback) idleId = window.requestIdleCallback(warm, { timeout: 2000 });
     else timer = window.setTimeout(warm, 250);
   };
   window.addEventListener('load', scheduleWarm);
   desktop.addEventListener('change', scheduleWarm); reduced.addEventListener('change', scheduleWarm);
+  connection?.addEventListener?.('change', scheduleWarm);
   request('core');
   return {
     request,
@@ -93,6 +97,7 @@ export function createNyoAssetLoader({ onCore, onSheet }) {
       disposed = true; cancelWarm(); queued.clear();
       window.removeEventListener('load', scheduleWarm);
       desktop.removeEventListener('change', scheduleWarm); reduced.removeEventListener('change', scheduleWarm);
+      connection?.removeEventListener?.('change', scheduleWarm);
       for (const stop of stops.values()) stop();
       stops.clear();
     },

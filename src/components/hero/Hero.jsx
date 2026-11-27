@@ -2,25 +2,25 @@ import React from "react";
 import { fullName, position, resumeURL, roleTags, summary } from "../../config";
 import heroImage from "../../../public/assets/img/hero/hero-bg.jpg";
 import heroImgMobile from "../../../public/assets/img/hero/hero-photo.jpeg";
-import Image from "next/image";
+import { unstable_getImgProps } from "next/image";
+
+const { props: desktopPortrait } = unstable_getImgProps({
+  src: heroImage, alt: "", sizes: "33vw",
+});
+const { props: mobilePortrait } = unstable_getImgProps({
+  src: heroImgMobile, alt: fullName, sizes: "(max-width: 576px) 180px, 220px", loading: "eager",
+});
 
 const Hero = () => {
   return (
     <div className="row home-details-container align-items-center">
-      <div className="col-lg-4 bg position-fixed d-none d-lg-block">
-        <Image src={heroImage} alt="" fill priority
-          sizes="(min-width: 992px) 33vw, 0px"
-          style={{ objectFit: 'cover', objectPosition: 'top', borderRadius: 'inherit' }} />
-      </div>
       <div className="col-12 col-lg-8 offset-lg-4 home-details  text-center text-lg-start">
         <div>
-          <Image
-            src={heroImgMobile}
-            className="img-fluid main-img-mobile d-sm-block d-lg-none"
-            alt={fullName}
-            priority
-            sizes="(max-width: 991px) 100vw, 0px"
-          />
+          <picture className="hero-portrait bg main-img-mobile">
+            <source media="(min-width: 992px)" srcSet={desktopPortrait.srcSet ?? desktopPortrait.src} sizes={desktopPortrait.sizes} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img {...mobilePortrait} alt={fullName} fetchpriority="high" />
+          </picture>
           <h1 className="poppins-font">
             <span className="d-block text-uppercase">{fullName}</span>
             <span className="hero-position">{position}</span>

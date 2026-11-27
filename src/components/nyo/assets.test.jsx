@@ -82,6 +82,24 @@ describe('Nyo asset loading', () => {
     desktop.matches = true; desktop.dispatchEvent(new Event('change')); expect(idle).toBeTypeOf('function'); idle();
     expect(images).toHaveLength(4); expect(images.filter(image => image.src === sheets.special.url)).toHaveLength(1);
   });
+  it.each([{ saveData: true }, { effectiveType: '3g' }, { downlink: 1.6 }])(
+    'keeps optional sheet requests on demand with connection constraints %o', async constraint => {
+      const connection = Object.assign(new EventTarget(), { saveData: false, effectiveType: '4g', downlink: 10 }, constraint);
+      vi.stubGlobal('navigator', { connection });
+      const loader = manager();
+      await decoded();
+      expect(idle).toBeNull();
+      expect(images.map(image => image.src)).toEqual([sheets.core.url]);
+      loader.request('actions');
+      expect(images[1].src).toBe(sheets.actions.url);
+      Object.assign(connection, { saveData: false, effectiveType: '4g', downlink: 10 });
+      connection.dispatchEvent(new Event('change'));
+      expect(idle).toBeTypeOf('function');
+      idle();
+      expect(new Set(images.map(image => image.src))).toEqual(new Set(Object.values(sheets).map(sheet => sheet.url)));
+      expect(images).toHaveLength(4);
+    },
+  );
   it('cancels idle warming when reduced motion is selected and on disposal', async () => {
     const loader = manager(); await decoded(); const staleIdle = idle;
     reduced.matches = true; reduced.dispatchEvent(new Event('change')); expect(idle).toBeNull();

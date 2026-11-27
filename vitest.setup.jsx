@@ -30,4 +30,7 @@ vi.mock('next/image', () => ({
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={resolvedSrc} alt={alt} {...rest} />;
   },
+  unstable_getImgProps: ({ src, ...props }) => ({
+    props: { ...props, src: typeof src === 'string' ? src : src?.src },
+  }),
 }));

@@ -4,10 +4,17 @@ export const GALLERY_IMAGE_SIZES = '(max-width: 1023px) 100vw, 560px';
 const preparations = new Map();
 const PREPARATION_TIMEOUT = 1200;
 
+export function getProjectVideoPoster(banner) {
+  if (!banner || typeof banner === 'string') return banner;
+  const { props } = unstable_getImgProps({ src: banner, alt: '', width: 828 });
+  // A video accepts one poster URL. Use the bounded 1x candidate.
+  return props.srcSet?.split(' ', 1)[0] ?? props.src;
+}
+
 export function prepareProjectMedia(project) {
   if (typeof window === 'undefined' || !window.Image.prototype.decode) return Promise.resolve();
   const first = project.media?.[0];
-  const src = first?.type === 'image' ? first.url : project.banner;
+  const src = first?.type === 'image' ? first.url : getProjectVideoPoster(project.banner);
   if (!src) return Promise.resolve();
   const key = typeof src === 'string' ? src : src.src;
   if (preparations.has(key)) return preparations.get(key);

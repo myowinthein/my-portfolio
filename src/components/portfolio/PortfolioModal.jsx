@@ -7,7 +7,7 @@ import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 import useReducedMotion from '../../hooks/useReducedMotion';
 import GalleryImage from './GalleryImage';
 import ExternalTextLink from '../ExternalTextLink';
-import { prepareProjectMedia } from './projectMedia';
+import { getProjectVideoPoster, prepareProjectMedia } from './projectMedia';
 
 const FOCUSABLE = 'button, [href], input, video[controls], [tabindex]:not([tabindex="-1"])';
 
@@ -106,7 +106,7 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
           muted
           loop
           preload="metadata"
-          poster={modalProject.banner?.src || modalProject.banner}
+          poster={getProjectVideoPoster(modalProject.banner)}
           onLoadedMetadata={() => {
             if (index === activeIndex) restoreVideo(index);
           }}
