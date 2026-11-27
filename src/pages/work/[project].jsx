@@ -10,8 +10,10 @@ export function getStaticPaths() {
 export function getStaticProps({ params }) {
   const entry = projectEntries.find(entry => entry.slug === params.project);
   if (!entry) return { notFound: true };
+  const { product, seoDescription, banner, bannerAlt } = entry.project;
   return { props: { initialSection: 'work', initialProject: params.project, projectMeta: {
-    product: entry.project.product, description: entry.project.description[0],
-    image: typeof entry.project.banner === 'string' ? entry.project.banner : entry.project.banner.src,
+    product, description: seoDescription,
+    image: typeof banner === 'string' ? banner : banner.src,
+    imageAlt: bannerAlt,
   } } };
 }

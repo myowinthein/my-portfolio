@@ -43,6 +43,7 @@ export const summary = [
 export const metaTitle = `${seoName}, ${position}`
 export const metaDescription = summary[0];
 export const metaImage = `${siteURL}/assets/img/hero/meta.jpeg`
+export const metaImageAlt = 'Myo Win Thein seated outdoors in front of a row of cafés';
 
 // contact — EmailJS service + reCAPTCHA v2 (public client-side keys; see CLAUDE.md)
 export const emailjsServiceId = 'service_ymrfc1k';

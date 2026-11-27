@@ -174,7 +174,7 @@ body.light .preloader {
   background-color: #fff;
 }
 
-body.light .title-section h1 {
+body.light .title-section .section-heading {
   color: #333;
 }
 
@@ -374,8 +374,9 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   text-align: center;
 }
 
-.title-section h1 {
+.title-section .section-heading {
   font-size: 56px;
+  line-height: 1.2;
   font-weight: 900 !important;
   color: #fff;
   text-transform: uppercase;
@@ -1735,6 +1736,19 @@ body.light .contactform .contact-limit--over { color: #b91c1c; }
   padding-bottom: 85px;
 }
 
+.writing-selected {
+  margin-top: 32px;
+
+  h2 { font-size: 1.25rem; }
+
+  ul {
+    margin-bottom: 0;
+    padding-inline-start: 1.25em;
+  }
+
+  li + li { margin-top: 8px; }
+}
+
 /* Latest Posts */
 
 .blog .row {
@@ -2256,7 +2270,7 @@ body.light .article-modal .blog-post h1 {
     font-size: 19px;
   }
 
-  .title-section h1 {
+  .title-section .section-heading {
     font-size: 35px !important;
   }
 
@@ -2404,7 +2418,7 @@ body.light::-webkit-scrollbar-thumb {
 }
 
 // this css fixed with yellow color other color does not work
-.title-section h1 span {
+.title-section .section-heading span {
   color: var(--main-primary-color);
 }
 .portfolio-tab-list {

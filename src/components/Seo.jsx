@@ -1,5 +1,5 @@
 import Head from "next/head";
-import { position, metaTitle, metaDescription, metaImage, siteURL, fullName, nickname, linkedinURL, githubURL, mediumURL } from "../config";
+import { position, metaTitle, metaDescription, metaImage, metaImageAlt, siteURL, fullName, nickname, linkedinURL, githubURL, mediumURL } from "../config";
 
 const homeURL = new URL('/', siteURL).href;
 const person = {
@@ -13,7 +13,7 @@ const person = {
   sameAs: [linkedinURL, githubURL, mediumURL],
 };
 
-const SEO = ({ pageTitle, description = metaDescription, canonicalPath = '/', image = metaImage, noindex = false, profile = true }) => {
+const SEO = ({ pageTitle, description = metaDescription, canonicalPath = '/', image = metaImage, imageAlt = metaImageAlt, noindex = false, profile = true }) => {
   const title = pageTitle ? `${pageTitle} | ${position}` : metaTitle;
   const canonicalURL = new URL(canonicalPath, homeURL).href;
   const imageURL = new URL(image, homeURL).href;
@@ -40,14 +40,14 @@ const SEO = ({ pageTitle, description = metaDescription, canonicalPath = '/', im
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={imageURL} />
-      <meta property="og:image:alt" content={title} />
+      <meta property="og:image:alt" content={imageAlt} />
 
       <meta name="twitter:card" content="summary_large_image" />
       {!noindex && <meta name="twitter:url" content={canonicalURL} />}
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={imageURL} />
-      <meta name="twitter:image:alt" content={title} />
+      <meta name="twitter:image:alt" content={imageAlt} />
 
       {!noindex && <script type="application/ld+json" key="schema" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageSchema).replace(/</g, '\\u003c') }} />}
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

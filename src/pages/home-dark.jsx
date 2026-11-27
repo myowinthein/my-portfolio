@@ -15,11 +15,14 @@ import { sections } from "../config/sections";
 
 const Nyo = dynamic(() => import("../components/nyo/Nyo"), { ssr: false });
 
-const TabTitle = ({ children }) => (
-  <div className="title-section text-center" data-aos="fade-up">
-    <h1>{children}</h1>
-  </div>
-);
+const TabTitle = ({ children, decorative = false }) => {
+  const Title = decorative ? 'div' : 'h1';
+  return (
+    <div className="title-section text-center" data-aos="fade-up" aria-hidden={decorative || undefined}>
+      <Title className="section-heading">{children}</Title>
+    </div>
+  );
+};
 
 const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta = null }) => {
   const router = useRouter();
@@ -68,6 +71,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
         description={projectMeta ? projectMeta.description : selectedSection.description}
         canonicalPath={projectMeta ? `/work/${initialProject}` : selectedSection.path}
         image={projectMeta ? projectMeta.image : undefined}
+        imageAlt={projectMeta ? projectMeta.imageAlt : undefined}
         profile={selectedSection.slug === 'home' || selectedSection.slug === 'profile'}
       />
 
@@ -109,7 +113,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
 
             {/* Portfolio Content Starts */}
             {nyoScene === 1 && <div className="portfolio professional react-tabs__tab-panel--selected" role="main">
-              <TabTitle>
+              <TabTitle decorative={Boolean(initialProject)}>
                 selected <span>projects</span>
               </TabTitle>
               <Portfolio initialProject={initialProject} />

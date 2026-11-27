@@ -209,6 +209,8 @@ const PortfolioData = [
           `As Technical Lead, I refactored StudyMe’s backend into a versioned Laravel API for web and mobile apps supporting 90,000+ student account records, introducing service and repository layers and consistent authorization. I developed recruitment workflows, integrated CRM and subscription services, and improved performance through query optimization, Redis caching and SQS workers. I also addressed SMS fraud and fake-email signups through carrier checks, rate limits and email validation. On AWS, I automated releases through GitHub Actions, secured access with IAM roles and OIDC, and established application and infrastructure monitoring.`
         ],
         'banner': studymeBan,
+        'bannerAlt': 'StudyMe logo beside a smiling student wearing a backpack',
+        'seoDescription': 'How I led the Laravel API refactor for StudyMe, a platform connecting students, universities and education agencies for international recruitment.',
         'media': [
           {'type': 'video', 'url': '/assets/portfolio/studyme/v1.mp4'},
           {'type': 'image', 'url': studymeImg1, 'alt': 'Student profile showing education, language scores, and universities of interest'},
@@ -244,6 +246,8 @@ const PortfolioData = [
           `As Technical Lead, I initiated Wellspring’s rebuild with a Laravel API and React/TypeScript frontend on the existing admissions database of 12,000+ application records, while maintaining the original production portal. I guided seven developers through implementation and QA, shaping admissions workflows, role-based access and reusable frontend components. I also provisioned AWS infrastructure and automated staging and production deployments through GitHub Actions, with the API on EC2 and the frontend on S3 and CloudFront. My database work included an RDS read replica and read-only data sharing with StudyMe across AWS accounts and regions.`
         ],
         'banner': wellspringBan,
+        'bannerAlt': 'Four people seated beneath the Wellspring International Education logo',
+        'seoDescription': 'How I led the Laravel and React rebuild of Wellspring Portal for school discovery, international applications and enrolment tracking.',
         'media': [
           {'type': 'image', 'url': wellspringImg1, 'alt': 'Admissions lead list with outreach stages and last contact dates'},
           {'type': 'image', 'url': wellspringImg9, 'alt': 'Application pipeline table with students, schools, programmes, and statuses'},
@@ -277,6 +281,8 @@ const PortfolioData = [
           `As part of Snappymob’s backend team, I worked on Tavis during its initial development, extending a customised Moodle platform to support its tuition service. I implemented iPay88 payment integration and multi-provider social authentication within that system, supporting payment and account-access workflows across web, mobile and desktop clients. I also assessed limitations in the CMS-based system and proposed a custom backend structure, presenting the technical trade-offs to the project manager and CTO to inform implementation decisions.`
         ],
         'banner': tavisBan,
+        'bannerAlt': 'Tavis advertisement showing a student watching an online lesson on a laptop',
+        'seoDescription': 'I built payment and social sign-in integrations for Tavis, a Malaysian online tuition platform for secondary school students.',
         'media': [
           {'type': 'video', 'url': '/assets/portfolio/tavis/v1.mp4'},
           {'type': 'image', 'url': tavisImg1, 'alt': 'Tavis sign-in screen with account creation and social sign-in options'},
@@ -306,6 +312,8 @@ const PortfolioData = [
           `As the sole backend engineer, I built the Laravel backend and administration panel, including a 41-endpoint REST API with JWT authentication for the Android app. I designed bilingual JSON storage with Myanmar text conversion, keeping content consistent across language preferences. I implemented enrolment, lesson progress, homework and reward workflows, supported by scheduled reminders and Firebase notifications. For video delivery, I built queue jobs integrating AWS S3 and Elastic Transcoder to produce 720p videos and thumbnails, with automatic cleanup of original uploads.`
         ],
         'banner': chancemyanmarBan,
+        'bannerAlt': 'Chance Myanmar advertisement showing a student writing at a desk beside a laptop',
+        'seoDescription': 'I built Chance Myanmar’s Laravel backend and administration panel for bilingual courses, enrolments, homework and video delivery.',
         'bannerPosition': 'left center',
         'media': [
           {'type': 'image', 'url': chancemyanmarImg6, 'alt': 'Course administration list with publishing and editing actions'},
@@ -347,6 +355,8 @@ const PortfolioData = [
           `As founding engineer and Head of Engineering, I owned FastForward’s technical direction, framework selection and product roadmap. I adapted Bagisto and its SaaS extension into a multi-tenant commerce platform, working across merchant onboarding, domain routing and store administration. I extended custom-domain management with a registrar API and built a tenant-specific analytics configuration module. I also developed reusable Artisan generators for services, repositories and API controllers, supporting consistent implementation across the modular Laravel codebase while keeping project customisations organised around the platform’s existing extension points.`
         ],
         'banner': fastforwardBan,
+        'bannerAlt': 'Orange FastForward e-commerce banner with a shopper carrying bags',
+        'seoDescription': 'How I led engineering for FastForward, a multi-tenant e-commerce platform for Myanmar merchants with independent stores and custom domains.',
         'media': [
           {'type': 'image', 'url': fastforwardImg1, 'alt': 'Store dashboard with orders, sales, and revenue trends'},
           {'type': 'image', 'url': fastforwardImg2, 'alt': 'Tenant directory with store domains, statuses, and management actions'},
@@ -382,6 +392,8 @@ const PortfolioData = [
           `As the sole developer, I customised OpenCart to support AnyMart’s local shopping and payment workflows. I developed four payment modules covering Wave Money and KBZ Bank’s Visa, Mastercard and MPU services, with storefront checkout controls, administration settings and order-status handling. I adapted the English and Myanmar interfaces with Zawgyi text support and configured social sign-in through the existing extension. I also implemented a standalone cart-reminder job to bring customers back to unfinished purchases, while using OpenCart’s modification system to organise platform customisations.`
         ],
         'banner': anymartBan,
+        'bannerAlt': 'AnyMart wordmark with orange and blue shopping bags',
+        'seoDescription': 'I customised AnyMart’s OpenCart storefront for shoppers in Myanmar and built local checkout integrations for Wave Money and KBZ Bank.',
         'media': [
           {'type': 'video', 'url': '/assets/portfolio/anymart/v1.mp4'},
           {'type': 'image', 'url': anymartImg1, 'alt': 'AnyMart storefront home page with a promotional banner and deals of the day'},
@@ -418,6 +430,8 @@ const PortfolioData = [
           `As the sole backend engineer, I built and maintained LUKKY’s APIs and administration panel, working with separate iOS and Android developers. I implemented points, wishlist progression and reward mechanics, alongside the backend workflows supporting product management, user activity and cash-on-delivery purchases. My work connected gameplay with commerce through shared APIs and business rules. I maintained those interfaces as mobile features and requirements evolved, keeping the backend aligned with both applications and the product’s shopping and giveaway experiences.`
         ],
         'banner': lukkyBan,
+        'bannerAlt': 'LUKKY promotional banner showing a group of shoppers gathered around a phone',
+        'seoDescription': 'I built LUKKY’s backend and administration panel for product discovery, rewards and purchases across the Thai shopping platform’s mobile apps.',
         'bannerPosition': 'left center',
         'media': [
           {'type': 'image', 'url': lukkyImg2, 'alt': 'Mobile prize-wheel home screen with a globe-shaped display and a Watch Now button'},
@@ -453,6 +467,8 @@ const PortfolioData = [
           `I contributed to the public portal and staff administration system within a team, developing application workflows with multi-stage reviews, transfers between staff roles and notifications. I worked on granular permissions controlling access down to individual action buttons, alongside validation and production support. As my responsibilities grew, I helped coordinate developers and worked directly with government staff to gather requirements, demonstrate features and resolve issues on site. I also liaised with their IT team by phone to diagnose and fix live problems.`
         ],
         'banner': businessLicenseBan,
+        'bannerAlt': 'Yangon City Hall viewed across a lawn beneath a cloudy sky',
+        'seoDescription': 'I developed application and staff review workflows for Yangon’s online municipal business licensing service.',
         'media': [
           {'type': 'image', 'url': businessLicenseImg1, 'alt': 'Business licence portal welcome page with instructions and application links'},
           {'type': 'image', 'url': businessLicenseImg5, 'alt': 'Licence application with a business-category checklist and applicant fields'},
@@ -481,6 +497,8 @@ const PortfolioData = [
           `As part of Global Wave’s government systems team, I developed and maintained the PHP backend for public applications and staff administration. I worked on validation across applicant, landowner, contractor and engineer details, alongside granular staff permissions and approval workflows. This included handling corrections, resubmissions and transfers between reviewers as applications progressed. My responsibilities also included coordinating developers, gathering requirements and demonstrating changes at government offices, then working directly with the client’s IT staff to investigate and resolve production issues.`
         ],
         'banner': buildingPermitBan,
+        'bannerAlt': 'Yangon Building Permit System banner showing construction workers and the portal on three devices',
+        'seoDescription': 'I developed PHP workflows for Yangon’s building permit platform, including public applications, staff permissions and staged reviews.',
         'media': [
           {'type': 'image', 'url': buildingPermitImg1, 'alt': 'Online building forms submission homepage listing instructions and application services'},
           {'type': 'image', 'url': buildingPermitImg3, 'alt': 'Building permit application with project fields and an attachment checklist'},
@@ -510,6 +528,8 @@ const PortfolioData = [
           `I contributed to backend development and production support within Global Wave’s government systems team. I worked on public application forms linking station and premises records with business, licence and owner details, alongside validation and granular staff permissions. My work supported case transfers, corrections and notifications across the approval process. Alongside coding, I helped coordinate developers, gathered requirements and demonstrated changes at client offices, and worked directly with government IT staff to investigate and resolve live issues.`
         ],
         'banner': revenueStationBan,
+        'bannerAlt': 'Aerial view of Yangon around Sule Pagoda and City Hall',
+        'seoDescription': 'I helped build online licensing and staff review workflows for shops and other premises in Yangon’s municipal revenue stations.',
         'media': [
           {'type': 'image', 'url': revenueStationImg1, 'alt': 'Revenue Station portal homepage listing online municipal revenue services'},
           {'type': 'image', 'url': revenueStationImg3, 'alt': 'Municipal revenue application with service categories and contact fields'},
@@ -538,6 +558,8 @@ const PortfolioData = [
           `I built the Windows C# application end to end, from its desktop interface to integration with YCDC’s approved licensing records. I used the manufacturer’s SDK to communicate with the ACR1252U USB reader and implemented the card read/write operations. My work covered creating, displaying, updating and deleting licence-holder information stored on MIFARE cards. The application linked the Building Permit approval workflow with card issuance and gave staff a dedicated interface for reading and maintaining information on issued cards.`
         ],
         'banner': smartCardSystemBan,
+        'bannerAlt': 'USB NFC reader beside sample smart cards and packaging',
+        'seoDescription': 'I built a Windows C# application that linked Yangon’s building permit approvals to MIFARE smart card issuance and maintenance.',
         'media': [
           {'type': 'image', 'url': smartCardSystemBan, 'alt': 'Contactless smart cards beside a USB NFC reader'},
           {'type': 'image', 'url': smartCardSystemImg4, 'alt': 'ACR1252U USB NFC reader product page with device information and specifications'},
@@ -561,6 +583,8 @@ const PortfolioData = [
           `I built the Windows Mobile 6.5 application in C#, integrating the MC3190-Z’s barcode scanner and RFID reader through the manufacturer’s SDK. I implemented the handheld workflow for scanning a document reference from the YCDC web application and locating the corresponding physical file. The application used ongoing RFID readings to provide audio and visual proximity feedback as staff moved through storage areas. My responsibility covered the handheld interface and device integration, working alongside the existing web-based document registration system.`
         ],
         'banner': documentLocaterSystemBan,
+        'bannerAlt': 'Motorola handheld RFID scanner standing in its charging cradle',
+        'seoDescription': 'I built a C# handheld app that used barcodes and RFID proximity signals to help Yangon municipal staff locate physical land documents.',
         'bannerPosition': 'center top',
         'media': [
           {'type': 'image', 'url': documentLocaterSystemImg4, 'alt': 'Handheld RFID reader docked beside a tagged document folder'},
@@ -596,6 +620,8 @@ const PortfolioData = [
           // `The system supports administrators, sellers, and collectors, with live notifications, location tracking, and distance-based matching. Built with mobile apps, a central backend, and AWS infrastructure, it supported real operations and gained regional recognition, including a Merit Award at the 2020 Asia Smart App Awards and selection as a national winner in the Generation Impact Fellowship Program.`
         ],
         'banner': recycleMyanmarBan,
+        'bannerAlt': 'Recycle Myanmar illustration showing trees and a recycling plant',
+        'seoDescription': 'I built Recycle Myanmar’s backend and business directory, connecting household pickup requests with local collectors and recycling businesses.',
         'media': [
           {'type': 'video', 'url': '/assets/portfolio/recycle_myanmar/v1.mp4'},
           {'type': 'video', 'url': '/assets/portfolio/recycle_myanmar/v2.mp4'},
@@ -638,6 +664,8 @@ const PortfolioData = [
           `As the sole backend engineer, I designed and implemented FNI’s Laravel backend and administration panel, providing a 37-endpoint JWT API for the Android team. I integrated proposal submission and policy synchronisation with ACE Core, translating product-specific forms into its required payloads. I built JSON-driven form schemas and three-tier commission calculations with preserved ratio history, alongside role-scoped access for managers and agents. Three scheduled tasks retrieved policy decisions and generated premium-collection and expiry notifications, connecting proposal workflows with payment tracking.`
         ],
         'banner': fniBan,
+        'bannerAlt': 'First National Insurance banner with four people seated together',
+        'seoDescription': 'I built FNI’s Laravel backend for life-insurance agents, including proposal submission, policy synchronisation and commission tracking.',
         'bannerPosition': '75% center',
         'media': [
           {'type': 'image', 'url': fniImg12, 'alt': 'Agent tablet dashboard with a performance graph and progress summary'},
@@ -682,6 +710,8 @@ const PortfolioData = [
           `I built the extension end to end as the sole developer using WXT 0.20, React 19, TypeScript 5.9, and Tailwind CSS v4. Its four-layer autofill engine combines per-domain mappings, HTML autocomplete attributes, a curated field dictionary, and fuzzy matching to classify each field into green, yellow, red, or gray confidence levels. It also features a Manifest V3 service worker, a lightweight non-React overlay that avoids host page CSS conflicts, derived profile fields recomputed on every save, and CI that enforces TypeScript, ESLint, and tag-based automated releases.`
         ],
         'banner': jobBuddyBan,
+        'bannerAlt': 'Job Buddy wordmark beneath a blue smiling app icon',
+        'seoDescription': 'I built Job Buddy, a Chrome extension that autofills job applications from a browser-stored profile and shows confidence for each field.',
         'media': [
           {'type': 'image', 'url': jobBuddyImg1, 'alt': 'Job Buddy profile editor highlighting missing required personal information'},
           {'type': 'image', 'url': jobBuddyImg2, 'alt': 'Résumé import review with selectable suggestions before saving'},
@@ -707,6 +737,8 @@ const PortfolioData = [
           `I built the application as the sole engineer on Team Isora, using flat file PHP, MySQL, and Google Charts rendered via AJAX endpoints returning DataTable format JSON. I integrated the MaePaySoh civic API for candidate and party data and the Union Election Commission voter registry. A notable aspect of the data layer was the use of Myanmar Unicode script as actual column names in the result tables for each legislature and state, alongside digit conversion functions that translate between Myanmar numerals and Arabic digits throughout the application.`
         ],
         'banner': voteForChangeBan,
+        'bannerAlt': 'A group poses with certificates in front of a hackathon backdrop',
+        'seoDescription': 'I built Vote for Change, a portal for Myanmar’s 2015 election with results visualisations, voter registry lookup and civic education tools.',
         'media': [
           {'type': 'image', 'url': voteForChangeImg1, 'alt': 'Pie chart breaking down election results by party'},
           {'type': 'image', 'url': voteForChangeImg2, 'alt': 'Bar chart comparing election totals across parties'},
@@ -732,6 +764,8 @@ const PortfolioData = [
           `I built the backend as part of Team Novit: a Laravel 5.8 REST API with public JSON endpoints accepting language, city, year, and variable parameters alongside an admin panel for loading government CSV datasets via Maatwebsite/Excel. The data model covers a three level administrative hierarchy with 29 measurable variables across six domain tables, all with bilingual English and Myanmar field names using the Rabbit Zawgyi to Unicode conversion library. The Nuxt SPA frontend renders ECharts histograms and scatter plots, fetching fresh data on each filter change.`
         ],
         'banner': data4ChangeBan,
+        'bannerAlt': 'Hackathon participants working on laptops around a shared table',
+        'seoDescription': 'I built the Laravel API for Data 4 Change, an open data platform that lets users explore official Myanmar government statistics.',
         'media': [
           {'type': 'image', 'url': data4ChangeImg1, 'alt': 'Bar charts comparing drought exposure and storm surge risk across townships'},
           {'type': 'image', 'url': data4ChangeImg2, 'alt': 'Agriculture data table listing livestock production by town and region'},

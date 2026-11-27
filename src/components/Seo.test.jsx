@@ -13,13 +13,17 @@ vi.mock('next/head', () => ({
 
 describe('SEO', () => {
   it('uses consistent page metadata and an absolute canonical and social image URL', () => {
-    const { getByTestId } = render(<SEO pageTitle="Work" canonicalPath="/work" description="Selected projects" image="/cover.jpg" profile={false} />);
+    const { getByTestId } = render(<SEO pageTitle="Work" canonicalPath="/work" description="Selected projects"
+      image="/cover.jpg" imageAlt="A laptop displaying a project dashboard" profile={false} />);
     const head = getByTestId('head');
     expect(head.querySelector('link[rel="canonical"]')).toHaveAttribute('href', new URL('/work', siteURL).href);
     for (const selector of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
       expect(head.querySelector(selector)).toHaveAttribute('content', `Work | ${position}`);
     }
     expect(head.querySelector('meta[property="og:image"]')).toHaveAttribute('content', new URL('/cover.jpg', siteURL).href);
+    for (const selector of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]']) {
+      expect(head.querySelector(selector)).toHaveAttribute('content', 'A laptop displaying a project dashboard');
+    }
     const schema = JSON.parse(head.querySelector('script').textContent);
     expect(schema['@type']).toBe('WebPage');
     expect(schema.url).toBe(new URL('/work', siteURL).href);

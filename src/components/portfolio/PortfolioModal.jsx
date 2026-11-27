@@ -20,7 +20,8 @@ const DetailField = ({ iconClass, label, className, children }) => (
   </div>
 );
 
-const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, setExpanded, handleClose, modalContentRef, onProjectClick, pending }) => {
+const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, setExpanded, handleClose, modalContentRef, onProjectClick, pending, titleTag: Title }) => {
+  const SectionTitle = Title === 'h1' ? 'h2' : 'h3';
   const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [transitioning, setTransitioning] = useState(false);
@@ -215,7 +216,7 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
         </button>
         <header className="portfolio-modal-header" hidden={expanded}>
           <div className="portfolio-title-group">
-            <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
+            <Title id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</Title>
             {(previousProject || nextProject) && (
               <div className="portfolio-project-navigation">
                 {previousProject && (
@@ -346,14 +347,14 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
             <div className="portfolio-story" hidden={expanded}>
               {modalProject.description[0] && (
                 <section className="modal__description portfolio-context" aria-labelledby="portfolio-overview-title">
-                  <h3 id="portfolio-overview-title">Overview</h3>
+                  <SectionTitle id="portfolio-overview-title">Overview</SectionTitle>
                   <p>{modalProject.description[0]}</p>
                 </section>
               )}
 
               {modalProject.description.length > 1 && (
                 <section className="modal__description portfolio-contribution" aria-labelledby="portfolio-contribution-title">
-                  <h3 id="portfolio-contribution-title">My contribution</h3>
+                  <SectionTitle id="portfolio-contribution-title">My contribution</SectionTitle>
                   {modalProject.description.slice(1).map((text, index) => (
                     <p key={index}>{text}</p>
                   ))}
@@ -467,6 +468,7 @@ const PortfolioModal = ({ modalProject, setGetModal, previousProject, nextProjec
         onClick={handleClose} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') handleClose(); }} />
       <div className="modal__content" ref={modalContentRef}>
         <ProjectContent key={modalProject.slug || modalProject.product} modalProject={modalProject}
+          titleTag={inline ? 'h1' : 'h2'}
           previousProject={previousProject} nextProject={nextProject} expanded={expanded} setExpanded={setExpanded}
           handleClose={handleClose} modalContentRef={modalContentRef} onProjectClick={onProjectClick} pending={pending} />
       </div>
