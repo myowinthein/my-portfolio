@@ -30,18 +30,14 @@ describe('indexable portfolio routes', () => {
   });
 
   it.each([
-    ['work', 'StudyMe Portal'], ['profile', 'personal info'], ['writing', 'My '], ['contact', 'YOUR NAME'],
+    ['work', 'StudyMe Portal'], ['profile', 'personal info'],
+    ['writing', 'href="https://myowinthein.medium.com/"'], ['contact', 'YOUR NAME'],
   ])('renders %s content and real navigation links before hydration', (section, content) => {
     const output = html(getStaticProps({ params: { section } }).props, `/${section}`);
     expect(output).toContain(content);
     sections.forEach(item => expect(output).toContain(`href="${item.path}"`));
     expect(output).toContain('aria-current="page"');
     if (section === 'work') projectEntries.forEach(entry => expect(output).toContain(`href="/work/${entry.slug}"`));
-    if (section === 'writing') {
-      const doc = new DOMParser().parseFromString(output, 'text/html');
-      const links = doc.querySelectorAll('.writing-selected a[href]');
-      expect([...links].map(link => link.href)).toContain('https://myowinthein.medium.com/why-i-migrate-back-to-macos-from-linux-a1d318b03167');
-    }
   });
 
   it('renders project details from every category in the initial HTML and generates every project URL', () => {

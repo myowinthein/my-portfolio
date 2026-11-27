@@ -10,17 +10,6 @@ import useExpandableList from "../../hooks/useExpandableList";
 import Image from "next/image";
 import { sanitizeHtml } from "../../../utils/sanitizeHtml";
 
-const selectedArticles = [
-  {
-    title: 'What the Software Industry Taught Me Over the Years (Part 1)',
-    href: 'https://myowinthein.medium.com/ကာရီရာ-တစ်-ပူး-အပိုင်း-၁-25948c6be1d0',
-  },
-  {
-    title: 'From Linux Terminal to the Apple Ecosystem',
-    href: 'https://myowinthein.medium.com/why-i-migrate-back-to-macos-from-linux-a1d318b03167',
-  },
-];
-
 const stripTrackingImages = (node) => {
   if (!node) return;
   node.querySelectorAll('img').forEach(img => {
@@ -210,15 +199,6 @@ const Blog = () => {
       ))}
 
       {(isLoading || hasError || blogsData.length === 0) && mediumLink}
-
-      <section className="writing-selected" aria-labelledby="selected-articles-title">
-        <h2 id="selected-articles-title">Selected articles</h2>
-        <ul>
-          {selectedArticles.map(({ title, href }) => (
-            <li key={href}><ExternalTextLink href={href}>{title}</ExternalTextLink></li>
-          ))}
-        </ul>
-      </section>
 
       <Modal
         isOpen={isOpen}
