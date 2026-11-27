@@ -1555,10 +1555,11 @@ body .contact .contactform input[type][aria-invalid="true"],
 body .contact .contactform textarea[aria-invalid="true"],
 body.light .contact .contactform input[type][aria-invalid="true"],
 body.light .contact .contactform textarea[aria-invalid="true"] {
-  border-color: #d75b52;
+  --contact-error-border: #d75b52;
+  border-color: var(--contact-error-border);
 
   &:focus-visible {
-    outline-offset: 2px;
+    outline-color: var(--contact-error-border);
   }
 }
 
