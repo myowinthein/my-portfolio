@@ -162,6 +162,25 @@ const Contact = () => {
     }
   };
 
+  const keepMessageVisible = (event) => {
+    const field = event.currentTarget;
+    // Let the browser finish its focus scroll before checking the fixed controls.
+    window.requestAnimationFrame(() => {
+      if (document.activeElement !== field) return;
+      const bounds = field.getBoundingClientRect();
+      const fixedControls = document.querySelectorAll("nav.header, .theme-switcher-label, .back-to-top:not([hidden])");
+      const covered = Array.from(fixedControls).some((control) => {
+        const box = control.getBoundingClientRect();
+        return box.width > 0 && box.height > 0 &&
+          bounds.left - 2 < box.right && bounds.right + 2 > box.left &&
+          bounds.top - 2 < box.bottom && bounds.bottom + 2 > box.top;
+      });
+      if (covered) {
+        field.scrollIntoView({ block: "center", behavior: "instant" });
+      }
+    });
+  };
+
   return (
     <>
       <form id="myForm" className="contactform" ref={form} onSubmit={sendEmail} noValidate aria-busy={isLoading}
@@ -243,6 +262,7 @@ const Contact = () => {
                 aria-invalid={invalidField === "message" || undefined}
                 aria-describedby={`contact-message-limit${invalidField === "message" ? " contact-message-error" : ""}`}
                 disabled={isLoading}
+                onFocus={keepMessageVisible}
                 onInput={clearFieldError}
               />
               <CharacterCount id="contact-message-limit" value={drafts.message} limit={FIELD_LIMITS.message} composing={composingField === "message"} />

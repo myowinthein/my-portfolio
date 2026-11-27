@@ -13,26 +13,39 @@
     right: 0;
   }
 
-  .header .icon-box > a:focus-visible {
+  .header ul.icon-menu li.icon-box > a:focus-visible {
     outline: none;
 
     span {
       z-index: 0;
-      outline: none;
+      opacity: 1;
+      outline: 2px solid var(--main-primary-color);
+      outline-offset: 3px;
     }
 
-    i { z-index: 1; }
+    i.fa {
+      z-index: 1;
+      color: var(--on-primary-color);
+    }
 
     @media (forced-colors: active) {
       span {
-        outline: 2px solid Highlight;
-        outline-offset: 0;
+        outline-color: Highlight;
       }
     }
   }
+}
 
-  .header[data-keyboard-navigation="true"] .icon-box:focus-within {
-    background: var(--main-primary-color);
-    i { color: var(--on-primary-color); }
+@media (forced-colors: active) {
+  .header .icon-box > a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    top: 38px;
+    left: 50%;
+    width: 14px;
+    transform: translateX(-50%);
+    border-bottom: 2px solid LinkText;
+    pointer-events: none;
+    z-index: 2;
   }
 }

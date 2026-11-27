@@ -1576,6 +1576,13 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
     border-radius: 30px;
     outline: none;
     transition: 0.3s;
+
+    @media (height < 480px) {
+      // Leave room for the fixed controls above and below the focused field.
+      height: clamp(64px, calc(100dvh - var(--bottom-nav-clearance) - 118px), 200px);
+      min-height: 64px;
+      scroll-margin-top: 1rem;
+    }
   }
 }
 

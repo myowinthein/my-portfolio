@@ -51,6 +51,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
     }
   };
   const handleNavigationKey = (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const offset = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (offset === undefined && !['Home', 'End'].includes(event.key)) return;
     const links = [...event.currentTarget.querySelectorAll('a')];

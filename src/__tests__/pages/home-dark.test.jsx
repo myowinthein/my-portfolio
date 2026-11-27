@@ -94,6 +94,16 @@ describe('HomeDark', () => {
     const home = screen.getByRole('link', { name: menuLabels.home });
     home.focus();
 
+    for (const [key, modifier] of [
+      ['ArrowLeft', 'altKey'],
+      ['ArrowRight', 'ctrlKey'],
+      ['Home', 'metaKey'],
+      ['End', 'shiftKey'],
+    ]) {
+      expect(fireEvent.keyDown(home, { key, [modifier]: true })).toBe(true);
+      expect(home).toHaveFocus();
+    }
+
     for (const [key, destination] of [
       ['ArrowUp', 'contact'],
       ['ArrowDown', 'home'],
