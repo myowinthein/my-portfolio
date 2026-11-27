@@ -180,7 +180,7 @@ describe('Contact', () => {
       time: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       'g-recaptcha-response': 'fake-token',
     }, 'test-public-key');
-    expect(screen.getByRole('status')).toHaveTextContent('Message Sent Successfully!');
+    expect(screen.getByRole('status')).toHaveTextContent('Message sent.');
     expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
   });
@@ -245,7 +245,7 @@ describe('Contact', () => {
     render(<Contact />);
     fillForm();
     await submit();
-    expect(screen.getByRole('status')).toHaveTextContent('Failed to send message!');
+    expect(screen.getByRole('status')).toHaveTextContent('Couldn’t send your message. You can retry when the Send Message button is available.');
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
     await submit();

@@ -125,7 +125,7 @@ describe('HomeDark', () => {
 
     await user.click(screen.getByRole('link', { name: menuLabels.contact }));
 
-    expect(screen.getByText(/LET.S CONNECT/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Contact details' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toBeInTheDocument();
   });
 

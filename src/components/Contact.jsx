@@ -110,12 +110,12 @@ const Contact = () => {
         "g-recaptcha-response": token,
       }, emailjsPublicKey);
       if (mounted.current) {
-        setFeedback({ type: "success", message: "Message Sent Successfully!" });
+        setFeedback({ type: "success", message: "Message sent." });
         form.current.reset();
         setDrafts({ subject: "", message: "" });
       }
     } catch {
-      if (mounted.current) setFeedback({ type: "error", message: "Failed to send message!" });
+      if (mounted.current) setFeedback({ type: "error", message: "Couldn’t send your message. You can retry when the Send Message button is available." });
     } finally {
       submitting.current = false;
       if (mounted.current) {

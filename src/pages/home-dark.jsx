@@ -156,10 +156,10 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
                   {/*  Left Side Starts */}
                   <div className="col-12 col-lg-4">
                     <h3 className="text-uppercase custom-title mb-0 ft-wt-600 pb-3">
-                      LET&rsquo;S CONNECT
+                      Contact details
                     </h3>
                     <p className="open-sans-font mb-4">
-                      If you&rsquo;d like to discuss an opportunity, a project, or have a question, feel free to reach out. I&rsquo;m always open to thoughtful conversations and new ideas.
+                      For job opportunities, project inquiries, or questions about my work, use the form or email me directly.
                     </p>
                     <Address />
                     {/* End Address */}
