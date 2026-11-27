@@ -111,9 +111,19 @@
             flex-direction: column;
 
             &[data-aos="fade-up"] {
-                transform: translate3d(0, 12px, 0);
+                --page-entrance-distance: 12px;
+                transform: translateY(var(--page-entrance-distance));
+                transition-property: none;
 
-                &.aos-animate { transform: none; }
+                // AOS controls when the card enters view. The keyframe also runs
+                // when AOS marks an already-visible card during hydration.
+                &.aos-animate {
+                    transform: none;
+
+                    @media (prefers-reduced-motion: no-preference) {
+                        animation: page-rise 400ms var(--page-motion-easing);
+                    }
+                }
             }
 
             &:focus-visible {

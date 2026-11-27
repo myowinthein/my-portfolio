@@ -1,27 +1,24 @@
-// Run the Home entrance at first paint. Keep the fixed portrait outside the moving copy.
+// Run section entrances at first paint, independently of AOS hydration.
 @media (prefers-reduced-motion: no-preference) {
-  .home .hero-copy {
-    animation: hero-rise var(--page-motion-duration) var(--page-motion-easing);
-
-    &:focus-within {
-      opacity: 1 !important;
-      transform: none !important;
-    }
-  }
-
+  .page-entrance,
+  .home .hero-copy,
   .home .hero-portrait {
-    animation: hero-portrait-fade var(--page-motion-duration) var(--page-motion-easing);
+    animation: page-rise var(--page-motion-duration) var(--page-motion-easing);
+  }
+
+  .page-entrance:focus-within,
+  .home .hero-copy:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
-@keyframes hero-rise {
-  from { opacity: 0.88; transform: translateY(calc(var(--page-motion-rise) / 2)); }
+@keyframes page-rise {
+  from {
+    opacity: 0.55;
+    transform: translateY(var(--page-entrance-distance, var(--page-motion-rise)));
+  }
   to { opacity: 1; transform: none; }
-}
-
-@keyframes hero-portrait-fade {
-  from { opacity: 0.82; }
-  to { opacity: 1; }
 }
 
 // Shared rise distance comes from config through the server-rendered <html>.

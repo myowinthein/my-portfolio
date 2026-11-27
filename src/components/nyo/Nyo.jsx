@@ -10,6 +10,7 @@ import { CONTROL, dropSurface, readControlRects, safePetHitbox, selectedRange, s
 import { createNyoAssetLoader, nyoMediaPreferences } from "./assets";
 
 const RESTING_MODES = ["idle", "wait", "wave", "proud", "sad", "sit", "sleepy", "sleep", "stretch", "pet", "reach", "investigate", "ledge"];
+const PAGE_RISE_ANIMATION = "page-rise";
 export default function Nyo({ sceneKey, lost = false }) {
   const [loaded, setLoaded] = useState(null);
   const spriteRef = useRef(null);
@@ -491,8 +492,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       attributeFilter: ["class", "style", "hidden", "aria-hidden", "open"] });
     const resizeObserver = new ResizeObserver(measure);
     if (content) resizeObserver.observe(content);
-    // AOS moves sections without changing their layout dimensions, so a
-    // ResizeObserver alone cannot keep a heading perch aligned during entry.
+    // Entrance motion can move a support without notifying ResizeObserver.
     const geometryProperty = /^(transform|translate|scale|rotate|width|height|top|left|right|bottom|margin.*|padding.*|font.*|lineHeight|line-height|gap|flex.*|grid.*)$/;
     const hasControls = target => target instanceof Element &&
       !target.closest('.nyo-sprite, .nyo-hitbox, .nyo-reaction, .nyo-parachute, .site-cursor') &&
@@ -504,17 +504,22 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (properties.size) controlAnimations.set(target, properties); else controlAnimations.delete(target);
       controlsDirty = true; schedule();
     };
-    const onTransition = (event) => {
-      if (geometryProperty.test(event.propertyName)) trackControls(event.target, `transition:${event.propertyName}`, event.type === 'transitionrun');
-      if (event.propertyName !== "transform" || !(event.target instanceof Element) ||
-          !event.target.closest(".tab-panel_list, .error_page")) return;
-      if (event.type === "transitionrun") movingElements.add(event.target);
-      else movingElements.delete(event.target);
+    const trackMovingSurface = (target, active) => {
+      if (!(target instanceof Element) || !target.closest(".tab-panel_list, .error_page")) return;
+      if (active) movingElements.add(target);
+      else movingElements.delete(target);
       measure();
     };
-    // CSS animations can move a control without changing layout attributes.
-    // Track their lifetime too; multiple properties/animations end separately.
-    const onAnimation = event => trackControls(event.target, `animation:${event.animationName}`, event.type === 'animationstart');
+    const onTransition = (event) => {
+      const active = event.type === "transitionrun";
+      if (geometryProperty.test(event.propertyName)) trackControls(event.target, `transition:${event.propertyName}`, active);
+      if (event.propertyName === "transform") trackMovingSurface(event.target, active);
+    };
+    const onAnimation = (event) => {
+      const active = event.type === "animationstart";
+      trackControls(event.target, `animation:${event.animationName}`, active);
+      if (event.animationName === PAGE_RISE_ANIMATION) trackMovingSurface(event.target, active);
+    };
     for (const animation of document.getAnimations?.() ?? []) {
       if (animation.playState !== 'running') continue;
       const target = animation.effect?.target;
@@ -522,8 +527,9 @@ export default function Nyo({ sceneKey, lost = false }) {
       else if (animation.animationName && animation.effect?.getKeyframes?.().some(frame => Object.keys(frame).some(key => geometryProperty.test(key)))) {
         trackControls(target, `animation:${animation.animationName}`, true);
       }
-      if (animation.transitionProperty === "transform" &&
-          target instanceof Element && target.closest(".tab-panel_list, .error_page")) movingElements.add(target);
+      if (animation.transitionProperty === "transform" || animation.animationName === PAGE_RISE_ANIMATION) {
+        trackMovingSurface(target, true);
+      }
     }
     document.addEventListener("transitionrun", onTransition, true);
     document.addEventListener("transitionend", onTransition, true);

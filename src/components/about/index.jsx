@@ -9,7 +9,7 @@ import { resumeURL } from "../../config";
 
 const About = () => {
   return (
-    <section className="main-content" data-aos="fade-up">
+    <section className="main-content page-entrance">
       <div className="container">
         <div className="row align-items-center gy-4">
           {/* Personal Info Starts */}

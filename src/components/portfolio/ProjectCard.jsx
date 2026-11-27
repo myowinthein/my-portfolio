@@ -11,7 +11,6 @@ export default function ProjectCard({ entry, onOpen }) {
       prefetch={false}
       className="project-item"
       data-aos="fade-up"
-      data-aos-duration="400"
       aria-label={project.product}
       aria-haspopup="dialog"
       data-project-slug={slug}

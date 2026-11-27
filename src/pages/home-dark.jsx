@@ -18,7 +18,7 @@ const Nyo = dynamic(() => import("../components/nyo/Nyo"), { ssr: false });
 const TabTitle = ({ children, decorative = false }) => {
   const Title = decorative ? 'div' : 'h1';
   return (
-    <div className="title-section text-center" data-aos="fade-up" aria-hidden={decorative || undefined}>
+    <div className="title-section text-center page-entrance" aria-hidden={decorative || undefined}>
       <Title className="section-heading">{children}</Title>
     </div>
   );
@@ -134,10 +134,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
               <TabTitle>
                 My <span>Articles</span>
               </TabTitle>
-              <div
-                className="container"
-                data-aos="fade-up"
-              >
+              <div className="container page-entrance">
                 {/*  Articles Starts  */}
                 <div className="pb-50">
                   <Blog />
@@ -152,10 +149,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
               <TabTitle>
                 get in <span>touch</span>
               </TabTitle>
-              <div
-                className="container"
-                data-aos="fade-up"
-              >
+              <div className="container page-entrance">
                 <div className="row">
                   {/*  Left Side Starts */}
                   <div className="col-12 col-lg-4">

@@ -57,7 +57,7 @@ const Portfolio = ({ initialProject = null }) => {
     <>
       <div className="portfolio-main">
         <Tabs selectedIndex={categoryIndex} onSelect={setCategoryIndex}>
-          <div className="portfolio-category-picker">
+          <div className="portfolio-category-picker page-entrance">
             <select
               aria-label="Category"
               value={categoryIndex}
@@ -69,7 +69,7 @@ const Portfolio = ({ initialProject = null }) => {
             </select>
             <i className="fa fa-chevron-down" aria-hidden="true"></i>
           </div>
-          <TabList className="portfolio-tab-list" aria-label="Category" data-aos="fade-up">
+          <TabList className="portfolio-tab-list page-entrance" aria-label="Category">
             {PortfolioData.map((portfolio) => (
               <Tab key={portfolio.title} data-nyo-platform="">{portfolio.title}</Tab>
             ))}
@@ -82,7 +82,7 @@ const Portfolio = ({ initialProject = null }) => {
 
                   {/* Category one-liner */}
                   {portfolio.description && (
-                    <p className="portfolio-category-desc" data-aos="fade-up">
+                    <p className="portfolio-category-desc page-entrance">
                       {portfolio.description}
                     </p>
                   )}

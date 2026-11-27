@@ -579,7 +579,11 @@ describe("Nyo always-on visibility", () => {
     expect(sprite.style.backgroundPosition).toBe(pose);
   });
 
-  it("tracks a heading during its entrance transform and caches the settled perch", () => {
+  it.each([
+    ["transition", "transitionrun", "transitionend", { propertyName: "transform" }],
+    ["animation", "animationstart", "animationend", { animationName: "page-rise" }],
+    ["cancelled animation", "animationstart", "animationcancel", { animationName: "page-rise" }],
+  ])("tracks a heading during its entrance %s and caches the settled perch", (_, start, end, details) => {
     media.desktop = false;
     const root = document.createElement("main"); root.className = "tab-panel_list";
     root.innerHTML = '<section class="portfolio"><div class="title-section"><h1></h1></div></section>';
@@ -593,8 +597,9 @@ describe("Nyo always-on visibility", () => {
     const now = performance.now();
     act(() => { pendingFrame(now); });
     const sprite = document.querySelector(".nyo-sprite");
-    const transition = (type) => Object.assign(new Event(type, { bubbles: true }), { propertyName: "transform" });
-    fireEvent(heading, transition("transitionrun"));
+    const title = heading.parentElement;
+    const motion = (type) => Object.assign(new Event(type, { bubbles: true }), details);
+    fireEvent(title, motion(start));
     bounds.top = 160;
     act(() => { pendingFrame(now + 16); });
     expect(Number(sprite.dataset.feet)).toBe(160);
@@ -607,7 +612,7 @@ describe("Nyo always-on visibility", () => {
     bounds.top = 200;
     act(() => { pendingFrame(now + 200); });
     expect(Number(sprite.dataset.feet)).toBe(200);
-    fireEvent(heading, transition("transitionend"));
+    fireEvent(title, motion(end));
     act(() => { pendingFrame(now + 220); });
     bounds.top = 300;
     act(() => { pendingFrame(now + 1200); });
