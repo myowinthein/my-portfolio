@@ -44,6 +44,12 @@ $side-navigation: "(width >= 992px) and (height >= 480px)";
 html {
   overflow-x: hidden;
   height: 100%;
+  // Keep the viewport width steady as page content starts or stops overflowing.
+  scrollbar-gutter: stable;
+
+  @supports not (scrollbar-gutter: stable) {
+    overflow-y: scroll;
+  }
 }
 :root {
   --main-primary-color: #2CB1BC;
