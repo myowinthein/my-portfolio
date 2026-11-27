@@ -45,6 +45,7 @@ const Blog = () => {
   const { singleData, isOpen, setIsOpen, blogsData, isLoading, hasError, retryBlogs, handleBlogsData } = useData();
   const { visible: visibleArticles, showAll, toggle: showRemainingArticles } = useExpandableList(blogsData, 6);
   const [retrying, setRetrying] = useState(false);
+  const [dialogOverlay, setDialogOverlay] = useState(null);
   const retryButtonRef = useRef(null);
   const retryResultRef = useRef(null);
   const firstAdditionalArticleRef = useRef(null);
@@ -53,7 +54,7 @@ const Blog = () => {
   const titleId = useId();
   const handleClose = () => setIsOpen(false);
 
-  useBodyScrollLock(isOpen);
+  useBodyScrollLock(isOpen || Boolean(dialogOverlay));
 
   const handleRetry = () => {
     if (retrying || isLoading) return;
@@ -207,6 +208,7 @@ const Blog = () => {
         preventScroll
         className="custom-modal dark article-modal"
         overlayClassName="custom-overlay dark"
+        overlayRef={setDialogOverlay}
         closeTimeoutMS={reducedMotion ? 0 : 300}
       >
         <div>

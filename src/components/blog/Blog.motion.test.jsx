@@ -5,7 +5,30 @@ import Blog from './Blog';
 import useData from '../../hooks/useData';
 
 vi.mock('../../hooks/useData');
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it('keeps the background locked until an article finishes fading out', () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('matchMedia', vi.fn(() => Object.assign(new EventTarget(), { matches: false })));
+  const state = { blogsData: [], isLoading: false, singleData: { title: 'Article' }, isOpen: true };
+  useData.mockReturnValue(state);
+  const overflow = document.body.style.overflow;
+  const { rerender } = render(<Blog />);
+  expect(document.body.style.overflow).toBe('hidden');
+
+  useData.mockReturnValue({ ...state, isOpen: false });
+  rerender(<Blog />);
+  act(() => { vi.advanceTimersByTime(299); });
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(document.body.style.overflow).toBe('hidden');
+
+  act(() => { vi.advanceTimersByTime(1); });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(document.body.style.overflow).toBe(overflow);
+});
 
 it('removes the article dialog immediately when closed with reduced motion, including a live preference change', () => {
   Modal.setAppElement('#__next');

@@ -18,6 +18,7 @@
 }
 
 .nyo-sprite-transition { pointer-events: none; }
+.nyo-sprite--paused { transition: none; }
 
 .nyo-parachute {
   position: fixed;

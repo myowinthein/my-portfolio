@@ -4,6 +4,15 @@
   transform: translate3d(0, var(--page-motion-rise), 0);
 }
 
+// Keep server-rendered content and keyboard focus visible before AOS reveals it.
+[data-aos]:not(.aos-init),
+[data-aos]:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  transition-property: none;
+}
+
 // The approved entrance has no covering wipe on any main section.
 .tab-panel_list > div.react-tabs__tab-panel--selected::after {
   animation: none;
