@@ -26,7 +26,7 @@ function MyApp({ Component, pageProps }) {
   }, []);
   return (
     <>
-      <style>{fontVariables}</style>
+      <style dangerouslySetInnerHTML={{ __html: fontVariables }} />
       <SiteCursor />
 
       <ContextProvider enabled={pageProps.initialSection === 'writing'}>

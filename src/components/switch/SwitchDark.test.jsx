@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { THEME_STORAGE_KEY } from '../../../utils/theme';
 import SwitchDark from './SwitchDark';
 
@@ -24,6 +25,8 @@ afterEach(() => {
 describe('SwitchDark', () => {
   it('starts in the system theme without creating an override', () => {
     media.matches = false;
+    const html = renderToString(<SwitchDark />);
+    expect(new DOMParser().parseFromString(html, 'text/html').querySelector('input')).toBeNull();
     render(<SwitchDark />);
     expect(screen.getByRole('checkbox', { name: 'Light theme' })).toBeChecked();
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { getThemeController, handleSwitchValue } from "../../../utils/theme";
 
 const SwitchDark = () => {
-  const [isLightTheme, setIsLightTheme] = useState(false);
+  const [isLightTheme, setIsLightTheme] = useState(null);
 
   useEffect(() => {
     const syncTheme = () => setIsLightTheme(document.body.classList.contains("light"));
@@ -12,12 +12,7 @@ const SwitchDark = () => {
     return () => window.removeEventListener("theme-change", syncTheme);
   }, []);
 
-  const handleToggle = () => {
-    const nextIsLight = !isLightTheme;
-    // handleSwitchValue expects `isDark`, which is the inverse of the next light state
-    handleSwitchValue(!nextIsLight);
-    setIsLightTheme(nextIsLight);
-  };
+  if (isLightTheme === null) return null;
 
   return (
     <label className={`theme-switcher-label d-flex  ${isLightTheme ? "active" : ""}`}>
@@ -25,7 +20,7 @@ const SwitchDark = () => {
         type="checkbox"
         aria-label="Light theme"
         checked={isLightTheme}
-        onChange={handleToggle}
+        onChange={(event) => handleSwitchValue(!event.currentTarget.checked)}
         className="theme-switcher"
       />
       <div className="switch-handle" aria-hidden="true">

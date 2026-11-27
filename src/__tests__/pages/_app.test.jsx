@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import Aos from 'aos';
 import MyApp from '../../pages/_app';
 import useAllBlogData from '../../hooks/AllBlogData';
 
 vi.mock('aos', () => ({ default: { init: vi.fn() } }));
 vi.mock('../../styles/fonts', () => ({
-  poppins: { style: { fontFamily: 'Poppins' } },
-  openSans: { style: { fontFamily: 'Open Sans' } },
+  poppins: { style: { fontFamily: "'Poppins', sans-serif" } },
+  openSans: { style: { fontFamily: "'Open Sans', sans-serif" } },
 }));
 vi.mock('../../components/cursor/SiteCursor', () => ({
   default: () => <div data-testid="cursor" />,
@@ -20,6 +21,13 @@ vi.mock('../../hooks/AllBlogData', () => ({
 const StubComponent = ({ label }) => <div data-testid="page">{label}</div>;
 
 describe('MyApp', () => {
+  it('preserves the font family quotes in the browser-parsed server styles', () => {
+    const html = renderToString(<MyApp Component={StubComponent} pageProps={{}} />);
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    expect(document.querySelector('style').textContent).toContain("--font-poppins: 'Poppins', sans-serif;");
+    expect(document.querySelector('style').textContent).toContain("--font-open-sans: 'Open Sans', sans-serif;");
+  });
+
   it('enables the Medium feed only while the Writing route is active', () => {
     const { rerender } = render(<MyApp Component={StubComponent} pageProps={{}} />);
     expect(useAllBlogData).toHaveBeenLastCalledWith({ enabled: false });
