@@ -628,6 +628,10 @@ body:has([role="dialog"]) .back-to-top {
   top: -50%;
 }
 
+.hero-portrait {
+  background: var(--control-background) var(--portrait-preview-mobile) top / cover no-repeat;
+}
+
 .hero-portrait img {
   display: block;
   width: 100%;
@@ -639,6 +643,7 @@ body:has([role="dialog"]) .back-to-top {
 
 @media (min-width: 992px) {
   .home .hero-portrait {
+    background-image: var(--portrait-preview-desktop);
     position: fixed;
     left: 40px;
     top: 40px;
@@ -2352,30 +2357,6 @@ body.light .tab-panel_list > div {
     animation: none;
     visibility: hidden;
   }
-}
-
-body::-webkit-scrollbar {
-  width: 12px; /* width of the entire scrollbar */
-}
-
-body::-webkit-scrollbar-track {
-  background: #333; /* color of the tracking area */
-}
-
-body::-webkit-scrollbar-thumb {
-  background-color: #555; /* color of the scroll thumb */
-  border-radius: 20px; /* roundness of the scroll thumb */
-  border: 3px solid #333; /* creates padding around scroll thumb */
-}
-
-body.light::-webkit-scrollbar-track {
-  background: #fff; /* color of the tracking area */
-}
-
-body.light::-webkit-scrollbar-thumb {
-  background-color: #bbb; /* color of the scroll thumb */
-  border-radius: 20px; /* roundness of the scroll thumb */
-  border: 3px solid #fff; /* creates padding around scroll thumb */
 }
 
 // bootstrap 5 customization

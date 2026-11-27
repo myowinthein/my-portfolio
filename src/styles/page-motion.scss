@@ -1,14 +1,8 @@
 // Run section entrances at first paint, independently of AOS hydration.
 @media (prefers-reduced-motion: no-preference) {
   .page-entrance,
-  .home .hero-copy,
-  .home .hero-portrait {
+  .home .hero-copy {
     animation: page-rise var(--page-motion-duration) var(--page-motion-easing);
-  }
-
-  // Keep the accent panel from showing through the moving photo.
-  .home .hero-portrait {
-    --page-entrance-opacity: 1;
   }
 
   .page-entrance:focus-within,
@@ -20,7 +14,7 @@
 
 @keyframes page-rise {
   from {
-    opacity: var(--page-entrance-opacity, 0.55);
+    opacity: 0.55;
     transform: translateY(var(--page-entrance-distance, var(--page-motion-rise)));
   }
   to { opacity: 1; transform: none; }

@@ -1,4 +1,5 @@
 import React from "react";
+import Head from "next/head";
 import { fullName, position, resumeURL, roleTags, summary } from "../../config";
 import heroImage from "../../../public/assets/img/hero/hero-bg.jpg";
 import heroImgMobile from "../../../public/assets/img/hero/hero-photo.jpeg";
@@ -14,8 +15,19 @@ const { props: mobilePortrait } = unstable_getImgProps({
 const Hero = () => {
   return (
     <div className="row home-details-container align-items-center">
+      <Head>
+        <link key="desktop-portrait" rel="preload" as="image" media="(min-width: 992px)"
+          imageSrcSet={desktopPortrait.srcSet} imageSizes={desktopPortrait.sizes}
+          href={desktopPortrait.srcSet ? undefined : desktopPortrait.src} />
+        <link key="mobile-portrait" rel="preload" as="image" media="(width < 992px)"
+          imageSrcSet={mobilePortrait.srcSet} imageSizes={mobilePortrait.sizes}
+          href={mobilePortrait.srcSet ? undefined : mobilePortrait.src} />
+      </Head>
       <div className="col-12 col-lg-8 offset-lg-4 home-details  text-center text-lg-start">
-        <picture className="hero-portrait bg main-img-mobile">
+        <picture className="hero-portrait bg main-img-mobile" style={{
+          '--portrait-preview-desktop': `url("${heroImage.blurDataURL}")`,
+          '--portrait-preview-mobile': `url("${heroImgMobile.blurDataURL}")`,
+        }}>
           <source media="(min-width: 992px)" srcSet={desktopPortrait.srcSet ?? desktopPortrait.src} sizes={desktopPortrait.sizes} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img {...mobilePortrait} alt={fullName} fetchpriority="high" />

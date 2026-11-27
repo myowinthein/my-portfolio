@@ -12,14 +12,13 @@ const SwitchDark = () => {
     return () => window.removeEventListener("theme-change", syncTheme);
   }, []);
 
-  if (isLightTheme === null) return null;
-
   return (
     <label className={`theme-switcher-label d-flex  ${isLightTheme ? "active" : ""}`}>
       <input
         type="checkbox"
         aria-label="Light theme"
-        checked={isLightTheme}
+        checked={isLightTheme === true}
+        disabled={isLightTheme === null}
         onChange={(event) => handleSwitchValue(!event.currentTarget.checked)}
         className="theme-switcher"
       />

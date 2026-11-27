@@ -26,7 +26,9 @@ describe('SwitchDark', () => {
   it('starts in the system theme without creating an override', () => {
     media.matches = false;
     const html = renderToString(<SwitchDark />);
-    expect(new DOMParser().parseFromString(html, 'text/html').querySelector('input')).toBeNull();
+    const initial = new DOMParser().parseFromString(html, 'text/html');
+    expect(initial.querySelector('input').disabled).toBe(true);
+    expect(initial.querySelector('.switch-handle')).not.toBeNull();
     render(<SwitchDark />);
     expect(screen.getByRole('checkbox', { name: 'Light theme' })).toBeChecked();
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();

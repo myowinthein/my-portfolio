@@ -9,7 +9,13 @@ export default function Document() {
       '--page-motion-duration': `${pageMotion.duration}ms`,
       '--page-motion-easing': pageMotion.easing,
     }}>
-      <Head />
+      <Head>
+        <link rel="preload" as="font" type="font/ttf" crossOrigin="anonymous"
+          href="/assets/fonts/font-awesome/webfonts/fa-solid-subset.ttf" />
+        {/* Use the same public asset URL for the font preload and its stylesheet. */}
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link rel="stylesheet" href="/assets/fonts/font-awesome/css/portfolio-icons.css" />
+      </Head>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <Main />
