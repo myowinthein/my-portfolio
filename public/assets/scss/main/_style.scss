@@ -1485,6 +1485,10 @@ body.light .contact .custom-span-contact a {
   border-radius: 50%;
 }
 
+.contact ul.social li a > i {
+  inline-size: 100%;
+}
+
 .contact ul.social li a:hover,
 .contact ul.social li a:focus-visible {
   color: var(--on-primary-color);

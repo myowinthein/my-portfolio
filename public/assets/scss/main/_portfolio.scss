@@ -31,7 +31,10 @@
 
             &.react-tabs__tab--selected {
                 background: rgba(44, 177, 188, 0.12);
-                font-weight: 600;
+
+                @media (forced-colors: active) {
+                    &:not(:focus-visible) { outline: 1px solid Highlight; }
+                }
             }
 
             @media (prefers-reduced-motion: reduce) { transition: none; }
