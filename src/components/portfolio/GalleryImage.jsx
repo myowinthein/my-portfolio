@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GALLERY_IMAGE_SIZES } from './projectMedia';
 
 const FIT = { scale: 1, x: 0, y: 0 };
 const PAN_STEP = 80;
@@ -12,7 +13,7 @@ const PAN_DIRECTIONS = [
 const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
 const limits = (view, bounds) => ({ x: bounds.width * (view.scale - 1) / 2, y: bounds.height * (view.scale - 1) / 2 });
 
-export default function GalleryImage({ src, alt, expanded, active, onExpand }) {
+export default function GalleryImage({ src, alt, expanded, active, onExpand, priority = false }) {
   const [view, setView] = useState(FIT);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const [panning, setPanning] = useState(false);
@@ -139,8 +140,8 @@ export default function GalleryImage({ src, alt, expanded, active, onExpand }) {
         onTouchMoveCapture={(event) => { if (zoomed) event.stopPropagation(); }}
         onDragStart={(event) => event.preventDefault()}
       >
-        <Image src={src} alt={alt} unoptimized={expanded}
-          sizes={expanded ? '100vw' : '(max-width: 1023px) 100vw, 560px'}
+        <Image src={src} alt={alt} unoptimized={expanded} priority={priority}
+          sizes={expanded ? '100vw' : GALLERY_IMAGE_SIZES}
           style={{ transform: zoomed ? `translate(${view.x}px, ${view.y}px) scale(${view.scale})` : undefined }} />
       </button>
       {zoomed && (

@@ -21,6 +21,7 @@ export default function ProjectCard({ entry, onOpen }) {
         <Image
           src={project.banner}
           alt={project.product}
+          style={{ objectPosition: project.bannerPosition }}
           sizes="(max-width: 575px) 100vw, (max-width: 992px) 50vw, 33vw"
         />
         <span className="project-card-cue open-sans-font" aria-hidden="true">

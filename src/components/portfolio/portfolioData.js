@@ -48,6 +48,10 @@ import wellspringImg5 from "../../../public/assets/portfolio/wellspring/5.webp";
 import wellspringImg6 from "../../../public/assets/portfolio/wellspring/6.webp";
 import wellspringImg7 from "../../../public/assets/portfolio/wellspring/7.webp";
 import wellspringImg8 from "../../../public/assets/portfolio/wellspring/8.webp";
+import wellspringImg9 from "../../../public/assets/portfolio/wellspring/9.webp";
+import wellspringImg10 from "../../../public/assets/portfolio/wellspring/10.webp";
+import wellspringImg11 from "../../../public/assets/portfolio/wellspring/11.webp";
+import wellspringImg12 from "../../../public/assets/portfolio/wellspring/12.webp";
 
 // Tavis
 import tavisBan from "../../../public/assets/portfolio/tavis/banner.webp";
@@ -59,17 +63,30 @@ import tavisImg4 from "../../../public/assets/portfolio/tavis/4.webp";
 // Chance Myanmar
 import chancemyanmarBan from "../../../public/assets/portfolio/chance_myanmar/banner.webp";
 import chancemyanmarImg1 from "../../../public/assets/portfolio/chance_myanmar/1.webp";
-import chancemyanmarImg2 from "../../../public/assets/portfolio/chance_myanmar/2.webp";
 import chancemyanmarImg3 from "../../../public/assets/portfolio/chance_myanmar/3.webp";
 import chancemyanmarImg4 from "../../../public/assets/portfolio/chance_myanmar/4.webp";
 import chancemyanmarImg5 from "../../../public/assets/portfolio/chance_myanmar/5.webp";
+import chancemyanmarImg6 from "../../../public/assets/portfolio/chance_myanmar/6.webp";
+import chancemyanmarImg7 from "../../../public/assets/portfolio/chance_myanmar/7.webp";
+import chancemyanmarImg8 from "../../../public/assets/portfolio/chance_myanmar/8.webp";
+import chancemyanmarImg9 from "../../../public/assets/portfolio/chance_myanmar/9.webp";
+import chancemyanmarImg10 from "../../../public/assets/portfolio/chance_myanmar/10.webp";
 
 // fastforward
 import fastforwardBan from "../../../public/assets/portfolio/fastforward/banner.webp";
 import fastforwardImg1 from "../../../public/assets/portfolio/fastforward/1.webp";
 import fastforwardImg2 from "../../../public/assets/portfolio/fastforward/2.webp";
 import fastforwardImg3 from "../../../public/assets/portfolio/fastforward/3.webp";
-import fastforwardImg4 from "../../../public/assets/portfolio/fastforward/4.png";
+import fastforwardImg4 from "../../../public/assets/portfolio/fastforward/4.webp";
+import fastforwardImg5 from "../../../public/assets/portfolio/fastforward/5.webp";
+import fastforwardImg6 from "../../../public/assets/portfolio/fastforward/6.webp";
+import fastforwardImg7 from "../../../public/assets/portfolio/fastforward/7.webp";
+import fastforwardImg8 from "../../../public/assets/portfolio/fastforward/8.webp";
+import fastforwardImg9 from "../../../public/assets/portfolio/fastforward/9.webp";
+import fastforwardImg10 from "../../../public/assets/portfolio/fastforward/10.webp";
+import fastforwardImg11 from "../../../public/assets/portfolio/fastforward/11.webp";
+import fastforwardImg12 from "../../../public/assets/portfolio/fastforward/12.webp";
+import fastforwardImg13 from "../../../public/assets/portfolio/fastforward/13.webp";
 
 // AnyMart
 import anymartBan from "../../../public/assets/portfolio/anymart/banner.webp";
@@ -78,16 +95,30 @@ import anymartImg2 from "../../../public/assets/portfolio/anymart/2.webp";
 import anymartImg3 from "../../../public/assets/portfolio/anymart/3.webp";
 import anymartImg4 from "../../../public/assets/portfolio/anymart/4.webp";
 import anymartImg5 from "../../../public/assets/portfolio/anymart/5.webp";
+import anymartImg6 from "../../../public/assets/portfolio/anymart/6.webp";
+import anymartImg7 from "../../../public/assets/portfolio/anymart/7.webp";
+import anymartImg8 from "../../../public/assets/portfolio/anymart/8.webp";
+import anymartImg9 from "../../../public/assets/portfolio/anymart/9.webp";
+import anymartImg10 from "../../../public/assets/portfolio/anymart/10.webp";
+import anymartImg11 from "../../../public/assets/portfolio/anymart/11.webp";
+import anymartImg12 from "../../../public/assets/portfolio/anymart/12.webp";
+import anymartImg13 from "../../../public/assets/portfolio/anymart/13.webp";
 
 // Lukky
 import lukkyBan from "../../../public/assets/portfolio/lukky/banner.webp";
 import lukkyImg1 from "../../../public/assets/portfolio/lukky/1.webp";
 import lukkyImg2 from "../../../public/assets/portfolio/lukky/2.webp";
+import lukkyImg3 from "../../../public/assets/portfolio/lukky/3.webp";
+import lukkyImg4 from "../../../public/assets/portfolio/lukky/4.webp";
 
 // Business License
 import businessLicenseBan from "../../../public/assets/portfolio/business_license/banner.webp";
 import businessLicenseImg1 from "../../../public/assets/portfolio/business_license/1.webp";
 import businessLicenseImg2 from "../../../public/assets/portfolio/business_license/2.webp";
+import businessLicenseImg5 from "../../../public/assets/portfolio/business_license/5.webp";
+import businessLicenseImg6 from "../../../public/assets/portfolio/business_license/6.webp";
+import businessLicenseImg7 from "../../../public/assets/portfolio/business_license/7.webp";
+import businessLicenseImg8 from "../../../public/assets/portfolio/business_license/8.webp";
 // Shared municipal service slides used by all three municipal projects.
 import municipalServicesImg1 from "../../../public/assets/portfolio/business_license/3.webp";
 import municipalServicesImg2 from "../../../public/assets/portfolio/business_license/4.webp";
@@ -96,18 +127,23 @@ import municipalServicesImg2 from "../../../public/assets/portfolio/business_lic
 import buildingPermitBan from "../../../public/assets/portfolio/building_permit/banner.webp";
 import buildingPermitImg1 from "../../../public/assets/portfolio/building_permit/1.webp";
 import buildingPermitImg2 from "../../../public/assets/portfolio/building_permit/2.webp";
+import buildingPermitImg3 from "../../../public/assets/portfolio/building_permit/3.webp";
+import buildingPermitImg4 from "../../../public/assets/portfolio/building_permit/4.webp";
+import buildingPermitImg5 from "../../../public/assets/portfolio/building_permit/5.webp";
+import buildingPermitImg6 from "../../../public/assets/portfolio/building_permit/6.webp";
+import buildingPermitImg7 from "../../../public/assets/portfolio/building_permit/7.webp";
 
 // Revenue Station
 import revenueStationBan from "../../../public/assets/portfolio/revenue_station/banner.webp";
 import revenueStationImg1 from "../../../public/assets/portfolio/revenue_station/1.webp";
 import revenueStationImg2 from "../../../public/assets/portfolio/revenue_station/2.webp";
+import revenueStationImg3 from "../../../public/assets/portfolio/revenue_station/3.webp";
+import revenueStationImg4 from "../../../public/assets/portfolio/revenue_station/4.webp";
+import revenueStationImg5 from "../../../public/assets/portfolio/revenue_station/5.webp";
+import revenueStationImg6 from "../../../public/assets/portfolio/revenue_station/6.webp";
 
 // Smart Card System
 import smartCardSystemBan from "../../../public/assets/portfolio/smart_card_system/banner.webp";
-import smartCardSystemImg1 from "../../../public/assets/portfolio/smart_card_system/1.webp";
-// Shared smart-city overview slides also shown in the land document tracking project.
-import smartCityOverviewImg1 from "../../../public/assets/portfolio/smart_card_system/2.webp";
-import smartCityOverviewImg2 from "../../../public/assets/portfolio/smart_card_system/3.webp";
 import smartCardSystemImg4 from "../../../public/assets/portfolio/smart_card_system/4.webp";
 
 // Land Document Tracking System
@@ -122,6 +158,16 @@ import fniImg2 from "../../../public/assets/portfolio/fni/2.webp";
 import fniImg3 from "../../../public/assets/portfolio/fni/3.webp";
 import fniImg4 from "../../../public/assets/portfolio/fni/4.webp";
 import fniImg5 from "../../../public/assets/portfolio/fni/5.webp";
+import fniImg6 from "../../../public/assets/portfolio/fni/6.webp";
+import fniImg7 from "../../../public/assets/portfolio/fni/7.webp";
+import fniImg8 from "../../../public/assets/portfolio/fni/8.webp";
+import fniImg9 from "../../../public/assets/portfolio/fni/9.webp";
+import fniImg10 from "../../../public/assets/portfolio/fni/10.webp";
+import fniImg11 from "../../../public/assets/portfolio/fni/11.webp";
+import fniImg12 from "../../../public/assets/portfolio/fni/12.webp";
+import fniImg13 from "../../../public/assets/portfolio/fni/13.webp";
+import fniImg14 from "../../../public/assets/portfolio/fni/14.webp";
+import fniImg15 from "../../../public/assets/portfolio/fni/15.webp";
 
 // Recycle Myanmar
 import recycleMyanmarBan from "../../../public/assets/portfolio/recycle_myanmar/banner.webp";
@@ -130,6 +176,12 @@ import recycleMyanmarImg2 from "../../../public/assets/portfolio/recycle_myanmar
 import recycleMyanmarImg3 from "../../../public/assets/portfolio/recycle_myanmar/3.webp";
 import recycleMyanmarImg4 from "../../../public/assets/portfolio/recycle_myanmar/4.webp";
 import recycleMyanmarImg5 from "../../../public/assets/portfolio/recycle_myanmar/5.webp";
+import recycleMyanmarImg6 from "../../../public/assets/portfolio/recycle_myanmar/6.webp";
+import recycleMyanmarImg7 from "../../../public/assets/portfolio/recycle_myanmar/7.webp";
+import recycleMyanmarImg8 from "../../../public/assets/portfolio/recycle_myanmar/8.webp";
+import recycleMyanmarImg9 from "../../../public/assets/portfolio/recycle_myanmar/9.webp";
+import recycleMyanmarImg10 from "../../../public/assets/portfolio/recycle_myanmar/10.webp";
+import recycleMyanmarImg11 from "../../../public/assets/portfolio/recycle_myanmar/11.webp";
 
 const PortfolioData = [
   {
@@ -146,9 +198,10 @@ const PortfolioData = [
         'slug': projectSlugs.studymePortal,
         'productType': 'Student Recruitment Platform',
         'role': 'Technical Lead',
+        'technologies': ['Laravel', 'React', 'PostgreSQL', 'Redis', 'AWS', 'GitHub Actions'],
         'description': [
           `StudyMe is an international student recruitment platform connecting prospective students, universities and education agencies. Students build academic profiles, share documents and discuss study options with admissions teams. Universities search for suitable candidates and manage invitations and offers, while agencies support students throughout the process. Web and mobile apps keep profiles, conversations and recruitment activity connected.`,
-          `As Technical Lead, I refactored StudyMe’s backend into a versioned Laravel API serving its web and mobile apps, introducing service and repository layers and consistent authorization. I developed recruitment workflows, integrated CRM and subscription services, and improved performance through query optimization, Redis caching and SQS workers. I also addressed SMS fraud and fake-email signups through carrier checks, rate limits and email validation. My ownership extended to AWS operations, where I automated releases through GitHub Actions, secured access with IAM roles and OIDC, and established application and infrastructure monitoring.`
+          `As Technical Lead, I refactored StudyMe’s backend into a versioned Laravel API for web and mobile apps supporting 90,000+ student account records, introducing service and repository layers and consistent authorization. I developed recruitment workflows, integrated CRM and subscription services, and improved performance through query optimization, Redis caching and SQS workers. I also addressed SMS fraud and fake-email signups through carrier checks, rate limits and email validation. On AWS, I automated releases through GitHub Actions, secured access with IAM roles and OIDC, and established application and infrastructure monitoring.`
         ],
         'banner': studymeBan,
         'media': [
@@ -180,20 +233,25 @@ const PortfolioData = [
         'slug': projectSlugs.wellspringPortal,
         'productType': 'Admissions Management Platform',
         'role': 'Technical Lead',
+        'technologies': ['Laravel', 'React', 'TypeScript', 'MariaDB', 'AWS', 'GitHub Actions'],
         'description': [
           `Wellspring Portal connects education agencies, partner schools and internal teams throughout international student admissions. It brings school and programme discovery, tuition estimates, student applications, document checks and enrolment tracking into one platform, alongside agency and commission management. The original portal remained the primary production system when I left, while Wellspring Portal 2.0 was nearing completion as a separate, API-driven rebuild.`,
-          `As Technical Lead, I initiated Wellspring’s rebuild, defining a Laravel API and React/TypeScript architecture while maintaining the original production portal. I guided seven developers through implementation and QA, shaping admissions workflows, role-based access and reusable frontend components. I also provisioned AWS infrastructure and automated staging and production deployments through GitHub Actions, with the API on EC2 and the frontend on S3 and CloudFront. My database work included an RDS read replica and read-only data sharing with StudyMe across AWS accounts and regions.`
+          `As Technical Lead, I initiated Wellspring’s rebuild with a Laravel API and React/TypeScript frontend on the existing admissions database of 12,000+ application records, while maintaining the original production portal. I guided seven developers through implementation and QA, shaping admissions workflows, role-based access and reusable frontend components. I also provisioned AWS infrastructure and automated staging and production deployments through GitHub Actions, with the API on EC2 and the frontend on S3 and CloudFront. My database work included an RDS read replica and read-only data sharing with StudyMe across AWS accounts and regions.`
         ],
         'banner': wellspringBan,
         'media': [
           {'type': 'image', 'url': wellspringImg1},
+          {'type': 'image', 'url': wellspringImg9},
+          {'type': 'image', 'url': wellspringImg7},
+          {'type': 'image', 'url': wellspringImg10},
+          {'type': 'image', 'url': wellspringImg11},
+          {'type': 'image', 'url': wellspringImg8},
           {'type': 'image', 'url': wellspringImg2},
           {'type': 'image', 'url': wellspringImg3},
           {'type': 'image', 'url': wellspringImg4},
           {'type': 'image', 'url': wellspringImg5},
           {'type': 'image', 'url': wellspringImg6},
-          {'type': 'image', 'url': wellspringImg7},
-          {'type': 'image', 'url': wellspringImg8},
+          {'type': 'image', 'url': wellspringImg12},
         ],
         'preview': [
           {"platform": "Web", "url": "https://portal.wellspringinternational.com/"}
@@ -206,25 +264,26 @@ const PortfolioData = [
         'industry': 'EdTech',
         'product': 'Tavis',
         'slug': projectSlugs.tavis,
-        'productType': 'Learning Platform',
+        'productType': 'Online Tuition Platform',
         'role': 'Full Stack Developer',
+        'technologies': ['PHP', 'Moodle', 'iPay88'],
         'description': [
-          `Tavis is an online tuition platform in Malaysia focused on secondary school students, combining live classes, learning materials, and progress tracking into a single system. It integrates real-time classroom features with a learning management system to support structured online education at scale.`,
-          `I contributed as part of a backend team during the initial build phase, working on a customised Moodle-based system. My work included integrating iPay88 payments and implementing third-party authentication flows, while supporting core backend development to ensure stable service behaviour across multiple client platforms.`
+          `Tavis is a Malaysian online tuition platform for secondary school students following the national curriculum. It combines live lessons, recorded classes and revision materials in one learning environment. Students can browse subjects, purchase classes and follow their learning progress through web, mobile and desktop applications. The service launched publicly in 2022.`,
+          `As part of Snappymob’s backend team, I worked on Tavis during its initial development, extending a customised Moodle platform to support its tuition service. I implemented iPay88 payment integration and multi-provider social authentication within that system, supporting payment and account-access workflows across web, mobile and desktop clients. I also assessed limitations in the CMS-based system and proposed a custom backend structure, presenting the technical trade-offs to the project manager and CTO to inform implementation decisions.`
         ],
         'banner': tavisBan,
         'media': [
           {'type': 'video', 'url': '/assets/portfolio/tavis/v1.mp4'},
-          {'type': 'video', 'url': '/assets/portfolio/tavis/v2.mp4'},
           {'type': 'image', 'url': tavisImg1},
           {'type': 'image', 'url': tavisImg2},
           {'type': 'image', 'url': tavisImg3},
           {'type': 'image', 'url': tavisImg4},
+          {'type': 'video', 'url': '/assets/portfolio/tavis/v2.mp4'},
         ],
         'preview': [
           {"platform": "Web", "url": "https://www.tavis.live/"},
-          {"platform": "Android", "url": "https://play.google.com/store/apps/details?id=com.tavis.tavisapp"},
-          {"platform": "iOS", "url": "https://apps.apple.com/th/app/tavis/id1580342756"}
+          {"platform": "Android", "url": "https://play.google.com/store/apps/details?id=com.tavis.tavisapp.v26"},
+          {"platform": "iOS", "url": "https://apps.apple.com/my/app/tavis/id1580342756"}
         ],
       },
 
@@ -234,23 +293,30 @@ const PortfolioData = [
         'industry': 'EdTech',
         'product': 'Chance Myanmar',
         'slug': projectSlugs.chanceMyanmar,
-        'productType': 'Learning Platform',
-        'role': 'Senior Full Stack Developer',
+        'productType': 'Online Learning Platform',
+        'role': 'Frontend & CMS Team Lead',
+        'technologies': ['Laravel', 'MySQL', 'Redis', 'AWS', 'Firebase'],
         'description': [
-          `Chance Myanmar is a bilingual English and Myanmar online learning platform serving students through a companion Android app and instructors through a web admin panel. Students enroll in scheduled course batches, complete video lessons, submit homework, and earn rewards, while admins manage the full course catalog, batch scheduling, and student records. All user-facing content is stored as bilingual JSON with separate English and Myanmar values, resolved per student by their language preference.`,
-          `I built the backend end to end as the sole backend engineer, designing a JWT authenticated REST API for the Android app alongside a server rendered admin panel. The core technical challenge was the bilingual data layer: all content fields store a JSON object with separate English and Myanmar values, with Rabbit Zawgyi to Unicode conversion handling Myanmar font encoding. Video uploads triggered queue jobs that submitted to AWS Elastic Transcoder, produced 720p MP4 outputs and thumbnails, and deleted the raw source files on completion.`
+          `Chance Myanmar is a bilingual online learning platform offering personal development, career skills and language courses in Myanmar. Through its Android app, students enrol in scheduled batches, watch video lessons, submit homework and track their progress. Staff manage courses, instructors, enrolments and rewards through a web administration panel, with English and Myanmar content available across both interfaces.`,
+          `As the sole backend engineer, I built the Laravel backend and administration panel, including a 41-endpoint REST API with JWT authentication for the Android app. I designed bilingual JSON storage with Myanmar text conversion, keeping content consistent across language preferences. I implemented enrolment, lesson progress, homework and reward workflows, supported by scheduled reminders and Firebase notifications. For video delivery, I built queue jobs integrating AWS S3 and Elastic Transcoder to produce 720p videos and thumbnails, with automatic cleanup of original uploads.`
         ],
         'banner': chancemyanmarBan,
+        'bannerPosition': 'left center',
         'media': [
-          {'type': 'video', 'url': '/assets/portfolio/chance_myanmar/v1.mp4'},
+          {'type': 'image', 'url': chancemyanmarImg6},
+          {'type': 'image', 'url': chancemyanmarImg7},
+          {'type': 'image', 'url': chancemyanmarImg8},
+          {'type': 'image', 'url': chancemyanmarImg9},
+          {'type': 'image', 'url': chancemyanmarImg10},
           {'type': 'image', 'url': chancemyanmarImg1},
           {'type': 'image', 'url': chancemyanmarImg3},
           {'type': 'image', 'url': chancemyanmarImg4},
-          {'type': 'image', 'url': chancemyanmarImg2},
           {'type': 'image', 'url': chancemyanmarImg5},
+          {'type': 'video', 'url': '/assets/portfolio/chance_myanmar/v1.mp4'},
         ],
         'preview': [
-          {"platform": "Official Page", "url": " https://www.facebook.com/ChanceSchool"},
+          {"platform": "Official Page", "url": "https://www.facebook.com/ChanceSchool"},
+          {"platform": "LinkedIn", "url": "https://www.linkedin.com/company/chancemyanmar/"},
         ],
       }
     ]
@@ -268,22 +334,32 @@ const PortfolioData = [
         'industry': 'E-commerce',
         'product': 'FastForward',
         'slug': projectSlugs.fastforward,
-        'productType': 'Multi-tenant SaaS Platform',
+        'productType': 'SaaS E-commerce Platform',
+        'technologies': ['Laravel', 'Bagisto', 'Vue.js', 'MySQL', 'Redis'],
         'role': 'Head of Engineering',
         'description': [
-          `FastForward is a multi tenant SaaS eCommerce platform built by Nexlabs for small businesses in Myanmar. Merchants register a subdomain or connect a custom domain and manage their store through a dedicated admin panel covering products, orders, inventory, pricing rules, and reports. A central Super Admin panel manages all tenants across the platform, and end customers shop through a storefront with cart, checkout, order tracking, and social login via five OAuth providers.`,
-          `As Head of Engineering, I led the implementation on top of Bagisto, a modular Laravel eCommerce framework where business logic is split across dozens of standalone packages wired via Konekt Concord. The core engineering challenge was multi tenancy: all tenant data shares a single database, isolated by a company_id column injected across models through the SAASCustomizer layer, with per request tenant resolution handled by domain scoped middleware reading the Host header. The platform reached production at fastforwardmyanmar.com and was later discontinued in 2021.`
+          `FastForward was a multi-tenant e-commerce platform being developed by Nexlabs for small businesses in Myanmar. Merchants could create independent stores, manage products, inventory and orders, and connect a subdomain or custom domain. A central administration panel managed merchant accounts across the platform. Development was halted in 2021 before public release.`,
+          `As founding engineer and Head of Engineering, I owned FastForward’s technical direction, framework selection and product roadmap. I adapted Bagisto and its SaaS extension into a multi-tenant commerce platform, working across merchant onboarding, domain routing and store administration. I extended custom-domain management with a registrar API and built a tenant-specific analytics configuration module. I also developed reusable Artisan generators for services, repositories and API controllers, supporting consistent implementation across the modular Laravel codebase while keeping project customisations organised around the platform’s existing extension points.`
         ],
         'banner': fastforwardBan,
         'media': [
-          {'type': 'video', 'url': '/assets/portfolio/fastforward/v1.mp4'},
           {'type': 'image', 'url': fastforwardImg1},
           {'type': 'image', 'url': fastforwardImg2},
-          {'type': 'image', 'url': fastforwardImg3},
           {'type': 'image', 'url': fastforwardImg4},
+          {'type': 'image', 'url': fastforwardImg3},
+          {'type': 'image', 'url': fastforwardImg5},
+          {'type': 'image', 'url': fastforwardImg6},
+          {'type': 'image', 'url': fastforwardImg7},
+          {'type': 'image', 'url': fastforwardImg8},
+          {'type': 'image', 'url': fastforwardImg9},
+          {'type': 'image', 'url': fastforwardImg10},
+          {'type': 'image', 'url': fastforwardImg11},
+          {'type': 'image', 'url': fastforwardImg12},
+          {'type': 'image', 'url': fastforwardImg13},
         ],
         'preview': [
           {'platform': 'Official Page', 'url': 'https://www.facebook.com/fastforwardmyanmar'},
+          {'platform': 'LinkedIn', 'url': 'https://www.linkedin.com/company/fastforwardmm/'},
         ],
       },
 
@@ -293,11 +369,12 @@ const PortfolioData = [
         'industry': 'E-commerce',
         'product': 'AnyMart',
         'slug': projectSlugs.anymart,
-        'productType': 'Marketplace Platform',
+        'productType': 'Online Shopping Platform',
         'role': 'Senior PHP Developer',
+        'technologies': ['PHP', 'OpenCart', 'MySQL', 'Wave Money', '2C2P'],
         'description': [
-          `AnyMart was a B2C online shopping platform for the Myanmar market, built on OpenCart 2.3. It supported a product catalog with categories, search, and filtering, a multi step checkout, customer accounts with wishlists and order history, and a blog. Payment options included Wave Money mobile payment and KBZ Bank card processing for Visa, Mastercard, and MPU. The storefront ran in both English and Myanmar with Zawgyi encoding support.`,
-          `I worked as the sole developer, customising OpenCart through its ocmod XML overlay system and extending it with custom payment controllers. The core integrations were Wave Money via the PaysbuyPayAPI service and KBZ Bank via the 2C2P gateway, each requiring a dedicated PHP controller and configuration module in both the storefront and admin panel. I also added social login for Facebook, Google, Twitter, and LinkedIn, implemented the Myanmar language locale with Zawgyi encoding, and built a standalone abandoned cart cron script for email reminders.`
+          `AnyMart was an online shopping platform for customers in Myanmar, offering fashion, electronics, health and beauty products and everyday goods. Shoppers could browse categories, compare products, save wishlists and place orders through an English or Myanmar storefront. Checkout supported cash on delivery, Wave Money and KBZ Bank card payments. The service launched publicly and later ceased operations.`,
+          `As the sole developer, I customised OpenCart to support AnyMart’s local shopping and payment workflows. I developed four payment modules covering Wave Money and KBZ Bank’s Visa, Mastercard and MPU services, with storefront checkout controls, administration settings and order-status handling. I adapted the English and Myanmar interfaces with Zawgyi text support and configured social sign-in through the existing extension. I also implemented a standalone cart-reminder job to bring customers back to unfinished purchases, while using OpenCart’s modification system to organise platform customisations.`
         ],
         'banner': anymartBan,
         'media': [
@@ -307,9 +384,18 @@ const PortfolioData = [
           {'type': 'image', 'url': anymartImg3},
           {'type': 'image', 'url': anymartImg4},
           {'type': 'image', 'url': anymartImg5},
+          {'type': 'image', 'url': anymartImg6},
+          {'type': 'image', 'url': anymartImg7},
+          {'type': 'image', 'url': anymartImg8},
+          {'type': 'image', 'url': anymartImg9},
+          {'type': 'image', 'url': anymartImg10},
+          {'type': 'image', 'url': anymartImg11},
+          {'type': 'image', 'url': anymartImg12},
+          {'type': 'image', 'url': anymartImg13},
         ],
         'preview': [
           {'platform': 'Official Page', 'url': 'https://www.facebook.com/anymart.com.mm'},
+          {'platform': 'LinkedIn', 'url': 'https://www.linkedin.com/company/anymart/'},
         ],
       },
 
@@ -321,17 +407,22 @@ const PortfolioData = [
         'slug': projectSlugs.lukky,
         'productType': 'Gamified Commerce Platform',
         'role': 'Senior PHP Developer',
+        'technologies': ['PHP', 'MySQL', 'JavaScript'],
         'description': [
-          `LUKKY is a gamified shopping platform combining commerce, gameplay, and rewards into a single mobile experience for Thai consumers. Users engage through mini-games, wishlist-driven challenges, and reward systems to unlock products, blending entertainment with transactional flows across a marketplace of real goods and services.`,
-          `I built and owned the backend API and core logic as the sole backend engineer, implementing game-driven reward systems, point-based mechanics, and wishlist-linked progression flows. I designed APIs supporting real-time interactions and complex state transitions, ensuring consistent behaviour across gameplay, rewards, and commerce within a unified system.`
+          `LUKKY was a gamified shopping platform for Thai consumers, combining product discovery, rewards and purchases in its iOS and Android apps. Users could spin a 3D product globe, save items to a wishlist, collect points and take quizzes for a chance to win prizes. The experience also connected shopping with live shows from the LUKKY Shopping Network.`,
+          `As the sole backend engineer, I built and maintained LUKKY’s APIs and administration panel, working with separate iOS and Android developers. I implemented points, wishlist progression and reward mechanics, alongside the backend workflows supporting product management, user activity and cash-on-delivery purchases. My work connected gameplay with commerce through shared APIs and business rules. I maintained those interfaces as mobile features and requirements evolved, keeping the backend aligned with both applications and the product’s shopping and giveaway experiences.`
         ],
         'banner': lukkyBan,
+        'bannerPosition': 'left center',
         'media': [
-          {'type': 'image', 'url': lukkyImg1},
           {'type': 'image', 'url': lukkyImg2},
+          {'type': 'image', 'url': lukkyImg4},
+          {'type': 'image', 'url': lukkyImg3},
+          {'type': 'image', 'url': lukkyImg1},
         ],
         'preview': [
           {'platform': 'Official Page', 'url': 'https://www.facebook.com/lukkylsn/'},
+          {'platform': 'YouTube', 'url': 'https://www.youtube.com/watch?v=jaApHc6noqs'},
         ],
       }
     ]
@@ -349,15 +440,20 @@ const PortfolioData = [
         'industry': 'eGovernment',
         'product': 'YCDC Business License System',
         'slug': projectSlugs.ycdcBusinessLicenseSystem,
-        'productType': 'Workflow Management System',
+        'productType': 'Business Licensing Platform',
         'role': 'Programmer',
+        'technologies': ['PHP', 'JavaScript', 'MySQL', 'Subversion'],
         'description': [
-          `YCDC Business License System is an eGovernment platform that digitises business licensing processes for Yangon, replacing manual workflows with structured online applications, document submission, and lifecycle management. It supports citizens and businesses in applying, tracking, and managing licenses across multiple business categories.`,
-          `I contributed to backend development and feature implementation within a team, working on a workflow-driven system handling multi-stage approvals across departments such as fire, health, and township authorities. I supported production operations while implementing complex state transitions, validation logic, and audit tracking within a compliance-driven environment.`
+          `YCDC Business License System enables businesses in Yangon to apply for municipal licences online and track their applications. It covers seven licence and permit categories, with guidance pages and supporting-document uploads. Staff review applications through a multi-stage administration workflow, while existing licence holders can request renewals, amendments, copies and closures through the public portal.`,
+          `I contributed to the public portal and staff administration system within a team, developing application workflows with multi-stage reviews, transfers between staff roles and notifications. I worked on granular permissions controlling access down to individual action buttons, alongside validation and production support. As my responsibilities grew, I helped coordinate developers and worked directly with government staff to gather requirements, demonstrate features and resolve issues on site. I also liaised with their IT team by phone to diagnose and fix live problems.`
         ],
         'banner': businessLicenseBan,
         'media': [
           {'type': 'image', 'url': businessLicenseImg1},
+          {'type': 'image', 'url': businessLicenseImg5},
+          {'type': 'image', 'url': businessLicenseImg6},
+          {'type': 'image', 'url': businessLicenseImg7},
+          {'type': 'image', 'url': businessLicenseImg8},
           {'type': 'image', 'url': businessLicenseImg2},
           {'type': 'image', 'url': municipalServicesImg1},
           {'type': 'image', 'url': municipalServicesImg2},
@@ -373,22 +469,27 @@ const PortfolioData = [
         'industry': 'eGovernment',
         'product': 'YCDC Building Permit System',
         'slug': projectSlugs.ycdcBuildingPermitSystem,
-        'productType': 'Workflow Management System',
+        'productType': 'Building Services Platform',
         'role': 'Developer',
+        'technologies': ['PHP', 'JavaScript', 'MySQL', 'Subversion'],
         'description': [
-          `YCDC Building Permit System is an eGovernment platform that digitises construction permit workflows in Yangon, replacing manual processes with structured online applications, document submission, and technical validation. It supports applicants, engineers, and authorities across risk-classified projects and multiple permit types.`,
-          `I contributed to backend development and production support within a team, working on a workflow-driven system with non-linear approval stages, correction loops, and multi-actor coordination. I implemented validation logic and state transitions for complex domain data, ensuring consistent behaviour across risk-based workflows and regulatory requirements.`
+          `YCDC Building Permit System provided online applications for construction and related building services in Yangon. Applicants could submit project, landowner, contractor and engineer details, attach supporting documents and track their cases. The platform also supported building completion certificates and professional licences, while public guidance explained the documents and procedures required by YCDC’s Engineering Department. Staff handled applications through staged review and correction workflows.`,
+          `As part of Global Wave’s government systems team, I developed and maintained the PHP backend for public applications and staff administration. I worked on validation across applicant, landowner, contractor and engineer details, alongside granular staff permissions and approval workflows. This included handling corrections, resubmissions and transfers between reviewers as applications progressed. My responsibilities also included coordinating developers, gathering requirements and demonstrating changes at government offices, then working directly with the client’s IT staff to investigate and resolve production issues.`
         ],
         'banner': buildingPermitBan,
         'media': [
-          {'type': 'video', 'url': '/assets/portfolio/building_permit/v1.mp4'},
           {'type': 'image', 'url': buildingPermitImg1},
+          {'type': 'image', 'url': buildingPermitImg3},
+          {'type': 'image', 'url': buildingPermitImg4},
+          {'type': 'image', 'url': buildingPermitImg5},
+          {'type': 'image', 'url': buildingPermitImg6},
           {'type': 'image', 'url': buildingPermitImg2},
+          {'type': 'image', 'url': buildingPermitImg7},
           {'type': 'image', 'url': municipalServicesImg1},
           {'type': 'image', 'url': municipalServicesImg2},
         ],
         'preview': [
-          {'platform': 'Web', 'url': 'https://ybps.ycdc.gov.mm/'},
+          {'platform': 'Web', 'url': 'https://app.ycdc.gov.mm/building_permit/'},
         ],
       },
 
@@ -398,16 +499,21 @@ const PortfolioData = [
         'industry': 'eGovernment',
         'product': 'YCDC Revenue Station System',
         'slug': projectSlugs.ycdcRevenueStationSystem,
-        'productType': 'Workflow Management System',
+        'productType': 'Municipal Revenue Platform',
         'role': 'Developer',
+        'technologies': ['PHP', 'JavaScript'],
         'description': [
-          `YCDC Revenue Station System is an eGovernment platform digitising municipal market operations and revenue collection for Yangon City Development Committee. It supports stall leasing, vendor management, service applications, and compliance workflows, replacing manual processes with a structured system used by public vendors and internal administrative teams.`,
-          `I contributed as a developer within a team, supporting development and production operations. The system’s complexity lies in its rule-driven billing engine, handling rent calculations based on size, location, and market level, alongside premium multipliers, penalties, and recurring fee categories, requiring precise logic and consistent data integrity across workflows.`
+          `YCDC Revenue Station System supported the administration of shops, wholesale trading premises and transport facilities in Yangon’s municipal revenue stations. Businesses could submit licence applications, renewals, ownership transfers and permit-copy requests online, with supporting documents and guidance on the required procedures. Staff processed cases through departmental review workflows, supporting the rental, licensing and fee processes associated with these facilities.`,
+          `I contributed to backend development and production support within Global Wave’s government systems team. I worked on public application forms linking station and premises records with business, licence and owner details, alongside validation and granular staff permissions. My work supported case transfers, corrections and notifications across the approval process. Alongside coding, I helped coordinate developers, gathered requirements and demonstrated changes at client offices, and worked directly with government IT staff to investigate and resolve live issues.`
         ],
         'banner': revenueStationBan,
         'media': [
           {'type': 'image', 'url': revenueStationImg1},
+          {'type': 'image', 'url': revenueStationImg3},
+          {'type': 'image', 'url': revenueStationImg4},
           {'type': 'image', 'url': revenueStationImg2},
+          {'type': 'image', 'url': revenueStationImg5},
+          {'type': 'image', 'url': revenueStationImg6},
           {'type': 'image', 'url': municipalServicesImg1},
           {'type': 'image', 'url': municipalServicesImg2},
         ],
@@ -422,20 +528,20 @@ const PortfolioData = [
         'industry': 'eGovernment',
         'product': 'YCDC Smart Card System',
         'slug': projectSlugs.ycdcSmartCardSystem,
-        'productType': 'Smart Card Verification System',
+        'productType': 'Smart Card Management System',
         'role': 'Senior Developer',
+        'technologies': ['C#', '.NET', 'ACS SDK', 'MIFARE'],
         'description': [
-          `YCDC Smart Card System is a desktop application used to issue and verify digital licenses for construction professionals approved through the building permit system. It encodes identity and license data onto MIFARE smart cards, enabling on-site verification by field officers and replacing paper-based certification processes.`,
-          `I developed this C# application as part of the Smart City initiative, integrating directly with ACR1252U hardware to read and write smart card data. The core complexity involved low-level SDK integration, ensuring reliable encoding and real-time validation, bridging government systems with physical identity verification beyond typical web-based development.`
+          `YCDC Smart Card System was a Windows application for issuing and managing smart cards for professionals licensed through Yangon’s building-permit service. Once an application was approved, staff could write the holder’s information onto a MIFARE card using a USB reader. The application also supported reading, updating and removing stored details as part of card administration.`,
+          `I built the Windows C# application end to end, from its desktop interface to integration with YCDC’s approved licensing records. I used the manufacturer’s SDK to communicate with the ACR1252U USB reader and implemented the card read/write operations. My work covered creating, displaying, updating and deleting licence-holder information stored on MIFARE cards. The application linked the Building Permit approval workflow with card issuance and gave staff a dedicated interface for reading and maintaining information on issued cards.`
         ],
         'banner': smartCardSystemBan,
         'media': [
-          {'type': 'image', 'url': smartCardSystemImg1},
-          {'type': 'image', 'url': smartCityOverviewImg1},
-          {'type': 'image', 'url': smartCityOverviewImg2},
+          {'type': 'image', 'url': smartCardSystemBan},
           {'type': 'image', 'url': smartCardSystemImg4},
         ],
         'preview': [
+          {'platform': 'Device information', 'url': 'https://www.acs.com.hk/en/products/342/acr1252u-usb-nfc-reader-iii-nfc-forum-certified-reader/'},
         ],
       },
 
@@ -445,20 +551,22 @@ const PortfolioData = [
         'industry': 'eGovernment',
         'product': 'YCDC Document Locator System',
         'slug': projectSlugs.ycdcDocumentLocatorSystem,
-        'productType': 'RFID-enabled Tracking System',
+        'productType': 'RFID Document Retrieval System',
         'role': 'Senior Developer',
+        'technologies': ['C#', 'Windows Mobile 6.5', 'Motorola SDK'],
         'description': [
-          `This system supports locating physical land documents stored in YCDC warehouses by linking eGovernment barcode identities with RFID-tagged files. Field staff retrieve a document’s barcode from the central system, scan it on a handheld device, and use real-time RFID proximity signals to navigate storage areas and locate the exact physical file efficiently.`,
-          `I developed the Windows Mobile 6.5 C# application integrated with the Motorola MC3190-Z RFID and barcode SDK. I implemented barcode scanning, RFID encoding, and continuous proximity detection with audio and visual feedback, enabling accurate real-time document location. My work focused specifically on hardware-level mobile SDK integration for field operations.`
+          `YCDC Document Locator System helped staff find physical land documents in storage using a Motorola MC3190-Z handheld. Staff displayed a document’s barcode in the relevant YCDC web application and scanned it with the device to select the file. RFID scanning then provided changing sound and visual signals to guide them towards the tagged document.`,
+          `I built the Windows Mobile 6.5 application in C#, integrating the MC3190-Z’s barcode scanner and RFID reader through the manufacturer’s SDK. I implemented the handheld workflow for scanning a document reference from the YCDC web application and locating the corresponding physical file. The application used ongoing RFID readings to provide audio and visual proximity feedback as staff moved through storage areas. My responsibility covered the handheld interface and device integration, working alongside the existing web-based document registration system.`
         ],
         'banner': documentLocaterSystemBan,
+        'bannerPosition': 'center top',
         'media': [
-          {'type': 'image', 'url': smartCityOverviewImg1},
-          {'type': 'image', 'url': smartCityOverviewImg2},
-          {'type': 'image', 'url': documentLocaterSystemImg3},
           {'type': 'image', 'url': documentLocaterSystemImg4},
+          {'type': 'image', 'url': documentLocaterSystemBan},
+          {'type': 'image', 'url': documentLocaterSystemImg3},
         ],
         'preview': [
+          {'platform': 'Device information', 'url': 'https://www.zebra.com/us/en/support-downloads/rfid/rfid-handhelds/mc3190-z.html'},
         ],
       },
     ]
@@ -474,13 +582,14 @@ const PortfolioData = [
       {
         'company': 'Nexlabs',
         'industry': 'Recycling & Waste Management',
-        'role': 'Senior Full Stack Developer',
+        'role': 'Frontend & CMS Team Lead',
         'product': 'Recycle Myanmar',
         'slug': projectSlugs.recycleMyanmar,
         'productType': 'On-demand Collection Platform',
+        'technologies': ['Laravel', 'Nuxt.js', 'MySQL', 'Redis', 'Docker', 'GitLab CI/CD'],
         'description': [
-          `Recycle Myanmar is an on demand waste collection platform connecting households with waste collectors for recyclable pickup, operating on a ride-hailing model for waste. When a household submits a pickup request, the backend identifies all available collectors within a configurable radius and dispatches push notifications to them simultaneously. The platform also includes a B2B recycling company directory where businesses list the materials they buy and sell, view market prices, and find trading partners.`,
-          `I delivered both the Laravel backend and the Nuxt.js frontend end to end, designing a single backend application that serves four surfaces through domain scoped routing: an admin panel and three JWT authenticated API groups for Givers, Pickers, and the company directory. The Nuxt.js frontend includes a live, reverse-geocoded pickup-location picker that lets households pinpoint their collection address on a map. Collector dispatch uses the Haversine formula in raw SQL to find available Pickers within radius, then bulk sends push notifications via Firebase Cloud Messaging and Pushy simultaneously. Unaccepted requests are auto cancelled by a delayed Redis queue job after three minutes. All content fields store trilingual JSON with separate English, Unicode, and Zawgyi Myanmar values per field.`
+          `Recycle Myanmar connected households, waste collectors and recycling businesses through a shared platform. Households requested recyclable pickups, nearby collectors received notifications and businesses used a directory to find trading partners. The directory included materials bought and sold, market prices and company profiles. Launched in 2019, the service supported local recycling networks before later ceasing operations.`,
+          `I delivered the Laravel backend, administration panel and Nuxt.js business directory, working with separate mobile developers. I built three JWT-authenticated API groups for households, collectors and businesses, with distance-based collector matching and push notifications. To keep pickup assignments consistent, I used database row locking during acceptance and delayed queue jobs to cancel unanswered requests. I also implemented company search, material pricing and a reverse-geocoded business-location picker, alongside English and Myanmar interfaces and GitLab pipelines for Docker builds and deployment.`
           // `Recycle Myanmar is a two-sided digital platform promoting environmental sustainability by connecting households with waste collectors through an on-demand pickup model, enabling efficient recycling via real-time matching and logistics.`,
           // `The system supports administrators, sellers, and collectors, with live notifications, location tracking, and distance-based matching. Built with mobile apps, a central backend, and AWS infrastructure, it supported real operations and gained regional recognition, including a Merit Award at the 2020 Asia Smart App Awards and selection as a national winner in the Generation Impact Fellowship Program.`
         ],
@@ -489,10 +598,16 @@ const PortfolioData = [
           {'type': 'video', 'url': '/assets/portfolio/recycle_myanmar/v1.mp4'},
           {'type': 'video', 'url': '/assets/portfolio/recycle_myanmar/v2.mp4'},
           {'type': 'image', 'url': recycleMyanmarImg1},
+          {'type': 'image', 'url': recycleMyanmarImg10},
+          {'type': 'image', 'url': recycleMyanmarImg11},
           {'type': 'image', 'url': recycleMyanmarImg2},
           {'type': 'image', 'url': recycleMyanmarImg3},
-          {'type': 'image', 'url': recycleMyanmarImg4},
           {'type': 'image', 'url': recycleMyanmarImg5},
+          {'type': 'image', 'url': recycleMyanmarImg6},
+          {'type': 'image', 'url': recycleMyanmarImg7},
+          {'type': 'image', 'url': recycleMyanmarImg8},
+          {'type': 'image', 'url': recycleMyanmarImg9},
+          {'type': 'image', 'url': recycleMyanmarImg4},
         ],
         'preview': [
           {'platform': 'Official Page', 'url': 'https://www.facebook.com/p/Recycle-Myanmar-100057362593821/'},
@@ -515,20 +630,33 @@ const PortfolioData = [
         'product': 'FNI Internal Portal',
         'slug': projectSlugs.fniInternalPortal,
         'productType': 'Agency Management Platform',
+        'technologies': ['Laravel', 'MySQL', 'Redis', 'Firebase', 'AWS'],
         'description': [
-          `FNI Internal Portal is an agency management platform built for First National Insurance to manage a three tier field sales force distributing 14 life insurance products across Myanmar. Staff and field agents access the platform through two surfaces: an admin web panel for managers to track leads, proposals, KPI, commissions, and meetings, and a JWT REST API serving a companion Android app through which field agents submit proposals, monitor their pipeline, and receive real time notifications.`,
-          `I solely architected the backend system and contributed to its implementation across the proposal pipeline, ACE Core integration, and commission calculation. Key areas included the ACE daily sync job, which submits pending proposals to ACE, retrieves approval decisions and installment payment schedules, and cascades commission amounts across CDO, AD, and agent levels through versioned ratio records. Another notable contribution was the FormBuilder, which allows admins to define JSON schemas for each of the 14 insurance product forms and drives dynamic form rendering in the mobile app without requiring app updates.`
+          `FNI Internal Portal supports First National Insurance’s life-insurance sales network in Myanmar. Office teams and field managers oversee agents, leads, proposals, meetings and performance through a web panel, while agents use a companion Android app. The platform connects daily sales activity with policy updates, premium collections and commission tracking across chief distributors, area distributors and agents.`,
+          `As the sole backend engineer, I designed and implemented FNI’s Laravel backend and administration panel, providing a 37-endpoint JWT API for the Android team. I integrated proposal submission and policy synchronisation with ACE Core, translating product-specific forms into its required payloads. I built JSON-driven form schemas and three-tier commission calculations with preserved ratio history, alongside role-scoped access for managers and agents. Three scheduled tasks retrieved policy decisions and generated premium-collection and expiry notifications, connecting proposal workflows with payment tracking.`
         ],
         'banner': fniBan,
+        'bannerPosition': '75% center',
         'media': [
+          {'type': 'image', 'url': fniImg12},
           {'type': 'image', 'url': fniImg1},
           {'type': 'image', 'url': fniImg2},
           {'type': 'image', 'url': fniImg3},
           {'type': 'image', 'url': fniImg4},
+          {'type': 'image', 'url': fniImg15},
           {'type': 'image', 'url': fniImg5},
+          {'type': 'image', 'url': fniImg6},
+          {'type': 'image', 'url': fniImg7},
+          {'type': 'image', 'url': fniImg8},
+          {'type': 'image', 'url': fniImg9},
+          {'type': 'image', 'url': fniImg14},
+          {'type': 'image', 'url': fniImg10},
+          {'type': 'image', 'url': fniImg13},
+          {'type': 'image', 'url': fniImg11},
         ],
         'preview': [
-          {"platform": "Web", "url": "https://www.fnigeneral.com/"}
+          {'platform': 'Official Page', 'url': 'https://www.facebook.com/fnilife/'},
+          {'platform': 'LinkedIn', 'url': 'https://www.linkedin.com/company/fni-life-insurance'},
         ],
       },
     ]

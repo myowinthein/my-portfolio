@@ -1,11 +1,12 @@
-import { describe, it, expect } from 'vitest';
-import { act, screen, within } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Portfolio from './Portfolio';
 import { projectEntries } from './projectEntries';
 import { projectSlugs } from './projectSlugs';
 import { totalDeliveredProjects } from '../../config';
 import { renderWithRouter } from '../../test-utils/renderWithRouter';
+import * as projectMedia from './projectMedia';
 
 const renderPortfolio = (query) => renderWithRouter(<Portfolio />, query);
 const educationProject = () => within(screen.getByRole('tabpanel', { name: 'Education' }))
@@ -49,6 +50,25 @@ describe('Portfolio', () => {
     await user.keyboard('{Enter}');
 
     expect(document.body.querySelector('.modal_portfolio')).not.toBeNull();
+  });
+
+  it('places StudyMe previews in the header and its approved technologies beneath the attributes', async () => {
+    const user = userEvent.setup();
+    renderPortfolio();
+    await user.click(educationProject());
+
+    const dialog = screen.getByRole('dialog');
+    const previews = within(dialog).getByRole('navigation', { name: 'Preview' });
+    expect(previews.closest('header')).toContainElement(within(dialog).getByRole('heading', { name: 'StudyMe Portal' }));
+    expect(within(previews).getAllByRole('link').map(link => link.textContent)).toEqual(['Web', 'Android', 'iOS']);
+    const technology = within(dialog).getByText('Technology').closest('div');
+    expect(technology.parentElement).toHaveClass('portfolio-details-grid');
+    expect(technology).toHaveClass('portfolio-technology-field');
+    expect(within(technology).getAllByRole('listitem').map(tag => tag.textContent)).toEqual([
+      'Laravel', 'React', 'PostgreSQL', 'Redis', 'AWS', 'GitHub Actions',
+    ]);
+    expect(within(technology).queryByRole('link')).not.toBeInTheDocument();
+    expect(within(technology).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('keeps the category picker and category tabs synchronized', async () => {
@@ -112,6 +132,102 @@ describe('Portfolio', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     act(() => router.forward());
     expect(screen.getByRole('dialog', { name: 'StudyMe Portal' })).toBeInTheDocument();
+  });
+
+  it('browses related projects and closes back to the grid in one step', async () => {
+    const user = userEvent.setup();
+    const { router } = renderPortfolio();
+    await user.click(educationProject());
+
+    await user.click(within(screen.getByRole('dialog')).getByRole('link', { name: /Next project.*Wellspring Portal/ }));
+    expect(router.asPath).toBe('/work/wellspring-portal');
+    expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Wellspring Portal' })).toHaveFocus();
+
+    await user.click(within(screen.getByRole('dialog')).getByRole('link', { name: /Next project.*Tavis/ }));
+    expect(screen.getByRole('dialog', { name: 'Tavis' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(router.back).toHaveBeenCalledTimes(1);
+
+    act(() => router.forward());
+    expect(screen.getByRole('dialog', { name: 'Tavis' })).toBeInTheDocument();
+  });
+
+  it('keeps the dialog frame while arrow keys wrap across categories and reset the gallery', async () => {
+    const user = userEvent.setup();
+    const { router } = renderPortfolio({ project: 'studyme-portal' });
+    const frame = document.querySelector('.modal__content');
+    await user.keyboard('{ArrowLeft}');
+    expect(router.asPath).toBe('/work/data-4-change');
+    expect(document.querySelector('.modal__content')).toBe(frame);
+    expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Data 4 Change' })).toHaveFocus();
+    expect(document.querySelector('.portfolio-gallery-count')).toHaveTextContent(/^1 \/ /);
+    await user.keyboard('{ArrowRight}');
+    expect(router.asPath).toBe('/work/studyme-portal');
+    expect(screen.getByRole('tab', { name: 'Education' })).toHaveAttribute('aria-selected', 'true');
+    expect(document.body.style.overflow).toBe('hidden');
+  });
+
+  it('ignores held keys, modified arrows and arrows owned by native controls', () => {
+    const { router } = renderPortfolio({ project: 'studyme-portal' });
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowRight', repeat: true });
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowRight', altKey: true });
+    const video = document.querySelector('video');
+    fireEvent.keyDown(video, { key: 'ArrowRight' });
+    for (const tag of ['input', 'textarea', 'select', 'div']) {
+      const control = document.createElement(tag);
+      if (tag === 'div') control.setAttribute('contenteditable', 'true');
+      document.querySelector('.modal__body').append(control);
+      fireEvent.keyDown(control, { key: 'ArrowRight' });
+      control.remove();
+    }
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it.each([false, new Error('Route cancelled')])('guards pending navigation and recovers after %s', async (result) => {
+    const user = userEvent.setup();
+    const { router } = renderPortfolio({ project: 'studyme-portal' });
+    let settle;
+    router.replace.mockImplementationOnce(() => new Promise((resolve, reject) => {
+      settle = () => result instanceof Error ? reject(result) : resolve(result);
+    }));
+    await user.keyboard('{ArrowRight}');
+    await user.keyboard('{ArrowRight}{ArrowLeft}');
+    expect(router.replace).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy', 'true');
+    await act(async () => settle());
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy', 'false');
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('dialog', { name: 'Wellspring Portal' })).toBeInTheDocument();
+  });
+
+  it('does not navigate after the dialog closes while its next image is preparing', async () => {
+    let finish;
+    const preparation = new Promise(resolve => { finish = resolve; });
+    const prepare = vi.spyOn(projectMedia, 'prepareProjectMedia').mockReturnValue(preparation);
+    try {
+      const user = userEvent.setup();
+      const { router } = renderPortfolio({ project: 'studyme-portal' });
+      await user.keyboard('{ArrowRight}{Escape}');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      await act(async () => finish());
+      await waitFor(() => expect(router.replace).toHaveBeenCalledTimes(1));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    } finally {
+      prepare.mockRestore();
+    }
+  });
+
+  it.each([
+    ['studyme-portal', 'data-4-change', 'wellspring-portal'],
+    ['data-4-change', 'vote-for-change', 'studyme-portal'],
+    ['chance-myanmar', 'tavis', 'fastforward'],
+    ['recycle-myanmar', 'ycdc-document-locator-system', 'fni-internal-portal'],
+  ])('uses the full project order and wraps at its boundaries for %s', (project, previous, next) => {
+    renderPortfolio({ project });
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByRole('link', { name: /Previous project/ })).toHaveAttribute('href', `/work/${previous}`);
+    expect(dialog.getByRole('link', { name: /Next project/ })).toHaveAttribute('href', `/work/${next}`);
   });
 
   it('keeps focus in the project if closing its URL is cancelled', async () => {

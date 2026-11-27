@@ -1,0 +1,35 @@
+import { unstable_getImgProps } from 'next/image';
+
+export const GALLERY_IMAGE_SIZES = '(max-width: 1023px) 100vw, 560px';
+const preparations = new Map();
+const PREPARATION_TIMEOUT = 1200;
+
+export function prepareProjectMedia(project) {
+  if (typeof window === 'undefined' || !window.Image.prototype.decode) return Promise.resolve();
+  const first = project.media?.[0];
+  const src = first?.type === 'image' ? first.url : project.banner;
+  if (!src) return Promise.resolve();
+  const key = typeof src === 'string' ? src : src.src;
+  if (preparations.has(key)) return preparations.get(key);
+
+  const preparation = new Promise(resolve => {
+    const image = new window.Image();
+    const timer = setTimeout(finish, PREPARATION_TIMEOUT);
+    function finish() {
+      clearTimeout(timer);
+      resolve();
+    }
+    if (first?.type === 'image') {
+      const { props } = unstable_getImgProps({ src, alt: '', sizes: GALLERY_IMAGE_SIZES });
+      image.sizes = props.sizes;
+      image.srcset = props.srcSet;
+      image.src = props.src;
+    } else {
+      image.src = key;
+    }
+    image.decode().then(finish, finish);
+  }).catch(() => {});
+  preparations.set(key, preparation);
+  if (preparations.size > 3) preparations.delete(preparations.keys().next().value);
+  return preparation;
+}

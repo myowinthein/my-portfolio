@@ -1,16 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Link from 'next/link';
 import AwesomeSlider from '@rcaferati/react-awesome-slider';
 
 import useBodyScrollLock from '../../hooks/useBodyScrollLock';
 import useReducedMotion from '../../hooks/useReducedMotion';
 import GalleryImage from './GalleryImage';
 import ExternalTextLink from '../ExternalTextLink';
+import { prepareProjectMedia } from './projectMedia';
 
 const FOCUSABLE = 'button, [href], input, video[controls], [tabindex]:not([tabindex="-1"])';
 
-const DetailField = ({ iconClass, label, children }) => (
-  <div>
+const DetailField = ({ iconClass, label, className, children }) => (
+  <div className={className}>
     <dt className="detail-label">
       <i className={`${iconClass} pr-1`} aria-hidden="true"></i>{" "}{label}
     </dt>
@@ -18,10 +20,9 @@ const DetailField = ({ iconClass, label, children }) => (
   </div>
 );
 
-const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
+const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, setExpanded, handleClose, modalContentRef, onProjectClick, pending }) => {
   const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [expanded, setExpanded] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const sliderRef = useRef(null);
   const videoRefs = useRef([]);
@@ -30,7 +31,7 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
   const expandButtonRef = useRef(null);
   const playbackTimer = useRef(null);
   const isFirstPlayback = useRef(true);
-  const modalContentRef = useRef(null);
+  const mountedVideos = useRef(new Set());
   const titleRef = useRef(null);
   const closeButtonRef = useRef(null);
   const wasExpanded = useRef(false);
@@ -90,17 +91,22 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
           alt={modalProject.product}
           expanded={expanded}
           active={index === activeIndex}
+          priority={index === 0}
           onExpand={() => setExpanded(true)}
         />
       ) : (
         <video
-          ref={(element) => { videoRefs.current[index] = element; }}
+          ref={(element) => {
+            videoRefs.current[index] = element;
+            if (element) mountedVideos.current.add(element);
+          }}
           controls
           controlsList="nofullscreen"
           playsInline
           muted
           loop
           preload="metadata"
+          poster={modalProject.banner?.src || modalProject.banner}
           onLoadedMetadata={() => {
             if (index === activeIndex) restoreVideo(index);
           }}
@@ -111,13 +117,7 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
         </video>
       )}
     </div>
-  )), [modalProject, expanded, activeIndex, restoreVideo, trackVideo]);
-
-  useBodyScrollLock();
-  const handleClose = useCallback(() => {
-    if (expanded) setExpanded(false);
-    else setGetModal(false);
-  }, [expanded, setGetModal]);
+  )), [modalProject, expanded, activeIndex, restoreVideo, trackVideo, setExpanded]);
 
   const pauseVideos = useCallback(() => {
     clearTimeout(playbackTimer.current);
@@ -134,12 +134,9 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
   }, [activeIndex, slides.length, transitioning]);
 
   useEffect(() => {
-    const previousFocus = document.activeElement;
     titleRef.current?.focus({ preventScroll: true });
-    return () => {
-      if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
-    };
-  }, []);
+    modalContentRef.current.querySelector('.modal__body').scrollTop = 0;
+  }, [modalContentRef]);
 
   useEffect(() => {
     if (wasExpanded.current === expanded) return;
@@ -153,9 +150,11 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
       if (e.key === 'Escape' && document.fullscreenElement) return;
       if (e.key === 'Escape') { handleClose(); return; }
       const panningImage = e.target.closest?.('.portfolio-image-preview.is-zoomed, .portfolio-image-pan-controls');
-      if (expanded && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && e.target.tagName !== 'VIDEO' && !panningImage) {
+      const ownsArrows = e.target.closest?.('video, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="spinbutton"], [role="combobox"]');
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !ownsArrows && !panningImage) {
         e.preventDefault();
-        navigate(e.key === 'ArrowRight' ? 1 : -1);
+        if (expanded) navigate(e.key === 'ArrowRight' ? 1 : -1);
+        else if (!e.repeat) modalContentRef.current.querySelector(`.portfolio-project-link--${e.key === 'ArrowRight' ? 'next' : 'previous'}`)?.click();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -173,7 +172,7 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
     };
     document.addEventListener('keydown', onKeyDown, true);
     return () => document.removeEventListener('keydown', onKeyDown, true);
-  }, [handleClose, expanded, navigate]);
+  }, [handleClose, expanded, navigate, modalContentRef]);
 
   useEffect(() => {
     if (transitioning) return;
@@ -185,26 +184,16 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
     return () => clearTimeout(playbackTimer.current);
   }, [activeIndex, transitioning, restoreVideo, reducedMotion, pauseVideos]);
 
-  useEffect(() => pauseVideos, [pauseVideos]);
+  useEffect(() => {
+    const videos = mountedVideos.current;
+    return () => {
+      clearTimeout(playbackTimer.current);
+      videos.forEach(video => video.pause());
+    };
+  }, []);
 
-  const dialog = (
-    <div
-      className={`modal_portfolio${expanded ? ' modal_portfolio--image-expanded' : ''}`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={expanded ? undefined : 'portfolio-modal-title'}
-      aria-label={expanded ? modalProject.product : undefined}
-    >
-      <div
-        className="modal__outside"
-        role="button"
-        tabIndex={0}
-        aria-label="Close modal"
-        onClick={handleClose}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleClose(); }}
-      ></div>
-
-      <div className="modal__content" ref={modalContentRef}>
+  return (
+    <>
         <button
           ref={closeButtonRef}
           className="close-modal"
@@ -225,7 +214,53 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
           </svg>
         </button>
         <header className="portfolio-modal-header" hidden={expanded}>
-          <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
+          <div className="portfolio-title-group">
+            <h2 id="portfolio-modal-title" className="heading" tabIndex={-1} ref={titleRef}>{modalProject.product}</h2>
+            {(previousProject || nextProject) && (
+              <div className="portfolio-project-navigation">
+                {previousProject && (
+                  <Link href={`/work/${previousProject.slug}`} replace scroll={false} prefetch={false}
+                    className="portfolio-project-link portfolio-project-link--previous"
+                    onClick={(event) => onProjectClick(event, previousProject)}
+                    aria-disabled={pending}
+                    aria-keyshortcuts="ArrowLeft"
+                    aria-label={`Previous project ${previousProject.project.product}`}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="m14 6-6 6 6 6" />
+                    </svg>
+                    <span className="portfolio-project-name open-sans-font" aria-hidden="true">{previousProject.project.product}</span>
+                  </Link>
+                )}
+                {nextProject && (
+                  <Link href={`/work/${nextProject.slug}`} replace scroll={false} prefetch={false}
+                    className="portfolio-project-link portfolio-project-link--next"
+                    onClick={(event) => onProjectClick(event, nextProject)}
+                    aria-disabled={pending}
+                    aria-keyshortcuts="ArrowRight"
+                    aria-label={`Next project ${nextProject.project.product}`}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="m10 6 6 6-6 6" />
+                    </svg>
+                    <span className="portfolio-project-name open-sans-font" aria-hidden="true">{nextProject.project.product}</span>
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+          {modalProject.preview?.length > 0 && (
+            <nav className="portfolio-preview-links open-sans-font" aria-label="Preview">
+              {modalProject.preview.map((preview) => (
+                <ExternalTextLink
+                  key={preview.url}
+                  className="preview-link"
+                  rel="noopener noreferrer nofollow"
+                  href={preview.url}
+                >
+                  {preview.platform}
+                </ExternalTextLink>
+              ))}
+            </nav>
+          )}
         </header>
         <div className="modal__body">
           <div className="portfolio-dialog-layout">
@@ -235,6 +270,7 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
                   <figure className="modal__img">
                     <AwesomeSlider
                       ref={sliderRef}
+                      animation="scaleOutAnimation"
                       fillParent
                       bullets={false}
                       buttons={false}
@@ -294,26 +330,16 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
                   <DetailField iconClass="fa-solid fa-briefcase" label="Industry">
                     {modalProject.industry || "N/A"}
                   </DetailField>
+                  {modalProject.technologies?.length > 0 && (
+                    <DetailField iconClass="fa-solid fa-code" label="Technology" className="portfolio-technology-field">
+                      <ul className="portfolio-technology-tags">
+                        {modalProject.technologies.map((technology) => (
+                          <li key={technology}>{technology}</li>
+                        ))}
+                      </ul>
+                    </DetailField>
+                  )}
                 </dl>
-                {modalProject.preview?.length > 0 && (
-                  <div className="portfolio-preview-row open-sans-font">
-                    <div className="detail-label">
-                      <i className="fa-solid fa-link pr-1" aria-hidden="true"></i>{" "}Preview
-                    </div>
-                    <nav className="portfolio-preview-links" aria-label="Preview">
-                      {modalProject.preview.map((preview) => (
-                        <ExternalTextLink
-                          key={preview.url}
-                          className="preview-link"
-                          rel="noopener noreferrer nofollow"
-                          href={preview.url}
-                        >
-                          {preview.platform}
-                        </ExternalTextLink>
-                      ))}
-                    </nav>
-                  </div>
-                )}
               </div>
             </div>
 
@@ -335,7 +361,114 @@ const PortfolioModal = ({ modalProject, setGetModal, inline = false }) => {
               )}
             </div>
           </div>
+
         </div>{/* end modal__body */}
+    </>
+  );
+};
+
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+const PortfolioModal = ({ modalProject, setGetModal, previousProject, nextProject, onProjectNavigate, inline = false }) => {
+  const reducedMotion = useReducedMotion();
+  const [expanded, setExpanded] = useState(false);
+  const [pending, setPending] = useState(false);
+  const modalContentRef = useRef(null);
+  const originalFocus = useRef(typeof document === 'undefined' ? null : document.activeElement);
+  const navigation = useRef(null);
+  const animations = useRef([]);
+  const previousFrame = useRef(null);
+  useBodyScrollLock();
+
+  const cancelAnimations = useCallback(() => {
+    animations.current.forEach(animation => animation.cancel());
+    animations.current = [];
+  }, []);
+
+  const handleClose = useCallback(() => {
+    if (expanded) setExpanded(false);
+    else {
+      navigation.current = null;
+      cancelAnimations();
+      setPending(false);
+      setGetModal(false);
+    }
+  }, [expanded, setGetModal, cancelAnimations]);
+
+  useEffect(() => () => {
+    navigation.current = null;
+    cancelAnimations();
+    if (originalFocus.current?.isConnected) originalFocus.current.focus({ preventScroll: true });
+  }, [cancelAnimations]);
+
+  useBrowserLayoutEffect(() => {
+    const frame = modalContentRef.current;
+    cancelAnimations();
+    const height = frame.getBoundingClientRect().height;
+    if (!previousFrame.current || previousFrame.current.project === modalProject) {
+      previousFrame.current = { project: modalProject, height };
+      return cancelAnimations;
+    }
+    if (!reducedMotion && frame.animate) {
+      if (previousFrame.current.height !== height) {
+        animations.current.push(frame.animate([
+          { height: `${previousFrame.current.height}px` }, { height: `${height}px` },
+        ], { duration: 180, easing: 'ease-out' }));
+      }
+      frame.querySelectorAll('.portfolio-modal-header, .modal__body').forEach(element => {
+        animations.current.push(element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' }));
+      });
+    }
+    setExpanded(false);
+    previousFrame.current = { project: modalProject, height };
+    const transition = {};
+    navigation.current = transition;
+    const finish = () => {
+      if (navigation.current !== transition) return;
+      navigation.current = null;
+      setPending(false);
+    };
+    if (animations.current.length) {
+      setPending(true);
+      void Promise.all(animations.current.map(animation => animation.finished.catch(() => {}))).then(finish);
+    } else finish();
+    return cancelAnimations;
+  }, [modalProject, reducedMotion, expanded, cancelAnimations]);
+
+  const onProjectClick = async (event, entry) => {
+    if (!onProjectNavigate || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (navigation.current) return;
+    const request = {};
+    navigation.current = request;
+    setPending(true);
+    try {
+      await prepareProjectMedia(entry.project);
+      if (navigation.current !== request) return;
+      const frame = modalContentRef.current;
+      previousFrame.current.height = frame.getBoundingClientRect().height;
+      await onProjectNavigate(entry);
+    } catch {
+      // A cancelled or failed route leaves the current project usable.
+    } finally {
+      if (navigation.current === request) {
+        navigation.current = null;
+        cancelAnimations();
+        setPending(false);
+      }
+    }
+  };
+
+  const dialog = (
+    <div className={`modal_portfolio${expanded ? ' modal_portfolio--image-expanded' : ''}`}
+      role="dialog" aria-modal="true" aria-labelledby={expanded ? undefined : 'portfolio-modal-title'}
+      aria-label={expanded ? modalProject.product : undefined} aria-busy={pending}>
+      <div className="modal__outside" role="button" tabIndex={0} aria-label="Close modal"
+        onClick={handleClose} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') handleClose(); }} />
+      <div className="modal__content" ref={modalContentRef}>
+        <ProjectContent key={modalProject.slug || modalProject.product} modalProject={modalProject}
+          previousProject={previousProject} nextProject={nextProject} expanded={expanded} setExpanded={setExpanded}
+          handleClose={handleClose} modalContentRef={modalContentRef} onProjectClick={onProjectClick} pending={pending} />
       </div>
     </div>
   );

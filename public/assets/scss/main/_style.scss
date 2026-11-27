@@ -96,8 +96,15 @@ hr.separator {
   padding-bottom: 50px;
 }
 a,
-button {
+button,
+[role="button"] {
   cursor: pointer !important;
+}
+
+button:disabled,
+button[aria-disabled="true"],
+[role="button"][aria-disabled="true"] {
+  cursor: not-allowed !important;
 }
 .no-transform {
   transform: none !important;
@@ -138,7 +145,7 @@ body.light .button .button-text {
   color: #333;
 }
 
-body.light .button:hover .button-text,
+body.light .button:not(:disabled):not([aria-disabled="true"]):hover .button-text,
 body.light .button:focus-visible .button-text {
   color: var(--on-primary-color);
 }
@@ -331,7 +338,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   transition: 0.3s ease-out all;
 }
 
-.button:hover .button-text,
+.button:not(:disabled):not([aria-disabled="true"]):hover .button-text,
 .button:focus-visible .button-text {
   color: var(--on-primary-color);
 }
@@ -340,7 +347,7 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   background-color: var(--main-primary-color);
 }
 
-.button:hover:before,
+.button:not(:disabled):not([aria-disabled="true"]):hover:before,
 .button:focus-visible:before {
   transform: translateX(0);
 }
@@ -1485,6 +1492,12 @@ body.light .writing-load-more {
   color: #fff;
   text-decoration: none;
   cursor: pointer !important;
+
+  &:hover, &:focus-visible {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
 }
 body.light .contact .custom-span-contact a {
   color: #444;
@@ -1706,9 +1719,9 @@ body.light .contactform .contact-limit--over { color: #b91c1c; }
     color: var(--muted-text-color);
     text-decoration: underline;
 
-    &:hover {
+    &:hover, &:focus-visible {
       color: var(--external-link-color, var(--muted-text-color));
-      text-decoration: none;
+      text-decoration-thickness: 2px;
     }
   }
 }
@@ -1963,6 +1976,10 @@ body.light .article-modal .blog-post h1 {
     color: var(--main-primary-color);
     text-decoration: underline;
     text-underline-offset: 3px;
+
+    &:hover, &:focus-visible {
+      text-decoration-thickness: 2px;
+    }
   }
 
   figure { margin: 1.5em 0; }

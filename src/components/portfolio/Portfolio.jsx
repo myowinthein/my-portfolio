@@ -4,6 +4,7 @@ import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import PortfolioData from "./portfolioData";
 import PortfolioModal from "./PortfolioModal";
 import ProjectCard from "./ProjectCard";
+import { prepareProjectMedia } from './projectMedia';
 import { projectEntries } from "./projectEntries";
 
 const Portfolio = ({ initialProject = null }) => {
@@ -12,6 +13,19 @@ const Portfolio = ({ initialProject = null }) => {
   const [categoryIndex, setCategoryIndex] = useState(initialEntry?.categoryIndex || 0);
   const openedFromGrid = useRef(false);
   const modal = initialEntry || (router.isReady && projectEntries.find((entry) => entry.slug === router.query.project));
+  const projectIndex = projectEntries.indexOf(modal);
+  const previousProject = modal && projectEntries[(projectIndex - 1 + projectEntries.length) % projectEntries.length];
+  const nextProject = modal && projectEntries[(projectIndex + 1) % projectEntries.length];
+
+  useEffect(() => {
+    if (!modal) return;
+    [previousProject, nextProject].forEach(entry => {
+      void router.prefetch(`/work/${entry.slug}`).catch(() => {});
+      void prepareProjectMedia(entry.project);
+    });
+  }, [modal, previousProject, nextProject, router]);
+
+  const navigateProject = useCallback(entry => router.replace(`/work/${entry.slug}`, undefined, { scroll: false }), [router]);
 
   useEffect(() => {
     if (modal) setCategoryIndex(modal.categoryIndex);
@@ -85,7 +99,11 @@ const Portfolio = ({ initialProject = null }) => {
           </div>
         </Tabs>
       </div>
-      {modal && <PortfolioModal key={modal.project.product} modalProject={modal.project} setGetModal={closeModal} inline={Boolean(initialProject)} />}
+      {modal && <PortfolioModal modalProject={modal.project} setGetModal={closeModal}
+        previousProject={previousProject}
+        nextProject={nextProject}
+        onProjectNavigate={navigateProject}
+        inline={Boolean(initialProject)} />}
     </>
   );
 };

@@ -33,6 +33,22 @@ afterEach(() => {
 });
 
 describe('project gallery interactions', () => {
+  it('hides project navigation while media is expanded and restores it on return', async () => {
+    const user = userEvent.setup();
+    render(<PortfolioModal modalProject={project} setGetModal={vi.fn()}
+      nextProject={{ slug: 'next-project', project: { product: 'Next example' } }} />);
+    expect(screen.getByRole('link', { name: /Next project.*Next example/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Expand media' }));
+    expect(screen.queryByRole('link', { name: /Next project/ })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('link', { name: /Next project.*Next example/ })).toBeInTheDocument();
+  });
+
+  it.each([undefined, []])('omits Technology when an approved list is absent (%j)', (technologies) => {
+    render(<PortfolioModal modalProject={{ ...project, technologies }} setGetModal={vi.fn()} />);
+    expect(screen.queryByText('Technology')).not.toBeInTheDocument();
+  });
+
   it('leaves videos paused with reduced motion, including metadata arrival and slide changes', () => {
     vi.useFakeTimers();
     const media = Object.assign(new EventTarget(), { matches: true });

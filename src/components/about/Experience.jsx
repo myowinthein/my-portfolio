@@ -12,7 +12,7 @@ export const experienceContent = [
       {"position": "Technical Lead", "year": "Dec 2021 – Aug 2025"},
     ],
     details: [
-      `Refactored a non-standard Laravel codebase into a versioned REST API architecture, adding service-repository layers, API resources, and a 330+ request Postman collection from scratch`,
+      `Refactored a Laravel monolith's REST API for 90,000+ registered student accounts, adding versioned routes, service-repository layers, API resources, and a 330+ request Postman collection`,
       `Designed authentication, authorization, and payment workflows across the API platform, including JWT, social login, SSO, Stripe web checkout, and RevenueCat mobile subscriptions`,
       `Improved backend performance with query optimization, Redis caching, and SQS-backed workers, including 30+ custom commands, 20+ running on schedule`,
       `Built observability across the codebase and servers for StudyMe and Wellspring 2.0, pairing Bugsnag error tracking with CloudWatch infrastructure alarms`,
@@ -20,7 +20,7 @@ export const experienceContent = [
       `Eliminated hardcoded AWS credentials via OIDC-based GitHub Actions deploys for frontend and IAM instance roles for backend application access to AWS`,
       `Defended against SMS toll fraud on OTP verification with Twilio carrier filtering, rate limiting, session tokens, and reCAPTCHA`,
       `Stopped fake-email signups from driving up SES bounce rates, gating login behind NeverBounce validation and signature-verified SNS webhooks`,
-      `Founded and architected Wellspring 2.0, replacing an unsupportable legacy Blade stack with a decoupled Laravel API and React frontend, then provisioned AWS infrastructure and CI/CD`,
+      `Initiated and architected Wellspring 2.0, replacing a legacy Blade stack with a Laravel API and React frontend over 12,000+ existing applications, then provisioned AWS infrastructure and CI/CD`,
       `Guided implementation and QA for 7 developers through the Wellspring 2.0 rewrite, adding an RDS read replica and cutting the backend codebase roughly 23%`,
       `Linked StudyMe and Wellspring databases across separate AWS accounts and regions (US, AU) for read-only cross-platform school data, peering VPCs to cut latency`
     ]
@@ -55,8 +55,8 @@ export const experienceContent = [
     details: [
       `Solo-architected the backend for FNI, an insurance agency platform for First National Insurance, with a 37-endpoint mobile API, ACE Core sync, and 3-tier commission calculations`,
       `Replaced repetitive, inconsistent scaffolding with a 10+ command Artisan toolkit generating full CRUD admin pages and API controllers, adopted team-wide`,
-      `Implemented the backend for AnyMart, a heavily customized OpenCart e-commerce platform for Myanmar, integrating Wave Money and KBZ Bank's Visa, Mastercard, and MPU gateways`,
-      `Delivered the backend and Nuxt.js frontend for Recycle Myanmar (GrabRecycle), a 59-endpoint, three-sided marketplace with a live, reverse-geocoded pickup-location picker`,
+      `Built AnyMart's Myanmar e-commerce platform on heavily customized OpenCart, implementing four payment modules for Wave Money and KBZ Bank's Visa, Mastercard, and MPU gateways`,
+      `Built Recycle Myanmar's three-sided marketplace with a 60+ endpoint Laravel API, row locking for pickup acceptance, and a Nuxt.js business directory with a reverse-geocoded location picker`,
       `Led a team of 5-6 developers with an autonomous structure, providing technical and personal support as needed while running goal-setting and performance reviews`,
       `Served as the founding engineer for FastForward, owning the technical vision, framework selection, and product roadmap until external disruption halted operations in 2021`
     ]
@@ -74,8 +74,8 @@ export const experienceContent = [
       {"position": "Intern", "year": "Jan 2013 – Mar 2013"},
     ],
     details: [
-      `Built eGovernment web applications for business licensing, building permits, and revenue services, enabling citizens to complete regulatory workflows online`,
-      `Developed C# systems for YCDC field operations, integrating ACR1252U smart card readers and Motorola MC3190-Z RFID/barcode handhelds for license and document tracking`
+      `Developed PHP eGovernment applications for online business licensing, building permits, and revenue services, working directly with YCDC staff on requirements and production support`,
+      `Built C# desktop and Windows Mobile applications for YCDC, issuing MIFARE license cards and guiding staff to physical files with RFID/barcode scanning and audio-visual feedback`
     ]
   },
 ];

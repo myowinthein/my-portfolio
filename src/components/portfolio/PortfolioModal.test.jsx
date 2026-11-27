@@ -46,7 +46,31 @@ describe('PortfolioModal', () => {
     expect(screen.queryByRole('heading', { name: 'My contribution' })).not.toBeInTheDocument();
   });
 
-  it('renders preview links below the four attributes without dot separators', () => {
+  it('places icon navigation in the header with accessible destinations', () => {
+    render(<PortfolioModal modalProject={baseProject} setGetModal={vi.fn()}
+      previousProject={{ slug: 'previous', project: { product: 'Previous example' } }}
+      nextProject={{ slug: 'next', project: { product: 'Next example' } }} />);
+    const previous = screen.getByRole('link', { name: 'Previous project Previous example' });
+    const next = screen.getByRole('link', { name: 'Next project Next example' });
+    expect(previous.closest('.portfolio-modal-header')).not.toBeNull();
+    expect(next.closest('.portfolio-modal-header')).not.toBeNull();
+    expect(previous).toHaveAttribute('href', '/work/previous');
+    expect(next).toHaveAttribute('href', '/work/next');
+    expect(document.querySelector('.modal__body footer')).toBeNull();
+  });
+
+  it('closes with one Escape when a project arrow has focus', async () => {
+    const user = userEvent.setup();
+    const setGetModal = vi.fn();
+    render(<PortfolioModal modalProject={baseProject} setGetModal={setGetModal}
+      nextProject={{ slug: 'next', project: { product: 'Next example' } }} />);
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Next project Next example' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(setGetModal).toHaveBeenCalledWith(false);
+  });
+
+  it('renders preview links in the header without dot separators', () => {
     render(
       <PortfolioModal
         modalCategory="SaaS"
@@ -61,10 +85,9 @@ describe('PortfolioModal', () => {
       />
     );
 
-    expect(screen.getByText('App Store').closest('.portfolio-modal-header')).toBeNull();
     const preview = screen.getByRole('navigation', { name: 'Preview' });
-    expect(preview.closest('.modal__details')).not.toBeNull();
-    expect(document.querySelector('.portfolio-details-grid').compareDocumentPosition(preview) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(preview.closest('.portfolio-modal-header')).not.toBeNull();
+    expect(preview.closest('.modal__details')).toBeNull();
     expect(screen.getByText('App Store').closest('a')).toHaveAttribute('href', 'https://apps.apple.com/x');
     expect(screen.getByText('Google Play').closest('a')).toHaveAttribute('href', 'https://play.google.com/x');
     expect(screen.queryByText('·')).not.toBeInTheDocument();
