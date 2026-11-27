@@ -33,6 +33,9 @@ Version: 1.0
 	- Responsive Design Styles
 -------------------------------------------------------------------*/
 
+$bottom-navigation: "(width < 992px), (height < 480px)";
+$side-navigation: "(width >= 992px) and (height >= 480px)";
+
 /* [ GENERAL ] */
 /*================================================== */
 
@@ -280,15 +283,10 @@ body.light .header ul.icon-menu li.icon-box:hover i {
     }
   }
 }
-@media (max-width: 991px) {
-  body.light {
-    .header {
-      background: #F5F5F4;
-      box-shadow: 0 0 47px rgba(15, 115, 124, 0.1);
-      ul.icon-menu li.icon-box {
-        background: var(--control-background) !important;
-      }
-    }
+@media #{$bottom-navigation} {
+  body.light .header {
+    background: #F5F5F4;
+    box-shadow: 0 0 47px rgba(15, 115, 124, 0.1);
   }
 }
 
@@ -410,41 +408,6 @@ body.light .header ul.icon-menu li.icon-box:hover i {
   transform: translateY(-50%);
   z-index: 2;
 
-  @media (max-width: 991px) {
-    left: 0;
-    right: auto;
-    bottom: 0;
-    top: auto;
-    transform: none;
-    width: 100%;
-    display: block;
-    background: #0C2629;
-    padding: 8px;
-    padding-right: max(8px, env(safe-area-inset-right));
-    padding-bottom: calc(26px + env(safe-area-inset-bottom));
-    padding-left: max(8px, env(safe-area-inset-left));
-    z-index: 10;
-
-    ul.icon-menu {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      li.icon-box {
-        margin: 0 !important;
-        width: 45px !important;
-        height: 45px !important;
-        background: var(--control-background) !important;
-        i {
-          top: 14px;
-        }
-      }
-    }
-  }
-  @media (max-width: 360px) {
-    ul.icon-menu {
-      justify-content: space-between;
-    }
-  }
 }
 
 .header.hide-header {
@@ -571,6 +534,8 @@ button:focus-visible,
 
 .contact .custom-span-contact a[href] {
   display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .recaptcha-disclaimer a[href] {
@@ -578,7 +543,7 @@ button:focus-visible,
   border-radius: 3px;
 }
 
-@media (min-width: 992px) {
+@media #{$side-navigation} {
   .header[data-keyboard-navigation="true"] ul.icon-menu li.icon-box:focus-visible {
     outline: none;
     background: var(--main-primary-color);
@@ -630,9 +595,9 @@ button:focus-visible,
     }
   }
 
-  @media (max-width: 991px) {
+  @media #{$bottom-navigation} {
     right: max(16px, env(safe-area-inset-right));
-    bottom: calc(96px + env(safe-area-inset-bottom));
+    bottom: var(--bottom-nav-clearance);
   }
 
   @media (prefers-reduced-motion: reduce) { transition: none; }
@@ -682,7 +647,7 @@ body:has([role="dialog"]) .back-to-top {
 .home .home-details h1 {
   container-type: inline-size;
   font-size: 51px;
-  line-height: 62px;
+  line-height: 1.22;
   font-weight: 700;
   margin: 18px 0 10px;
   position: relative;
@@ -709,7 +674,6 @@ body:has([role="dialog"]) .back-to-top {
   font-size: min(0.7em, 4.5vw);
   font-size: min(1em, 7cqi);
   line-height: 1.25;
-  white-space: nowrap;
 }
 
 .home .home-details h6 {
@@ -2115,7 +2079,6 @@ body.light .article-modal .blog-post h1 {
 @media (max-width: 1200px) and (min-width: 992px) {
   .home .home-details h1 {
     font-size: 42px;
-    line-height: 52px;
   }
 }
 
@@ -2199,7 +2162,7 @@ body.light .article-modal .blog-post h1 {
   .home .home-details h1 {
     width: 100%;
     font-size: 38px;
-    line-height: 48px;
+    line-height: 1.26;
     margin: 29px 0 13px;
   }
 
@@ -2244,7 +2207,7 @@ body.light .article-modal .blog-post h1 {
   }
   .home .home-details h1 {
     font-size: 29px;
-    line-height: 39px;
+    line-height: 1.34;
     margin: 18px 0 13px;
   }
 
@@ -2299,8 +2262,8 @@ body.light .article-modal .blog-post h1 {
 }
 .tab-panel_list {
   overflow: clip;
-  @media screen and (max-width: 991px) {
-    padding-bottom: calc(98px + env(safe-area-inset-bottom));
+  @media #{$bottom-navigation} {
+    padding-bottom: var(--bottom-nav-clearance);
   }
 }
 
@@ -2504,34 +2467,82 @@ body.light::-webkit-scrollbar-thumb {
   color: #2bc42b;
 }
 
-@media (max-width: 991px) {
+@media #{$bottom-navigation} {
   html {
-    scroll-padding-bottom: calc(98px + env(safe-area-inset-bottom));
+    --bottom-nav-clearance: calc(68px + 3.25rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: var(--bottom-nav-clearance);
   }
 
-  .header ul.icon-menu li.icon-box span,
-  .header ul.icon-menu li.icon-box:hover span,
-  .header ul.icon-menu li.icon-box:focus-visible span {
+  .header {
+    inset: auto 0 0;
+    transform: none;
     display: block;
-    position: absolute;
-    top: 48px;
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%);
-    z-index: auto;
-    opacity: 1;
-    height: 14px;
-    line-height: 14px;
-    padding: 0;
-    margin: 0;
-    border-radius: 0;
-    font-size: 10px;
-    color: var(--control-text-color);
-    background: transparent;
-    white-space: nowrap;
+    background: #0C2629;
+    padding: 8px max(8px, env(safe-area-inset-right))
+      calc(12px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    z-index: 2003; // Keep the companion behind the navigation controls.
   }
 
-  .header ul.icon-menu li.icon-box.react-tabs__tab--selected span {
-    color: var(--main-primary-color);
+  body:has([role="dialog"]) .header {
+    z-index: 12;
+  }
+
+  .header ul.icon-menu {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, auto));
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+
+  .header ul.icon-menu li.icon-box {
+    width: auto;
+    height: auto;
+    margin: 0;
+    background: transparent !important;
+
+    > a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding-inline: 2px;
+      border-radius: 6px;
+    }
+
+    i.fa {
+      position: static;
+      display: grid;
+      place-items: center;
+      width: 45px;
+      height: 45px;
+      margin: 0;
+      border-radius: 50%;
+      background: var(--control-background);
+    }
+
+    span {
+      position: static;
+      width: 100%;
+      height: auto;
+      line-height: 1.15;
+      padding: 0;
+      border-radius: 0;
+      font-size: 0.625rem;
+      color: var(--control-text-color);
+      background: transparent;
+      opacity: 1;
+      text-align: center;
+      text-transform: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    &:is(.react-tabs__tab--selected, :hover) i.fa {
+      background: var(--main-primary-color);
+    }
+
+    &.react-tabs__tab--selected span {
+      color: var(--main-primary-color);
+    }
   }
 }
