@@ -558,7 +558,7 @@ button:focus-visible,
   }
 }
 
-.back-to-top, .nyo-motion-toggle {
+.back-to-top {
   position: fixed;
   right: max(30px, env(safe-area-inset-right));
   bottom: max(24px, env(safe-area-inset-bottom));
@@ -604,32 +604,7 @@ button:focus-visible,
   @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
-.nyo-motion-toggle {
-  right: max(84px, calc(env(safe-area-inset-right) + 54px));
-  z-index: 2003;
-  width: auto;
-  padding-inline: 12px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-
-  &:focus-visible {
-    outline: 2px solid var(--main-primary-color);
-    outline-offset: 2px;
-
-    @media (forced-colors: active) { outline-color: Highlight; }
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover { color: var(--control-text-color); }
-  }
-
-  @media #{$bottom-navigation} {
-    right: max(70px, calc(env(safe-area-inset-right) + 54px));
-  }
-}
-
-body:has([role="dialog"]) :is(.back-to-top, .nyo-motion-toggle) {
+body:has([role="dialog"]) .back-to-top {
   display: none;
 }
 

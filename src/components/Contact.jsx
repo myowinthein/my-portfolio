@@ -168,7 +168,7 @@ const Contact = () => {
     window.requestAnimationFrame(() => {
       if (document.activeElement !== field) return;
       const bounds = field.getBoundingClientRect();
-      const fixedControls = document.querySelectorAll("nav.header, .theme-switcher-label, .back-to-top:not([hidden]), .nyo-motion-toggle");
+      const fixedControls = document.querySelectorAll("nav.header, .theme-switcher-label, .back-to-top:not([hidden])");
       const covered = Array.from(fixedControls).some((control) => {
         const box = control.getBoundingClientRect();
         return box.width > 0 && box.height > 0 &&

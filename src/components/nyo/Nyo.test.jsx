@@ -19,7 +19,6 @@ let pendingFrame;
 
 beforeEach(() => {
   localStorage.clear();
-  sessionStorage.clear();
   images = []; loaders = [];
   media = { desktop: true, reduced: false };
   pendingFrame = null;
@@ -59,34 +58,6 @@ function setSection(root, className) {
 }
 
 describe("Nyo always-on visibility", () => {
-  it('pauses visible motion and restores the choice when Nyo remounts in the same tab', () => {
-    const view = render(<Nyo sceneKey={1} />);
-    loadSprite({ warm: false });
-    act(() => { pendingFrame(performance.now()); });
-    const sprite = document.querySelector('.nyo-sprite');
-
-    fireEvent.click(screen.getByRole('button', { name: 'Pause Nyo' }));
-    act(() => { pendingFrame(performance.now()); });
-    const pose = [sprite.style.transform, sprite.style.backgroundPosition];
-    const frames = requestAnimationFrame.mock.calls.length;
-    act(() => { vi.advanceTimersByTime(1000); });
-    expect(requestAnimationFrame).toHaveBeenCalledTimes(frames);
-    expect([sprite.style.transform, sprite.style.backgroundPosition]).toEqual(pose);
-    expect(sprite).toHaveStyle({ opacity: '1' });
-    view.unmount();
-
-    render(<Nyo sceneKey={0} />);
-    act(() => { images.at(-1).onload(); });
-    const resume = screen.getByRole('button', { name: 'Resume Nyo' });
-    act(() => { pendingFrame(performance.now()); });
-    resume.focus();
-    fireEvent.click(resume);
-    const resumedFrames = requestAnimationFrame.mock.calls.length;
-    act(() => { pendingFrame(performance.now()); vi.advanceTimersByTime(100); });
-    expect(requestAnimationFrame.mock.calls.length).toBeGreaterThan(resumedFrames);
-    expect(screen.getByRole('button', { name: 'Pause Nyo' })).toHaveFocus();
-  });
-
   it('keeps mobile interaction assets demand-loaded', () => {
     media.desktop = false;
     render(<Nyo sceneKey={1} />); loadSprite({ warm: false });
