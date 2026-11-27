@@ -139,7 +139,7 @@ describe('Blog', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('renders the open post\'s details in the modal', () => {
+  it('shows the article date, tags and source while omitting the byline', () => {
     useData.mockReturnValue({
       ...baseState,
       isOpen: true,
@@ -147,6 +147,7 @@ describe('Blog', () => {
         title: 'My Post',
         author: 'Martin',
         date: '5 Mar 2026, 12:00 PM',
+        dateTime: '2026-03-05T12:00:00Z',
         tags: ['Backend', 'AWS'],
         description: '<p>Hello</p>',
         link: 'https://myowinthein.medium.com/my-post',
@@ -156,8 +157,9 @@ describe('Blog', () => {
 
     expect(screen.getByRole('dialog', { name: 'My Post' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'My Post' })).toBeInTheDocument();
-    expect(screen.getByText('Martin', { exact: false })).toBeInTheDocument();
-    expect(screen.getByText('Backend', { exact: false })).toBeInTheDocument();
+    expect(screen.queryByText('Martin')).not.toBeInTheDocument();
+    expect(screen.getByText('5 Mar 2026, 12:00 PM')).toHaveAttribute('datetime', '2026-03-05T12:00:00Z');
+    expect(screen.getByText('#Backend')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Read on Medium' })).toHaveAttribute(
       'href',
       'https://myowinthein.medium.com/my-post'

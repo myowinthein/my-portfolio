@@ -228,11 +228,6 @@ const Blog = () => {
               <header className="article-header">
                 <h1 id={titleId} ref={titleRef} tabIndex={-1}>{singleData?.title}</h1>
                 <div className="meta open-sans-font">
-                  {singleData?.author && (
-                    <span>
-                      {singleData.author}
-                    </span>
-                  )}
                   {singleData?.date && (
                     <time dateTime={singleData.dateTime}>
                       {singleData.date}
