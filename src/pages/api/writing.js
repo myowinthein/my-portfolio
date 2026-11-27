@@ -6,10 +6,12 @@ import {
 } from '../../../utils/writing-cache';
 
 const parser = new Parser();
+const REFRESH_RETRY_MS = 30 * 1000;
 
 let cachedFeed = null;
 let cacheExpiresAt = 0;
 let pendingRefresh = null;
+let retryRefreshAt = 0;
 
 async function refreshFeed() {
   const response = await fetch(mediumFeedURL, {
@@ -43,30 +45,34 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'METHOD_NOT_ALLOWED' });
   }
 
-  try {
-    if (!cachedFeed || Date.now() >= cacheExpiresAt) {
-      if (!pendingRefresh) {
-        pendingRefresh = refreshFeed().finally(() => {
+  let now = Date.now();
+  if (now >= cacheExpiresAt && now >= retryRefreshAt) {
+    if (!pendingRefresh) {
+      pendingRefresh = refreshFeed()
+        .catch(error => {
+          retryRefreshAt = Date.now() + REFRESH_RETRY_MS;
+          console.error('Medium RSS fetch failed:', error.message);
+        })
+        .finally(() => {
           pendingRefresh = null;
         });
-      }
-      await pendingRefresh;
     }
+    await pendingRefresh;
+    now = Date.now();
+  }
 
-    // Reusing memory-cached data must not restart its freshness at the CDN.
-    const remainingSeconds = Math.max(0, Math.floor((cacheExpiresAt - Date.now()) / 1000));
-    res.setHeader(
-      'Cache-Control',
-      `public, max-age=0, s-maxage=${remainingSeconds}, stale-while-revalidate=300, stale-if-error=${STALE_SECONDS}`,
-    );
-    return res.status(200).json(cachedFeed);
-  } catch (error) {
-    console.error('Medium RSS fetch failed:', error.message);
-
-    if (cachedFeed && Date.now() < cacheExpiresAt + STALE_SECONDS * 1000) {
+  if (now >= cacheExpiresAt) {
+    if (cachedFeed && now < cacheExpiresAt + STALE_SECONDS * 1000) {
       return res.status(200).json(cachedFeed);
     }
-
     return res.status(502).json({ error: 'MEDIUM_FEED_UNAVAILABLE' });
   }
+
+  // Reusing memory-cached data must not restart its freshness at the CDN.
+  const remainingSeconds = Math.floor((cacheExpiresAt - now) / 1000);
+  res.setHeader(
+    'Cache-Control',
+    `public, max-age=0, s-maxage=${remainingSeconds}, stale-while-revalidate=300, stale-if-error=${STALE_SECONDS}`,
+  );
+  return res.status(200).json(cachedFeed);
 }

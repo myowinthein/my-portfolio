@@ -3,6 +3,7 @@ import { parseISO, format } from "date-fns";
 import { WRITING_CACHE_SECONDS } from '../../utils/writing-cache';
 
 const REFRESH_CHECK_MS = 60 * 1000;
+const REQUEST_TIMEOUT_MS = 15 * 1000;
 
 const useAllBlogData = ({ enabled = true } = {}) => {
   const [blogsData, setBlogsData] = useState([]);
@@ -30,11 +31,28 @@ const useAllBlogData = ({ enabled = true } = {}) => {
     if (!hasLoadedRef.current) setIsLoading(true);
     setHasError(false);
 
+    const finishRequest = (error) => {
+      if (controller.signal.aborted) return;
+      window.clearTimeout(timeout);
+      inFlightRef.current = false;
+      setIsLoading(false);
+      if (error && error.name !== 'AbortError') {
+        console.error('Blog fetch failed:', error);
+        nextRefreshAtRef.current = Date.now() + REFRESH_CHECK_MS;
+        if (!hasLoadedRef.current) setHasError(true);
+      }
+    };
+    const timeout = window.setTimeout(() => {
+      finishRequest(new Error('Writing endpoint timed out'));
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
+
     const loadFeed = async () => {
       try {
         const response = await fetch('/api/writing', { signal: controller.signal });
         if (!response.ok) throw new Error(`Writing endpoint returned HTTP ${response.status}`);
         const data = await response.json();
+        if (controller.signal.aborted) return;
         if (!Array.isArray(data?.items)) throw new Error('Writing endpoint returned an invalid feed');
 
         const items = data.items.map((item) => {
@@ -62,30 +80,22 @@ const useAllBlogData = ({ enabled = true } = {}) => {
             preview: Array.from(openingText || plainText).slice(0, 200).join(''),
           };
         });
-        if (!controller.signal.aborted) {
-          setBlogsData(items);
-          hasLoadedRef.current = true;
-          const now = Date.now();
-          const maximumExpiry = now + WRITING_CACHE_SECONDS * 1000;
-          const expiresAt = Number.isFinite(data.expiresAt) ? data.expiresAt : maximumExpiry;
-          // Honor CDN response age, but back off briefly for stale fallback data.
-          nextRefreshAtRef.current = Math.max(now + REFRESH_CHECK_MS, Math.min(expiresAt, maximumExpiry));
-        }
+        setBlogsData(items);
+        hasLoadedRef.current = true;
+        const now = Date.now();
+        const maximumExpiry = now + WRITING_CACHE_SECONDS * 1000;
+        const expiresAt = Number.isFinite(data.expiresAt) ? data.expiresAt : maximumExpiry;
+        // Honor CDN response age, but back off briefly for stale fallback data.
+        nextRefreshAtRef.current = Math.max(now + REFRESH_CHECK_MS, Math.min(expiresAt, maximumExpiry));
+        finishRequest();
       } catch (error) {
-        if (controller.signal.aborted || error.name === 'AbortError') return;
-        console.error('Blog fetch failed:', error);
-        nextRefreshAtRef.current = Date.now() + REFRESH_CHECK_MS;
-        if (!hasLoadedRef.current) setHasError(true);
-      } finally {
-        if (!controller.signal.aborted) {
-          inFlightRef.current = false;
-          setIsLoading(false);
-        }
+        finishRequest(error);
       }
     };
 
     loadFeed();
     return () => {
+      window.clearTimeout(timeout);
       controller.abort();
       inFlightRef.current = false;
     };

@@ -21,11 +21,6 @@ export function prepareProjectMedia(project) {
 
   const preparation = new Promise(resolve => {
     const image = new window.Image();
-    const timer = setTimeout(finish, PREPARATION_TIMEOUT);
-    function finish() {
-      clearTimeout(timer);
-      resolve();
-    }
     if (first?.type === 'image') {
       const { props } = unstable_getImgProps({ src, alt: '', sizes: GALLERY_IMAGE_SIZES });
       image.sizes = props.sizes;
@@ -34,8 +29,16 @@ export function prepareProjectMedia(project) {
     } else {
       image.src = key;
     }
-    image.decode().then(finish, finish);
-  }).catch(() => {});
+    const decoding = image.decode();
+    const timer = setTimeout(() => resolve(false), PREPARATION_TIMEOUT);
+    const finish = (decoded) => {
+      clearTimeout(timer);
+      resolve(decoded);
+    };
+    decoding.then(() => finish(true), () => finish(false));
+  }).catch(() => false).then(decoded => {
+    if (!decoded && preparations.get(key) === preparation) preparations.delete(key);
+  });
   preparations.set(key, preparation);
   if (preparations.size > 3) preparations.delete(preparations.keys().next().value);
   return preparation;

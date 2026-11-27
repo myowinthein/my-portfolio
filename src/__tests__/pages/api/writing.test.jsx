@@ -147,7 +147,7 @@ describe('/api/writing', () => {
     expect(first.json.mock.calls[0][0]).toEqual(second.json.mock.calls[0][0]);
   });
 
-  it('serves the previous feed during an upstream failure and retries a later request', async () => {
+  it('serves stale articles without contacting Medium again until the cooldown ends', async () => {
     const first = response();
     await handler({ method: 'GET' }, first);
     now += 30 * 60 * 1000;
@@ -159,8 +159,20 @@ describe('/api/writing', () => {
     expect(stale.json.mock.calls[0][0]).toEqual(first.json.mock.calls[0][0]);
     expect(stale.setHeader).toHaveBeenLastCalledWith('Cache-Control', 'no-store');
 
-    await handler({ method: 'GET' }, response());
+    now += 29_999;
+    const duringCooldown = response();
+    await handler({ method: 'GET' }, duringCooldown);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(duringCooldown.status).toHaveBeenCalledWith(200);
+    expect(duringCooldown.json).toHaveBeenCalledWith(first.json.mock.calls[0][0]);
+    expect(duringCooldown.setHeader).toHaveBeenLastCalledWith('Cache-Control', 'no-store');
+
+    now += 1;
+    const recovered = response();
+    await handler({ method: 'GET' }, recovered);
     expect(fetch).toHaveBeenCalledTimes(3);
+    expect(recovered.setHeader).toHaveBeenLastCalledWith('Cache-Control', expect.stringContaining('s-maxage=1800,'));
+    expect(recovered.json.mock.calls[0][0].expiresAt).toBe(now + 30 * 60 * 1000);
   });
 
   it.each([
@@ -175,16 +187,27 @@ describe('/api/writing', () => {
     expect(res.status).toHaveBeenCalledWith(502);
     expect(res.json).toHaveBeenCalledWith({ error: 'MEDIUM_FEED_UNAVAILABLE' });
     expect(res.setHeader).toHaveBeenLastCalledWith('Cache-Control', 'no-store');
+
+    const duringCooldown = response();
+    await handler({ method: 'GET' }, duringCooldown);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(duringCooldown.status).toHaveBeenCalledWith(502);
   });
 
-  it('expires the stale fallback after one day', async () => {
+  it('expires the stale fallback after one day even during a cooldown', async () => {
     await handler({ method: 'GET' }, response());
-    now += (30 * 60 + 24 * 60 * 60) * 1000;
+    now += (30 * 60 + 24 * 60 * 60) * 1000 - 1;
     fetch.mockRejectedValueOnce(new Error('upstream unavailable'));
+    const lastStale = response();
+    await handler({ method: 'GET' }, lastStale);
+    expect(lastStale.status).toHaveBeenCalledWith(200);
+
+    now += 1;
     const res = response();
     await handler({ method: 'GET' }, res);
 
     expect(res.status).toHaveBeenCalledWith(502);
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
 
   it('rejects other methods before fetching Medium', async () => {

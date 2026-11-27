@@ -306,6 +306,28 @@ describe('feed freshness', () => {
     expect(result.current.blogsData[0].id).toBe('new');
   });
 
+  it.each([
+    ['the response headers', pending => fetch.mockReturnValueOnce(pending)],
+    ['the response body', pending => fetch.mockResolvedValueOnce({ ok: true, json: () => pending })],
+  ])('makes retry available when waiting for %s times out', async (_, stall) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    stall(new Promise(() => {}));
+    fetch.mockResolvedValueOnce(feed('recovered'));
+    const { result } = renderHook(() => useAllBlogData());
+    const signal = fetch.mock.calls[0][1].signal;
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(14_999); });
+    expect(result.current.isLoading).toBe(true);
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(signal.aborted).toBe(true);
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.hasError).toBe(true);
+
+    await act(async () => { result.current.retryBlogs(); });
+    expect(result.current.blogsData[0]?.id).toBe('recovered');
+    expect(result.current.hasError).toBe(false);
+  });
+
   it('keeps fresh data on focus and shares one stale refresh across return events', async () => {
     fetch.mockResolvedValueOnce(feed('old'));
     let finishRefresh;
