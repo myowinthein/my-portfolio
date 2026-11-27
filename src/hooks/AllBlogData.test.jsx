@@ -261,6 +261,7 @@ describe('useAllBlogData', () => {
 });
 
 describe('feed freshness', () => {
+  const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
   const feed = (id, expiresAt) => jsonResponse({
     items: [{ guid: id, title: id, description: '<p>Article</p>' }],
     ...(expiresAt === undefined ? {} : { expiresAt }),
@@ -284,7 +285,7 @@ describe('feed freshness', () => {
     await act(async () => { rerender({ enabled: true }); });
     expect(fetch).toHaveBeenCalledTimes(1);
     act(() => rerender({ enabled: false }));
-    await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(SIX_HOURS_MS); });
     act(() => window.dispatchEvent(new Event('focus')));
     expect(fetch).toHaveBeenCalledTimes(1);
     await act(async () => { rerender({ enabled: true }); });
@@ -337,7 +338,7 @@ describe('feed freshness', () => {
 
     act(() => window.dispatchEvent(new Event('focus')));
     expect(fetch).toHaveBeenCalledTimes(1);
-    vi.setSystemTime(Date.now() + 30 * 60 * 1000);
+    vi.setSystemTime(Date.now() + SIX_HOURS_MS);
     act(() => {
       window.dispatchEvent(new Event('focus'));
       document.dispatchEvent(new Event('visibilitychange'));
@@ -354,7 +355,7 @@ describe('feed freshness', () => {
   it.each([
     ['a nearly expired CDN response', 5 * 60 * 1000, 5 * 60 * 1000],
     ['a stale CDN response', -1000, 60 * 1000],
-    ['an excessively distant expiry', 2 * 60 * 60 * 1000, 30 * 60 * 1000],
+    ['an excessively distant expiry', 12 * 60 * 60 * 1000, SIX_HOURS_MS],
   ])('schedules a bounded refresh for %s', async (_, expiresIn, refreshIn) => {
     fetch.mockResolvedValueOnce(feed('old', Date.now() + expiresIn));
     fetch.mockResolvedValueOnce(feed('new'));
@@ -375,7 +376,7 @@ describe('feed freshness', () => {
     await act(async () => {});
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
 
-    await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(SIX_HOURS_MS); });
     act(() => window.dispatchEvent(new Event('focus')));
     expect(fetch).toHaveBeenCalledTimes(1);
     visibility.mockReturnValue('visible');
@@ -392,7 +393,7 @@ describe('feed freshness', () => {
     await act(async () => {});
     act(() => result.current.handleBlogsData('old'));
 
-    await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(SIX_HOURS_MS); });
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(result.current.blogsData[0].id).toBe('old');
     expect(result.current.hasError).toBe(false);
@@ -417,7 +418,7 @@ describe('feed freshness', () => {
     unmount();
     expect(vi.getTimerCount()).toBe(0);
 
-    vi.setSystemTime(Date.now() + 30 * 60 * 1000);
+    vi.setSystemTime(Date.now() + SIX_HOURS_MS);
     act(() => {
       window.dispatchEvent(new Event('focus'));
       window.dispatchEvent(new Event('online'));

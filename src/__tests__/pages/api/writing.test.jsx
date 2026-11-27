@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
+
 vi.mock('../../../config', () => ({
   mediumFeedURL: 'https://medium.com/feed/@myowinthein/',
 }));
@@ -67,8 +69,8 @@ describe('/api/writing', () => {
       pubDate: '2026-03-05T12:00:00.000Z',
       categories: ['Backend', 'AWS'],
       description: '<p>Hello &amp; welcome</p><img src="https://example.com/cover.png">',
-    }], expiresAt: now + 30 * 60 * 1000 });
-    expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', expect.stringContaining('s-maxage=1800'));
+    }], expiresAt: now + SIX_HOURS_MS });
+    expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', expect.stringContaining('s-maxage=21600,'));
     expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', expect.stringContaining('stale-if-error=86400'));
   });
 
@@ -94,9 +96,9 @@ describe('/api/writing', () => {
     });
   });
 
-  it('reuses the feed for thirty minutes, then refreshes it', async () => {
+  it('reuses the feed for six hours, then refreshes it', async () => {
     await handler({ method: 'GET' }, response());
-    now += 30 * 60 * 1000 - 1;
+    now += SIX_HOURS_MS - 1;
     await handler({ method: 'GET' }, response());
     expect(fetch).toHaveBeenCalledTimes(1);
 
@@ -108,10 +110,10 @@ describe('/api/writing', () => {
   it('gives the CDN only the remaining freshness of a cached feed', async () => {
     const first = response();
     await handler({ method: 'GET' }, first);
-    const expiresAt = now + 30 * 60 * 1000;
+    const expiresAt = now + SIX_HOURS_MS;
     expect(first.json.mock.calls[0][0].expiresAt).toBe(expiresAt);
 
-    now += 1799 * 1000;
+    now = expiresAt - 1000;
     const nearlyExpired = response();
     await handler({ method: 'GET' }, nearlyExpired);
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -131,7 +133,7 @@ describe('/api/writing', () => {
     const refreshed = response();
     await handler({ method: 'GET' }, refreshed);
     expect(fetch).toHaveBeenCalledTimes(2);
-    expect(refreshed.json.mock.calls[0][0].expiresAt).toBe(now + 30 * 60 * 1000);
+    expect(refreshed.json.mock.calls[0][0].expiresAt).toBe(now + SIX_HOURS_MS);
   });
 
   it('shares a single refresh between concurrent requests', async () => {
@@ -150,7 +152,7 @@ describe('/api/writing', () => {
   it('serves stale articles without contacting Medium again until the cooldown ends', async () => {
     const first = response();
     await handler({ method: 'GET' }, first);
-    now += 30 * 60 * 1000;
+    now += SIX_HOURS_MS;
     fetch.mockRejectedValueOnce(new Error('upstream unavailable'));
     const stale = response();
     await handler({ method: 'GET' }, stale);
@@ -171,8 +173,8 @@ describe('/api/writing', () => {
     const recovered = response();
     await handler({ method: 'GET' }, recovered);
     expect(fetch).toHaveBeenCalledTimes(3);
-    expect(recovered.setHeader).toHaveBeenLastCalledWith('Cache-Control', expect.stringContaining('s-maxage=1800,'));
-    expect(recovered.json.mock.calls[0][0].expiresAt).toBe(now + 30 * 60 * 1000);
+    expect(recovered.setHeader).toHaveBeenLastCalledWith('Cache-Control', expect.stringContaining('s-maxage=21600,'));
+    expect(recovered.json.mock.calls[0][0].expiresAt).toBe(now + SIX_HOURS_MS);
   });
 
   it.each([
@@ -196,7 +198,7 @@ describe('/api/writing', () => {
 
   it('expires the stale fallback after one day even during a cooldown', async () => {
     await handler({ method: 'GET' }, response());
-    now += (30 * 60 + 24 * 60 * 60) * 1000 - 1;
+    now += SIX_HOURS_MS + 24 * 60 * 60 * 1000 - 1;
     fetch.mockRejectedValueOnce(new Error('upstream unavailable'));
     const lastStale = response();
     await handler({ method: 'GET' }, lastStale);
