@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import Modal from "react-modal";
 import ExternalTextLink from "../ExternalTextLink";
 import { decorateExternalTextLink } from "../../../utils/linkDecoration";
@@ -44,6 +44,9 @@ const Blog = () => {
   const reducedMotion = useReducedMotion();
   const { singleData, isOpen, setIsOpen, blogsData, isLoading, hasError, retryBlogs, handleBlogsData } = useData();
   const { visible: visibleArticles, showAll, toggle: showRemainingArticles } = useExpandableList(blogsData, 6);
+  const [retrying, setRetrying] = useState(false);
+  const retryButtonRef = useRef(null);
+  const retryResultRef = useRef(null);
   const firstAdditionalArticleRef = useRef(null);
   const excerptRef = useRef(null);
   const titleRef = useRef(null);
@@ -51,6 +54,20 @@ const Blog = () => {
   const handleClose = () => setIsOpen(false);
 
   useBodyScrollLock(isOpen);
+
+  const handleRetry = () => {
+    if (retrying || isLoading) return;
+    setRetrying(true);
+    retryBlogs();
+  };
+
+  useEffect(() => {
+    if (!retrying || isLoading) return;
+    if (!hasError && document.activeElement === retryButtonRef.current) {
+      retryResultRef.current?.focus();
+    }
+    setRetrying(false);
+  }, [hasError, isLoading, retrying]);
 
   useEffect(() => {
     if (showAll) firstAdditionalArticleRef.current?.focus({ preventScroll: true });
@@ -95,18 +112,25 @@ const Blog = () => {
 
   return (
     <>
-      {isLoading ? (
+      {(hasError || retrying) && (
+        <div className="writing-state">
+          {isLoading ? (
+            <p role="status">Loading articles...</p>
+          ) : hasError && (
+            <p role="alert">Unable to load articles. Please try again.</p>
+          )}
+          <button type="button" className="writing-retry" ref={retryButtonRef}
+            aria-disabled={retrying || isLoading} onClick={handleRetry}>Try again</button>
+        </div>
+      )}
+      {isLoading && !retrying && (
         <div className="blog-loading" role="status">
           <span className="blog-spinner" aria-hidden="true"></span>
           <span>Loading articles...</span>
         </div>
-      ) : hasError ? (
-        <div className="writing-state">
-          <p role="alert">Unable to load articles. Please try again.</p>
-          <button type="button" className="writing-retry" onClick={retryBlogs}>Try again</button>
-        </div>
-      ) : blogsData.length === 0 ? (
-        <p className="writing-state" role="status">No articles available.</p>
+      )}
+      {!isLoading && !hasError && (blogsData.length === 0 ? (
+        <p className="writing-state" role="status" tabIndex={-1} ref={retryResultRef}>No articles available.</p>
       ) : (
         <div className="row">
           {visibleArticles.map((item, index) => (
@@ -134,7 +158,7 @@ const Blog = () => {
                       <a
                         href={item.link}
                         className="post-open"
-                        ref={index === 6 ? firstAdditionalArticleRef : null}
+                        ref={index === 0 ? retryResultRef : index === 6 ? firstAdditionalArticleRef : null}
                         aria-haspopup="dialog"
                         onClick={(event) => {
                           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
@@ -171,7 +195,7 @@ const Blog = () => {
             <div className="col-12 col-md-6 col-lg-6 col-xl-4 writing-more mb-30">{mediumLink}</div>
           )}
         </div>
-      )}
+      ))}
 
       {(isLoading || hasError || blogsData.length === 0) && mediumLink}
 

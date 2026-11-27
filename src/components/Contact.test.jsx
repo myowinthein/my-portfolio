@@ -209,10 +209,13 @@ describe('Contact', () => {
     fillForm();
     await submit();
     expect(screen.getByRole('button', { name: 'Verifying...' })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: 'Cancel verification' }));
+    screen.getByRole('button', { name: 'Cancel verification' }).focus();
+    await user.keyboard('{Enter}');
     await completeCaptcha('cancelled-token');
     expect(emailjs.send).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+    const send = screen.getByRole('button', { name: 'Send Message' });
+    expect(send).toBeEnabled();
+    expect(send).toHaveFocus();
     await submit();
     captchaResponse = '';
     act(() => { recaptchaCallbacks.callback('cancelled-token'); });
@@ -244,8 +247,11 @@ describe('Contact', () => {
     emailjs.send.mockRejectedValueOnce(new Error('network failure'));
     render(<Contact />);
     fillForm();
+    screen.getByRole('button', { name: 'Send Message' }).focus();
     await submit();
-    expect(screen.getByRole('status')).toHaveTextContent('Couldn’t send your message. You can retry when the Send Message button is available.');
+    const feedback = screen.getByRole('status');
+    expect(feedback).toHaveTextContent('Couldn’t send your message. You can retry when the Send Message button is available.');
+    expect(feedback).toHaveFocus();
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
     await submit();

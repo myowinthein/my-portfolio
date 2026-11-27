@@ -15,6 +15,10 @@ const Contact = () => {
   const mounted = useRef(false);
   const cooldownTimer = useRef(null);
   const retryAt = useRef(0);
+  const submitButton = useRef(null);
+  const cancelButton = useRef(null);
+  const feedbackRegion = useRef(null);
+  const focusAfterAttempt = useRef(null);
   const [status, setStatus] = useState("idle");
   const [retrySeconds, setRetrySeconds] = useState(0);
   const [invalidField, setInvalidField] = useState(null);
@@ -49,6 +53,13 @@ const Contact = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (isLoading || !focusAfterAttempt.current) return;
+    const target = focusAfterAttempt.current;
+    focusAfterAttempt.current = null;
+    target.current?.focus();
+  }, [isLoading, feedback]);
+
   const validateForm = () => {
     const values = {};
     for (const [name, limit] of Object.entries(FIELD_LIMITS)) {
@@ -80,6 +91,15 @@ const Contact = () => {
     const values = validateForm();
     if (!values) return;
 
+    const startedWithFocus = form.current.contains(document.activeElement);
+    const recoverFocus = (target) => {
+      const { activeElement } = document;
+      if (activeElement === cancelButton.current ||
+        (startedWithFocus && (activeElement === document.body || activeElement === submitButton.current))) {
+        focusAfterAttempt.current = target;
+      }
+    };
+
     submitting.current = true;
     setStatus("verifying");
     let token;
@@ -88,6 +108,7 @@ const Contact = () => {
     } catch (error) {
       submitting.current = false;
       if (mounted.current) {
+        recoverFocus(error.name === "AbortError" ? submitButton : feedbackRegion);
         setStatus("idle");
         if (error.name !== "AbortError") setFeedback({ type: "error", message: error.message });
       }
@@ -119,6 +140,7 @@ const Contact = () => {
     } finally {
       submitting.current = false;
       if (mounted.current) {
+        recoverFocus(feedbackRegion);
         setStatus("idle");
         recaptcha.current.reset();
       }
@@ -231,18 +253,18 @@ const Contact = () => {
           </div>
 
           <div className="col-12">
-            <button type="submit" className="button" disabled={isLoading || retrySeconds > 0}>
+            <button ref={submitButton} type="submit" className="button" disabled={isLoading || retrySeconds > 0}>
               <span className="button-text">
                 {buttonText}
               </span>
               <span className="button-icon fa fa-paper-plane" aria-hidden="true"></span>
             </button>
             {status === "verifying" && (
-              <button type="button" className="contact-verification-cancel" onClick={() => recaptcha.current.cancel()}>
+              <button ref={cancelButton} type="button" className="contact-verification-cancel" onClick={() => recaptcha.current.cancel()}>
                 Cancel verification
               </button>
             )}
-            <div className={`contact-feedback ${feedback?.type || ""}`} role="status" aria-atomic="true">
+            <div ref={feedbackRegion} tabIndex={-1} className={`contact-feedback ${feedback?.type || ""}`} role="status" aria-atomic="true">
               {feedback?.message}
             </div>
             <p className="recaptcha-disclaimer open-sans-font">

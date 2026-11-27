@@ -2063,6 +2063,10 @@ body.light .article-modal .blog-post h1 {
   color: inherit;
   background: transparent;
   font: inherit;
+
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
 
 .article-modal .article-source {

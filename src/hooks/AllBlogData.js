@@ -16,7 +16,10 @@ const useAllBlogData = ({ enabled = true } = {}) => {
   const inFlightRef = useRef(false);
   const nextRefreshAtRef = useRef(0);
   const loadedVersionRef = useRef(0);
-  const retryBlogs = useCallback(() => setRequestVersion((version) => version + 1), []);
+  const retryBlogs = useCallback(() => {
+    if (!hasLoadedRef.current) setIsLoading(true);
+    setRequestVersion((version) => version + 1);
+  }, []);
 
   useEffect(() => {
     if (!enabled) return;

@@ -76,13 +76,39 @@ describe('Blog', () => {
     expect(screen.getByRole('link', { name: 'Post 10' })).toHaveFocus();
   });
 
-  it('shows persistent feed errors and retries on request', async () => {
+  it('keeps keyboard focus through a failed retry and moves it to the first article after success', async () => {
     const retryBlogs = vi.fn();
-    useData.mockReturnValue({ ...baseState, hasError: true, retryBlogs });
-    render(<Blog />);
+    const failed = { ...baseState, hasError: true, retryBlogs };
+    const pending = { ...baseState, isLoading: true, retryBlogs };
+    useData.mockReturnValue(failed);
+    const { rerender } = render(<Blog />);
+    const user = userEvent.setup();
     expect(screen.getByRole('alert')).toHaveTextContent('Unable to load articles. Please try again.');
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    retry.focus();
+    retryBlogs.mockImplementation(() => {
+      useData.mockReturnValue(pending);
+      rerender(<Blog />);
+    });
+    await user.keyboard('{Enter}');
+    expect(retry).toHaveFocus();
+    expect(retry).toHaveAttribute('aria-disabled', 'true');
+    await user.keyboard('{Enter}');
     expect(retryBlogs).toHaveBeenCalledTimes(1);
+
+    useData.mockReturnValue(failed);
+    rerender(<Blog />);
+    expect(retry).toHaveFocus();
+    expect(retry).toHaveAttribute('aria-disabled', 'false');
+    await user.keyboard('{Enter}');
+
+    useData.mockReturnValue({
+      ...baseState,
+      blogsData: [{ id: 'first', title: 'First article', link: 'https://medium.com/first', preview: 'Preview' }],
+    });
+    rerender(<Blog />);
+    expect(screen.getByRole('link', { name: 'First article' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
   });
 
   it('shows an empty-feed message after a successful empty response', () => {
