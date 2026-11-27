@@ -63,9 +63,12 @@ describe('SwitchDark', () => {
       media.dispatchEvent(new Event('change'));
     });
     expect(checkbox).toBeChecked();
-    act(() => window.dispatchEvent(new StorageEvent('storage', {
-      key: THEME_STORAGE_KEY, newValue: 'dark', storageArea: localStorage,
-    })));
+    act(() => {
+      localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: THEME_STORAGE_KEY, newValue: 'dark', storageArea: localStorage,
+      }));
+    });
     expect(checkbox).not.toBeChecked();
     expect(checkbox.closest('label')).not.toHaveClass('active');
   });

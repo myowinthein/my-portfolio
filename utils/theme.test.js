@@ -6,9 +6,9 @@ const systemTheme = dark => {
   media.matches = dark;
   media.dispatchEvent(new Event('change'));
 };
-const receiveChoice = value => {
+const notifyStorage = (value, key = THEME_STORAGE_KEY) => {
   window.dispatchEvent(new StorageEvent('storage', {
-    key: THEME_STORAGE_KEY, newValue: value, storageArea: localStorage,
+    key, newValue: value, storageArea: localStorage,
   }));
 };
 const expectTheme = theme => {
@@ -107,32 +107,49 @@ describe('theme preference lifecycle', () => {
 
   it('syncs explicit choices from another tab without writing them back', () => {
     getThemeController();
+    localStorage.setItem(THEME_STORAGE_KEY, 'dark');
     const setItem = vi.spyOn(Storage.prototype, 'setItem');
-    receiveChoice('dark');
+    notifyStorage('dark');
     expectTheme('dark');
     systemTheme(false);
     expectTheme('dark');
-    receiveChoice('light');
+    localStorage.setItem(THEME_STORAGE_KEY, 'light');
+    notifyStorage('light');
     expectTheme('light');
-    expect(setItem).not.toHaveBeenCalled();
+    expect(setItem).toHaveBeenCalledExactlyOnceWith(THEME_STORAGE_KEY, 'light');
   });
 
   it.each([null, 'invalid'])('returns to automatic mode for a remote %j choice', value => {
     handleSwitchValue(true);
-    receiveChoice(value);
+    if (value === null) localStorage.removeItem(THEME_STORAGE_KEY);
+    else localStorage.setItem(THEME_STORAGE_KEY, value);
+    notifyStorage(value);
     expectTheme('light');
     systemTheme(true);
     expectTheme('dark');
   });
 
+  it('keeps the latest saved choice when an older change or clear arrives', () => {
+    handleSwitchValue(true);
+    notifyStorage('light');
+    expectTheme('dark');
+    notifyStorage(null, null);
+    expectTheme('dark');
+    localStorage.clear();
+    notifyStorage('dark');
+    expectTheme('light');
+  });
+
   it('handles storage.clear from another tab and ignores other project/session keys', () => {
     handleSwitchValue(true);
+    localStorage.setItem(THEME_STORAGE_KEY, 'light');
     window.dispatchEvent(new StorageEvent('storage', { key: 'another-project-theme', newValue: 'light' }));
     window.dispatchEvent(new StorageEvent('storage', {
       key: THEME_STORAGE_KEY, newValue: 'light', storageArea: sessionStorage,
     }));
     expectTheme('dark');
-    window.dispatchEvent(new StorageEvent('storage', { key: null, storageArea: localStorage }));
+    localStorage.clear();
+    notifyStorage(null, null);
     expectTheme('light');
   });
 

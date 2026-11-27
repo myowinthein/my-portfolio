@@ -43,11 +43,14 @@ window.__myowinTheme = (function initializeTheme(win, storageKey) {
   function onStorage(event) {
     if (event.key !== storageKey && event.key !== null) return;
     try {
-      if (event.storageArea && event.storageArea !== win.localStorage) return;
+      const storage = win.localStorage;
+      if (event.storageArea && event.storageArea !== storage) return;
+      // Another tab may have saved a newer choice before this event arrived.
+      const saved = storage.getItem(storageKey);
+      choice = validChoice(saved) ? saved : null;
     } catch {
       return;
     }
-    choice = validChoice(event.newValue) ? event.newValue : null;
     apply();
   }
 
