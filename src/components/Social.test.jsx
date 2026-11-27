@@ -4,14 +4,9 @@ import Social from './Social';
 import { socialLinks } from '../config';
 
 describe('Social', () => {
-  it('renders a link for every configured social entry', () => {
-    render(<Social />);
-    const links = screen.getAllByRole('link');
-    expect(links).toHaveLength(socialLinks.length);
-  });
-
   it('links to the configured URLs with an icon of the configured class', () => {
     render(<Social />);
+    expect(screen.getAllByRole('link')).toHaveLength(socialLinks.length);
     socialLinks.forEach(({ link, iconName, label }) => {
       const anchor = document.querySelector(`a[href="${link}"]`);
       expect(screen.getByRole('link', { name: label })).toBe(anchor);

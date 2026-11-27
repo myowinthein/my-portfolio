@@ -7,11 +7,6 @@ describe('useBodyScrollLock', () => {
     document.body.style.overflow = '';
   });
 
-  it('locks body scroll when active', () => {
-    renderHook(() => useBodyScrollLock(true));
-    expect(document.body.style.overflow).toBe('hidden');
-  });
-
   it('restores the previous overflow value on unmount', () => {
     document.body.style.overflow = 'auto';
     const { unmount } = renderHook(() => useBodyScrollLock(true));

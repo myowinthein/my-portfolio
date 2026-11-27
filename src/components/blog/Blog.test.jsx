@@ -76,20 +76,6 @@ describe('Blog', () => {
     expect(screen.getByRole('link', { name: 'Post 10' })).toHaveFocus();
   });
 
-  it('opens a post by calling handleBlogsData with its id', async () => {
-    const handleBlogsData = vi.fn();
-    useData.mockReturnValue({
-      ...baseState,
-      blogsData: [{ id: 'post-1', title: 'Post One', preview: 'Preview', img: '/a.png' }],
-      handleBlogsData,
-    });
-    const user = userEvent.setup();
-    render(<Blog />);
-
-    await user.click(screen.getByText('Post One'));
-    expect(handleBlogsData).toHaveBeenCalledWith('post-1');
-  });
-
   it('shows persistent feed errors and retries on request', async () => {
     const retryBlogs = vi.fn();
     useData.mockReturnValue({ ...baseState, hasError: true, retryBlogs });

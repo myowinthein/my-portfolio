@@ -158,15 +158,6 @@ describe('useAllBlogData', () => {
     expect(result.current.hasError).toBe(true);
   });
 
-  it('records an error and stops loading when the fetch rejects', async () => {
-    fetch.mockRejectedValueOnce(new Error('network down'));
-
-    const { result } = renderHook(() => useAllBlogData());
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    expect(result.current.hasError).toBe(true);
-  });
-
   it('records an error when the writing endpoint returns an HTTP error', async () => {
     fetch.mockResolvedValueOnce({ ok: false, status: 502 });
 
@@ -223,6 +214,7 @@ describe('useAllBlogData', () => {
     fetch.mockResolvedValueOnce(jsonResponse({ items: [{ guid: 'retried', description: 'Recovered' }] }));
     const { result } = renderHook(() => useAllBlogData());
     await waitFor(() => expect(result.current.hasError).toBe(true));
+    expect(result.current.isLoading).toBe(false);
     act(() => result.current.retryBlogs());
     await waitFor(() => expect(result.current.blogsData[0]?.id).toBe('retried'));
     expect(result.current.hasError).toBe(false);

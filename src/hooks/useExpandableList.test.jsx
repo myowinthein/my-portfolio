@@ -10,9 +10,9 @@ afterEach(() => {
 
 function renderList() {
   function List() {
-    const { visible, toggle } = useExpandableList([1, 2, 3], 1);
+    const { visible, showAll, toggle } = useExpandableList([1, 2, 3], 1);
     return <><ul>{visible.map(item => <li key={item}>{item}</li>)}</ul>
-      <button onClick={toggle}>Toggle</button><button>Other</button></>;
+      <button aria-expanded={showAll} onClick={toggle}>Toggle</button><button>Other</button></>;
   }
   render(<List />);
   const trigger = screen.getByRole('button', { name: 'Toggle' });
@@ -27,10 +27,12 @@ describe('useExpandableList', () => {
     const { user, trigger } = renderList();
     trigger.focus();
     await user.keyboard('{Enter}');
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(['1', '2', '3']);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(trigger).toHaveFocus();
     await user.keyboard(' ');
-    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.getByRole('listitem')).toHaveTextContent('1');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(trigger).toHaveFocus();
     expect(trigger.scrollIntoView).not.toHaveBeenCalled();
   });
@@ -90,21 +92,6 @@ describe('useExpandableList', () => {
 
   it('shows only the initial count of items by default', () => {
     const { result } = renderHook(() => useExpandableList([1, 2, 3, 4, 5], 2));
-    expect(result.current.visible).toEqual([1, 2]);
-    expect(result.current.showAll).toBe(false);
-  });
-
-  it('shows all items after toggle', () => {
-    const { result } = renderHook(() => useExpandableList([1, 2, 3, 4, 5], 2));
-    act(() => result.current.toggle());
-    expect(result.current.visible).toEqual([1, 2, 3, 4, 5]);
-    expect(result.current.showAll).toBe(true);
-  });
-
-  it('collapses back to the initial count after toggling twice', () => {
-    const { result } = renderHook(() => useExpandableList([1, 2, 3, 4, 5], 2));
-    act(() => result.current.toggle());
-    act(() => result.current.toggle());
     expect(result.current.visible).toEqual([1, 2]);
     expect(result.current.showAll).toBe(false);
   });

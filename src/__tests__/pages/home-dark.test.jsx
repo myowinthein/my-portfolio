@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, it, expect, vi } from 'vite
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import HomeDark from '../../pages/home-dark';
+import HomePage from '../../pages/index';
 import { menuLabels } from '../../config';
 import { renderWithRouter } from '../../test-utils/renderWithRouter';
 import * as sectionComponents from '../../components/sections';
@@ -45,7 +46,7 @@ describe('HomeDark', () => {
 
   it('shows the Work page content after clicking it', async () => {
     const user = userEvent.setup();
-    renderWithRouter(<HomeDark />);
+    renderWithRouter(<HomePage />);
 
     await user.click(screen.getByRole('link', { name: menuLabels.work }));
 

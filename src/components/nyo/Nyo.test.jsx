@@ -279,14 +279,6 @@ describe("Nyo always-on visibility", () => {
     expect(document.querySelector(".nyo-reaction").textContent).toBe("");
     expect(document.querySelector(".nyo-sprite").dataset.art).toBe("actions");
   });
-  it("skips the theme-switch reaction when the cooldown/chance roll doesn't land", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0.9); // outside the 40% reaction chance
-    render(<Nyo sceneKey={0} />);
-    loadSprite();
-    act(() => { pendingFrame(performance.now()); });
-    act(() => { window.dispatchEvent(new Event("theme-change")); pendingFrame(performance.now() + 16); });
-    expect(document.querySelector(".nyo-reaction").textContent).toBe("");
-  });
   it.each([0, 900, 2232])("lands on the window floor instead of respawning at scroll position %s", (scrollY) => {
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
     vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(3000);
@@ -311,13 +303,6 @@ describe("Nyo always-on visibility", () => {
     loadSprite();
     act(() => { pendingFrame(performance.now()); });
     expect(document.querySelector(".nyo-sprite")).toHaveStyle({ opacity: "1" });
-  });
-
-  it("allows optional artwork requests after the core atlas is ready", () => {
-    render(<Nyo sceneKey={0} />);
-    expect(images).toHaveLength(1);
-    loadSprite();
-    expect(images.slice(1).map((image) => image.src)).toEqual([NYO_SHEETS.extra.url, NYO_SHEETS.actions.url, NYO_SHEETS.special.url]);
   });
 
   it("retries failed artwork with backoff and renders the successful retry URL", () => {

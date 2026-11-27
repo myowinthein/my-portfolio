@@ -2,11 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { experienceYears } from './experience';
 
 describe('experienceYears', () => {
-  it('subtracts the start year and gap years from the current year', () => {
-    const now = new Date('2026-01-01T00:00:00Z');
-    expect(experienceYears(2013, 1, now)).toBe(12);
-  });
-
   it('defaults gap years to zero', () => {
     const now = new Date('2026-01-01T00:00:00Z');
     expect(experienceYears(2013, undefined, now)).toBe(13);

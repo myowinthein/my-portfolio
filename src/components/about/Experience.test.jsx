@@ -13,16 +13,6 @@ describe('Experience', () => {
     expect(screen.getByText('Show earlier experience')).toBeInTheDocument();
   });
 
-  it('reveals earlier experience after clicking the toggle button', async () => {
-    const user = userEvent.setup();
-    render(<Experience />);
-
-    await user.click(screen.getByText('Show earlier experience'));
-
-    expect(screen.getByText(/Global Wave Technology/)).toBeInTheDocument();
-    expect(screen.getByText('Show less experience')).toBeInTheDocument();
-  });
-
   it('renders every position held at a multi-position company', () => {
     render(<Experience />);
     expect(screen.getByText('Head of Engineering (FastForward, an e-commerce initiative)')).toBeInTheDocument();
@@ -36,6 +26,7 @@ describe('Experience', () => {
     render(<Experience />);
 
     await user.click(screen.getByText('Show earlier experience'));
+    expect(screen.getByText(/Global Wave Technology/)).toBeInTheDocument();
     await user.click(screen.getByText('Show less experience'));
 
     expect(screen.queryByText(/Global Wave Technology/)).not.toBeInTheDocument();

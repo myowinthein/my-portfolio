@@ -33,7 +33,8 @@ describe('PortfolioModal', () => {
   });
 
   it('focuses the project title in a header outside the scrolling body', () => {
-    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={vi.fn()} />);
+    const { container } = render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={vi.fn()} />);
+    expect(container).not.toContainElement(screen.getByRole('dialog', { name: 'Job Buddy' }));
     const title = screen.getByRole('heading', { name: 'Job Buddy' });
     expect(title).toHaveFocus();
     expect(title.closest('.portfolio-modal-header')).not.toBeNull();
@@ -91,37 +92,6 @@ describe('PortfolioModal', () => {
     expect(screen.getByText('App Store').closest('a')).toHaveAttribute('href', 'https://apps.apple.com/x');
     expect(screen.getByText('Google Play').closest('a')).toHaveAttribute('href', 'https://play.google.com/x');
     expect(screen.queryByText('·')).not.toBeInTheDocument();
-  });
-
-  it('calls setGetModal(false) when the outside overlay is clicked', async () => {
-    const user = userEvent.setup();
-    const setGetModal = vi.fn();
-    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={setGetModal} />);
-
-    await user.click(screen.getByRole('button', { name: 'Close modal' }));
-    expect(setGetModal).toHaveBeenCalledWith(false);
-  });
-
-  it('calls setGetModal(false) when the close button is clicked', async () => {
-    const user = userEvent.setup();
-    const setGetModal = vi.fn();
-    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={setGetModal} />);
-
-    await user.click(screen.getByRole('img', { name: 'close icon' }).closest('button'));
-    expect(setGetModal).toHaveBeenCalledWith(false);
-  });
-
-  it('calls setGetModal(false) on Escape key', () => {
-    const setGetModal = vi.fn();
-    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={setGetModal} />);
-
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    expect(setGetModal).toHaveBeenCalledWith(false);
-  });
-
-  it('renders into document.body via a portal', () => {
-    render(<PortfolioModal modalCategory="SaaS" modalProject={baseProject} setGetModal={vi.fn()} />);
-    expect(document.body.querySelector('.modal_portfolio')).not.toBeNull();
   });
 
   it('omits the media slider when media is empty, without crashing', () => {

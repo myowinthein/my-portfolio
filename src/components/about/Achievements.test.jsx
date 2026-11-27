@@ -24,12 +24,4 @@ describe('Achievements', () => {
     const experienceStat = screen.getByText(String(totalExperiences));
     expect(experienceStat.querySelector('span')).toHaveTextContent('+');
   });
-
-  it('renders the real config-driven numbers', () => {
-    render(<Achievements />);
-    expect(screen.getByText(String(totalExperiences))).toBeInTheDocument();
-    expect(screen.getByText(String(totalDeliveredProjects))).toBeInTheDocument();
-    expect(screen.getByText(String(careerSince))).toBeInTheDocument();
-    expect(screen.getByText(String(experienceContent.length))).toBeInTheDocument();
-  });
 });

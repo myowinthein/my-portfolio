@@ -29,19 +29,6 @@ describe('Portfolio', () => {
     expect(document.body.querySelector('.modal_portfolio')).toBeNull();
   });
 
-  it('opens the modal for the clicked project, then closes it', async () => {
-    const user = userEvent.setup();
-    renderPortfolio();
-
-    await user.click(educationProject());
-
-    expect(document.body.querySelector('.modal_portfolio')).not.toBeNull();
-    expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'StudyMe Portal' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Close modal' }));
-    expect(document.body.querySelector('.modal_portfolio')).toBeNull();
-  });
-
   it('opens a project via keyboard (Enter)', async () => {
     const user = userEvent.setup();
     renderPortfolio();
