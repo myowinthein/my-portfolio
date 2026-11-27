@@ -9,7 +9,7 @@ const profile = {
   focus: 'Backend, Cloud & System Architecture',
   email: 'mwt.creative@gmail.com',
   legalContactEmail: 'martin@myowin.dev',
-  languages: 'English (C1) · Burmese (Native)',
+  languages: 'English (C1), Burmese (Native)',
   position: 'Senior Full-Stack Engineer',
   roleTags: ['PHP', 'Laravel', 'Vue', 'AWS', 'DevOps'],
   city: 'Bangkok',

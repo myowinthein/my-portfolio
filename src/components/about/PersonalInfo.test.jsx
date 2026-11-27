@@ -11,7 +11,7 @@ describe('PersonalInfo', () => {
     expect(screen.getByText('Focus')).toBeInTheDocument();
     expect(screen.getByText('Work mode')).toBeInTheDocument();
     expect(screen.getByText('Location').tagName).toBe('DT');
-    expect(screen.getByText(languages)).toHaveTextContent('English (C1) · Burmese (Native)');
+    expect(screen.getByText(languages)).toHaveTextContent('English (C1), Burmese (Native)');
   });
 
   it('combines address and timezone into the Location value', () => {
