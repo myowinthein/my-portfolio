@@ -91,17 +91,16 @@ describe('Blog', () => {
       rerender(<Blog />);
     });
     await user.keyboard('{Enter}');
-    expect(retry).toHaveFocus();
-    expect(retry).toHaveAttribute('aria-disabled', 'true');
-    expect(retry).toHaveAccessibleName('Retrying…');
+    const loading = screen.getByRole('status');
+    expect(loading).toHaveTextContent('Loading articles...');
+    expect(loading.parentElement).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     await user.keyboard('{Enter}');
     expect(retryBlogs).toHaveBeenCalledTimes(1);
 
     useData.mockReturnValue(failed);
     rerender(<Blog />);
-    expect(retry).toHaveFocus();
-    expect(retry).toHaveAttribute('aria-disabled', 'false');
-    expect(retry).toHaveAccessibleName('Try again');
+    expect(screen.getByRole('button', { name: 'Try again' })).toHaveFocus();
     await user.keyboard('{Enter}');
 
     useData.mockReturnValue({
@@ -116,6 +115,7 @@ describe('Blog', () => {
   it('shows an empty-feed message after a successful empty response', () => {
     render(<Blog />);
     expect(screen.getByRole('status')).toHaveTextContent('No articles available.');
+    expect(screen.getByRole('link', { name: 'Visit my Medium profile' })).toBeInTheDocument();
   });
 
   it('opens by keyboard, focuses the article title, and returns focus after Escape', async () => {

@@ -156,7 +156,7 @@ describe('HomeDark', () => {
     await user.click(screen.getByRole('link', { name: menuLabels.writing }));
 
     expect(screen.getByRole('heading', { level: 1, name: 'My Articles' })).toBeInTheDocument();
-    expect(screen.getByText('Explore more posts on', { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Visit my Medium profile' })).toBeInTheDocument();
   });
 
   it('selects Work and opens the project from a legacy shared URL', () => {

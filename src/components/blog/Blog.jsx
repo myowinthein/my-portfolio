@@ -46,6 +46,7 @@ const Blog = () => {
   const [retrying, setRetrying] = useState(false);
   const [dialogOverlay, setDialogOverlay] = useState(null);
   const retryButtonRef = useRef(null);
+  const retryStatusRef = useRef(null);
   const retryResultRef = useRef(null);
   const firstAdditionalArticleRef = useRef(null);
   const excerptRef = useRef(null);
@@ -55,16 +56,20 @@ const Blog = () => {
 
   useBodyScrollLock(isOpen || Boolean(dialogOverlay));
 
-  const handleRetry = () => {
+  const handleRetry = (event) => {
     if (retrying || isLoading) return;
+    if (document.activeElement === event.currentTarget) {
+      retryStatusRef.current?.focus();
+    }
     setRetrying(true);
     retryBlogs();
   };
 
   useEffect(() => {
     if (!retrying || isLoading) return;
-    if (!hasError && document.activeElement === retryButtonRef.current) {
-      retryResultRef.current?.focus();
+    if (document.activeElement === retryStatusRef.current) {
+      const target = hasError ? retryButtonRef : retryResultRef;
+      target.current?.focus();
     }
     setRetrying(false);
   }, [hasError, isLoading, retrying]);
@@ -96,15 +101,16 @@ const Blog = () => {
     prepareArticleLinks(excerptRef.current, singleData?.link);
   }, [isOpen, singleData]);
   const hasMoreArticles = visibleArticles.length < blogsData.length;
+  const showEmptyState = !isLoading && !hasError && blogsData.length === 0;
   const mediumLink = (
     <p className="writing-footer">
-      Explore more posts on&nbsp;
+      {!showEmptyState && <>Explore more posts on&nbsp;</>}
       <ExternalTextLink
         className="preview-link"
         rel="noopener noreferrer nofollow"
         href={mediumURL}
       >
-        Medium
+        {showEmptyState ? 'Visit my Medium profile' : 'Medium'}
       </ExternalTextLink>
       .
     </p>
@@ -113,26 +119,22 @@ const Blog = () => {
   return (
     <>
       <noscript><style>{'.blog-loading { display: none; }'}</style></noscript>
-      {(hasError || retrying) && (
-        <div className="writing-state">
-          {isLoading ? (
-            <p role="status">Loading articles...</p>
-          ) : hasError && (
+      <div ref={retryStatusRef} tabIndex={-1}>
+        {isLoading ? (
+          <div className="blog-loading" role="status">
+            <span className="blog-spinner" aria-hidden="true"></span>
+            <span>Loading articles...</span>
+          </div>
+        ) : hasError ? (
+          <div className="writing-state">
             <p role="alert">Couldn’t load articles.</p>
-          )}
-          <button type="button" className="writing-retry" ref={retryButtonRef}
-            aria-disabled={retrying || isLoading} onClick={handleRetry}>{isLoading ? 'Retrying…' : 'Try again'}</button>
-        </div>
-      )}
-      {isLoading && !retrying && (
-        <div className="blog-loading" role="status">
-          <span className="blog-spinner" aria-hidden="true"></span>
-          <span>Loading articles...</span>
-        </div>
-      )}
-      {!isLoading && !hasError && (blogsData.length === 0 ? (
-        <p className="writing-state" role="status" tabIndex={-1} ref={retryResultRef}>No articles available.</p>
-      ) : (
+            <button type="button" className="writing-retry" ref={retryButtonRef} onClick={handleRetry}>Try again</button>
+          </div>
+        ) : showEmptyState && (
+          <p className="writing-state" role="status" tabIndex={-1} ref={retryResultRef}>No articles available.</p>
+        )}
+      </div>
+      {!isLoading && !hasError && !showEmptyState && (
         <div className="row">
           {visibleArticles.map((item, index) => (
             <div
@@ -196,7 +198,7 @@ const Blog = () => {
             <div className="col-12 col-md-6 col-lg-6 col-xl-4 writing-more mb-30">{mediumLink}</div>
           )}
         </div>
-      ))}
+      )}
 
       {(isLoading || hasError || blogsData.length === 0) && mediumLink}
 
