@@ -74,7 +74,6 @@ The lockfile's jsdom version requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`; n
 
 - Read and follow [Nyo companion rules](.claude/rules/nyo.md) when changing Nyo or its assets.
 - Read and follow [project content and media review rules](.claude/rules/project-content.md) when adding or reviewing portfolio projects.
-- Follow [.github/links.md](.github/links.md) when editing references, documentation or interface links.
 
 Read and follow these existing project rule files before work:
 
