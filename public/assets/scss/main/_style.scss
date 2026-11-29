@@ -1581,7 +1581,6 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
 
   &:focus-visible {
     outline-color: var(--contact-error-border);
-    outline-offset: 2px;
   }
 }
 
