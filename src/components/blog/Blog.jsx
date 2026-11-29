@@ -118,10 +118,10 @@ const Blog = () => {
           {isLoading ? (
             <p role="status">Loading articles...</p>
           ) : hasError && (
-            <p role="alert">Unable to load articles. Please try again.</p>
+            <p role="alert">Couldn’t load articles.</p>
           )}
           <button type="button" className="writing-retry" ref={retryButtonRef}
-            aria-disabled={retrying || isLoading} onClick={handleRetry}>Try again</button>
+            aria-disabled={retrying || isLoading} onClick={handleRetry}>{isLoading ? 'Retrying…' : 'Try again'}</button>
         </div>
       )}
       {isLoading && !retrying && (

@@ -135,10 +135,10 @@ describe('Contact', () => {
   it.each([
     ['name', '   ', 'Please complete this field.'],
     ['email', 'invalid-email', 'Please enter a valid email address.'],
-    ['name', 'n'.repeat(101), 'Please use no more than 100 characters.'],
-    ['email', 'e'.repeat(255), 'Please use no more than 254 characters.'],
-    ['subject', 's'.repeat(201), 'Please use no more than 200 characters.'],
-    ['message', 'm'.repeat(5001), 'Please use no more than 5000 characters.'],
+    ['name', 'n'.repeat(101), 'Remove 1 character to meet the 100-character limit.'],
+    ['email', 'e'.repeat(255), 'Remove 1 character to meet the 254-character limit.'],
+    ['subject', 's'.repeat(201), 'Remove 1 character to meet the 200-character limit.'],
+    ['message', 'm'.repeat(5001), 'Remove 1 character to meet the 5000-character limit.'],
   ])('rejects invalid %s values before verifying or sending', async (name, value, message) => {
     installGrecaptcha();
     render(<Contact />);
@@ -150,6 +150,22 @@ describe('Contact', () => {
     expect(field.value).toBe(value);
     expect(window.grecaptcha.execute).not.toHaveBeenCalled();
     expect(emailjs.send).not.toHaveBeenCalled();
+  });
+
+  it('shows one length message after submit and returns to the live count on edit', async () => {
+    render(<Contact />);
+    fillForm({ subject: 's'.repeat(203) });
+    const subject = screen.getByRole('textbox', { name: 'YOUR SUBJECT' });
+    expect(subject).toHaveAccessibleDescription('3 characters over the 200-character limit');
+
+    await submit();
+    expect(screen.getByRole('alert')).toHaveTextContent('Remove 3 characters to meet the 200-character limit.');
+    expect(subject).toHaveAccessibleDescription('Remove 3 characters to meet the 200-character limit.');
+    expect(screen.queryByText('3 characters over the 200-character limit')).not.toBeInTheDocument();
+
+    fireEvent.input(subject, { target: { value: 's'.repeat(202) } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(subject).toHaveAccessibleDescription('2 characters over the 200-character limit');
   });
 
   it('ignores submissions with the honeypot filled', async () => {
@@ -182,7 +198,9 @@ describe('Contact', () => {
     }, 'test-public-key');
     expect(screen.getByRole('status')).toHaveTextContent('Message sent.');
     expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toHaveValue('');
-    expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
+    const send = screen.getByRole('button', { name: 'Send Message' });
+    expect(send).toBeDisabled();
+    expect(send).toHaveAccessibleDescription('You can send another message in 30s.');
   });
 
   it('blocks duplicate submits and callbacks while sending', async () => {
@@ -250,14 +268,17 @@ describe('Contact', () => {
     screen.getByRole('button', { name: 'Send Message' }).focus();
     await submit();
     const feedback = screen.getByRole('status');
-    expect(feedback).toHaveTextContent('Couldn’t send your message. You can retry when the Send Message button is available.');
+    expect(feedback).toHaveTextContent('Couldn’t send your message.');
     expect(feedback).toHaveFocus();
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
-    expect(screen.getByRole('button', { name: 'Try again in 30s' })).toBeDisabled();
+    const send = screen.getByRole('button', { name: 'Send Message' });
+    expect(send).toBeDisabled();
+    expect(send).toHaveAccessibleDescription('Try again in 30s.');
     await submit();
     expect(emailjs.send).toHaveBeenCalledTimes(1);
     await act(async () => { vi.advanceTimersByTime(30000); });
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+    expect(send).not.toHaveAccessibleDescription();
     await submit();
     expect(emailjs.send).toHaveBeenCalledTimes(2);
   });
@@ -281,7 +302,8 @@ describe('Contact', () => {
     fillForm();
     act(() => { vi.advanceTimersByTime(15000); });
     await submit();
-    expect(screen.getByRole('status')).toHaveTextContent('reCAPTCHA failed to load. Please refresh the page and try again.');
+    expect(screen.getByRole('status')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
+    expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     installGrecaptcha();
     act(() => { scriptCallbacks.onReady(); });
     await submit();
@@ -295,7 +317,7 @@ describe('Contact', () => {
     fillForm();
     act(() => { scriptCallbacks.onError(); });
     await submit();
-    expect(screen.getByRole('status')).toHaveTextContent('reCAPTCHA failed to load. Please refresh the page and try again.');
+    expect(screen.getByRole('status')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
     expect(emailjs.send).not.toHaveBeenCalled();
   });
 
@@ -329,10 +351,12 @@ describe('Contact', () => {
     await submit();
     first.unmount();
     render(<Contact />);
-    expect(screen.getByRole('button', { name: /Try again in/ })).toBeDisabled();
+    const send = screen.getByRole('button', { name: 'Send Message' });
+    expect(send).toBeDisabled();
+    expect(send).toHaveAccessibleDescription(/You can send a message in \d+s\./);
     await act(async () => { finishSend(); });
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
-    expect(screen.getByRole('button', { name: /Try again in/ })).toBeDisabled();
+    expect(send).toBeDisabled();
   });
 
   it('supports React Strict Mode without duplicating the widget', async () => {

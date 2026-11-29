@@ -1533,6 +1533,7 @@ body.light .contact .custom-span-contact a {
 }
 
 .contact .contactform .contact-field-error,
+.contact .contactform .contact-cooldown,
 .contact .contactform .contact-feedback {
   font-size: 13px;
   line-height: 1.6;
@@ -1545,6 +1546,11 @@ body.light .contact .custom-span-contact a {
 
 .contact .contactform .contact-feedback:not(:empty) {
   margin-top: 16px;
+}
+
+.contact .contactform .contact-cooldown {
+  margin: 8px 0 0;
+  color: var(--muted-text-color);
 }
 
 .contact .contactform .contact-feedback.error {
@@ -1575,6 +1581,7 @@ body.light .contact .contactform textarea[aria-invalid="true"] {
 
   &:focus-visible {
     outline-color: var(--contact-error-border);
+    outline-offset: 2px;
   }
 }
 

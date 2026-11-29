@@ -3,8 +3,8 @@ import { createPortal } from "react-dom";
 import Script from "next/script";
 import { recaptchaSiteKey } from "../config";
 
-const LOAD_ERROR = "reCAPTCHA failed to load. Please refresh the page and try again.";
-const VERIFY_ERROR = "reCAPTCHA failed. Please try again.";
+const LOAD_ERROR = "Couldn’t load verification. You can email me directly.";
+const VERIFY_ERROR = "Couldn’t verify your request. Select Send Message to try again.";
 
 const InvisibleRecaptcha = forwardRef(function InvisibleRecaptcha(_, ref) {
   const [isMounted, setIsMounted] = useState(false);
@@ -58,7 +58,7 @@ const InvisibleRecaptcha = forwardRef(function InvisibleRecaptcha(_, ref) {
               finish(null, token);
             },
             "error-callback": () => finish(new Error(VERIFY_ERROR)),
-            "expired-callback": () => finish(new Error("reCAPTCHA expired. Please try again.")),
+            "expired-callback": () => finish(new Error("Verification expired. Select Send Message to try again.")),
           });
         }
         loadFailed.current = false;

@@ -68,7 +68,10 @@ const Contact = () => {
       field.setCustomValidity("");
       let error = "";
       if (!value) error = "Please complete this field.";
-      else if (value.length > limit) error = `Please use no more than ${limit} characters.`;
+      else if (value.length > limit) {
+        const excess = value.length - limit;
+        error = `Remove ${excess} ${excess === 1 ? "character" : "characters"} to meet the ${limit}-character limit.`;
+      }
       else if (name === "email" && field.validity.typeMismatch) error = "Please enter a valid email address.";
       if (error) {
         setInvalidField(name);
@@ -136,7 +139,7 @@ const Contact = () => {
         setDrafts({ subject: "", message: "" });
       }
     } catch {
-      if (mounted.current) setFeedback({ type: "error", message: "Couldn’t send your message. You can retry when the Send Message button is available." });
+      if (mounted.current) setFeedback({ type: "error", message: "Couldn’t send your message." });
     } finally {
       submitting.current = false;
       if (mounted.current) {
@@ -150,7 +153,11 @@ const Contact = () => {
   let buttonText = "Send Message";
   if (status === "verifying") buttonText = "Verifying...";
   else if (status === "sending") buttonText = "Sending...";
-  else if (retrySeconds > 0) buttonText = `Try again in ${retrySeconds}s`;
+
+  const showCooldown = !isLoading && retrySeconds > 0;
+  let cooldownText = `You can send a message in ${retrySeconds}s.`;
+  if (feedback?.type === "success") cooldownText = `You can send another message in ${retrySeconds}s.`;
+  else if (feedback?.type === "error") cooldownText = `Try again in ${retrySeconds}s.`;
 
   const clearFieldError = (event) => {
     const { name, value } = event.target;
@@ -241,13 +248,14 @@ const Contact = () => {
                 name="subject"
                 required
                 aria-invalid={invalidField === "subject" || undefined}
-                aria-describedby={`contact-subject-limit${invalidField === "subject" ? " contact-subject-error" : ""}`}
+                aria-describedby={invalidField === "subject" ? "contact-subject-error" : "contact-subject-limit"}
                 disabled={isLoading}
                 onInput={clearFieldError}
               />
-              <CharacterCount id="contact-subject-limit" value={drafts.subject} limit={FIELD_LIMITS.subject} composing={composingField === "subject"} />
-              {invalidField === "subject" && (
+              {invalidField === "subject" ? (
                 <p id="contact-subject-error" className="contact-field-error" role="alert">{fieldError}</p>
+              ) : (
+                <CharacterCount id="contact-subject-limit" value={drafts.subject} limit={FIELD_LIMITS.subject} composing={composingField === "subject"} />
               )}
             </div>
           </div>
@@ -260,20 +268,22 @@ const Contact = () => {
                 name="message"
                 required
                 aria-invalid={invalidField === "message" || undefined}
-                aria-describedby={`contact-message-limit${invalidField === "message" ? " contact-message-error" : ""}`}
+                aria-describedby={invalidField === "message" ? "contact-message-error" : "contact-message-limit"}
                 disabled={isLoading}
                 onFocus={keepMessageVisible}
                 onInput={clearFieldError}
               />
-              <CharacterCount id="contact-message-limit" value={drafts.message} limit={FIELD_LIMITS.message} composing={composingField === "message"} />
-              {invalidField === "message" && (
+              {invalidField === "message" ? (
                 <p id="contact-message-error" className="contact-field-error" role="alert">{fieldError}</p>
+              ) : (
+                <CharacterCount id="contact-message-limit" value={drafts.message} limit={FIELD_LIMITS.message} composing={composingField === "message"} />
               )}
             </div>
           </div>
 
           <div className="col-12">
-            <button ref={submitButton} type="submit" className="button" disabled={isLoading || retrySeconds > 0}>
+            <button ref={submitButton} type="submit" className="button" disabled={isLoading || retrySeconds > 0}
+              aria-describedby={showCooldown ? "contact-cooldown" : undefined}>
               <span className="button-text">
                 {buttonText}
               </span>
@@ -287,6 +297,7 @@ const Contact = () => {
             <div ref={feedbackRegion} tabIndex={-1} className={`contact-feedback ${feedback?.type || ""}`} role="status" aria-atomic="true">
               {feedback?.message}
             </div>
+            {showCooldown && <p id="contact-cooldown" className="contact-cooldown">{cooldownText}</p>}
             <p className="recaptcha-disclaimer open-sans-font">
               This site is protected by reCAPTCHA and the Google{" "}
               <ExternalTextLink href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</ExternalTextLink>

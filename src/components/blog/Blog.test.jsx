@@ -83,7 +83,7 @@ describe('Blog', () => {
     useData.mockReturnValue(failed);
     const { rerender } = render(<Blog />);
     const user = userEvent.setup();
-    expect(screen.getByRole('alert')).toHaveTextContent('Unable to load articles. Please try again.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load articles.');
     const retry = screen.getByRole('button', { name: 'Try again' });
     retry.focus();
     retryBlogs.mockImplementation(() => {
@@ -93,6 +93,7 @@ describe('Blog', () => {
     await user.keyboard('{Enter}');
     expect(retry).toHaveFocus();
     expect(retry).toHaveAttribute('aria-disabled', 'true');
+    expect(retry).toHaveAccessibleName('Retrying…');
     await user.keyboard('{Enter}');
     expect(retryBlogs).toHaveBeenCalledTimes(1);
 
@@ -100,6 +101,7 @@ describe('Blog', () => {
     rerender(<Blog />);
     expect(retry).toHaveFocus();
     expect(retry).toHaveAttribute('aria-disabled', 'false');
+    expect(retry).toHaveAccessibleName('Try again');
     await user.keyboard('{Enter}');
 
     useData.mockReturnValue({
