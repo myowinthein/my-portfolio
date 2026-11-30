@@ -65,21 +65,24 @@ const Education = () => {
                 </span>
               </>
             )}
+            {val.link && (
+              <>
+                {" "}<span aria-hidden="true">·</span>{" "}
+                <ExternalTextLink
+                  className="cert-verify-link"
+                  href={val.link}
+                  rel="noopener noreferrer nofollow"
+                >
+                  Verify certificate
+                </ExternalTextLink>
+              </>
+            )}
           </p>
           <small className="edu-row__year open-sans-font">
             <span>{val.year}</span>
           </small>
           {val.details && (
             <p className="open-sans-font edu-row__detail">{val.details}</p>
-          )}
-          {val.link && (
-            <ExternalTextLink
-              className="cert-verify-link open-sans-font"
-              href={val.link}
-              rel="noopener noreferrer nofollow"
-            >
-              Verify Certificate
-            </ExternalTextLink>
           )}
         </li>
       ))}

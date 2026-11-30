@@ -22,11 +22,11 @@ describe('Education', () => {
     expect(noDetailsEntry.querySelector('.edu-row__detail')).toBeNull();
   });
 
-  it('only renders a "Verify Certificate" link when a link is present', () => {
+  it('only renders a certificate verification link when a destination is present', () => {
     render(<Education />);
-    const links = screen.getAllByText('Verify Certificate');
+    const links = screen.getAllByRole('link', { name: 'Verify certificate' });
     expect(links).toHaveLength(1);
-    expect(links[0].closest('a')).toHaveAttribute(
+    expect(links[0]).toHaveAttribute(
       'href',
       'https://verifier.certificationforlaravel.org/bbc220bc-7159-4ff9-baf7-6289f3dcf4d3'
     );

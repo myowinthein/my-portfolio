@@ -1034,14 +1034,9 @@ body.light .about .experience-timeline {
 }
 
 .about .cert-verify-link {
-  grid-area: link;
-  display: inline-flex;
-  width: fit-content;
   align-items: center;
   min-height: 44px;
-  margin-top: 4px;
-  padding: 4px 8px;
-  margin-left: -8px;
+  padding: 4px;
   border-radius: 6px;
   color: var(--main-primary-color);
   font-size: 13px;
@@ -1078,8 +1073,7 @@ body.light .about .experience-timeline {
     "type ."
     "title date"
     "meta ."
-    "detail ."
-    "link .";
+    "detail .";
   column-gap: 24px;
   align-items: baseline;
   padding-bottom: 32px;
@@ -1172,7 +1166,7 @@ body.light .about .experience-timeline {
 
   @media (max-width: 575px) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "type" "title" "meta" "date" "detail" "link";
+    grid-template-areas: "type" "title" "meta" "date" "detail";
 
     .edu-row__year {
       justify-self: start;
