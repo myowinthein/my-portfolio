@@ -1,0 +1,119 @@
+{
+  "schema_version": 2,
+  "assessed_commit": "6ff796b3c69d1517cc9c882b202388e75614ae38",
+  "full_scan_commit": "6ff796b3c69d1517cc9c882b202388e75614ae38",
+  "findings": [
+    {
+      "id": "r-27f923a9-6122-4b5f-b58a-eb06daa0dc53",
+      "category": "Consistency",
+      "summary": "Use the cached Writing response as the single source of its expiry.",
+      "paths": ["src/pages/api/writing.js", "src/hooks/AllBlogData.js"],
+      "found": {"origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30"},
+      "assessment": {
+        "origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30",
+        "priority": "medium", "risk": "needs-review", "reason": "Two values have to stay in sync for the client response and CDN policy to agree.",
+        "evidence": ["refreshFeed writes cacheExpiresAt and cachedFeed.expiresAt. The handler uses the former for headers while the client consumes the latter to schedule refresh."],
+        "invariant": "Preserve refresh coalescing, retry time, cache and stale boundaries, response bodies and headers. Read the current expiry after the shared refresh settles."
+      },
+      "state": "open", "depends_on": []
+    },
+    {
+      "id": "r-ccb5fe95-bbc4-40e7-a75a-2e3e53dff363",
+      "category": "Code Quality",
+      "summary": "Tie the initial Writing article count to the focus target after expansion.",
+      "paths": ["src/components/blog/Blog.jsx"],
+      "found": {"origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30"},
+      "assessment": {
+        "origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30",
+        "priority": "low", "risk": "safe", "reason": "Changing the initial article count requires a second edit to keep focus on the first newly revealed link.",
+        "evidence": ["Blog passes a literal six to useExpandableList and assigns firstAdditionalArticleRef with another literal six."],
+        "invariant": "Keep the first six articles, retry focus on the first article, and expansion focus on the seventh."
+      },
+      "state": "open", "depends_on": []
+    },
+    {
+      "id": "r-7d8830f1-c3f4-4090-89e1-131e04be1911",
+      "category": "Code Quality",
+      "summary": "Centralize the reCAPTCHA load-failure transition.",
+      "paths": ["src/components/InvisibleRecaptcha.jsx", "src/components/Contact.jsx"],
+      "found": {"origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30"},
+      "assessment": {
+        "origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30",
+        "priority": "medium", "risk": "safe", "reason": "Script, render, and timeout paths independently update the failure flag and reject the pending request.",
+        "evidence": ["InvisibleRecaptcha repeats load failure updates in the initialization catch, the 15-second timer callback, and the Script onError."],
+        "invariant": "Preserve failure messages, deadline, timer cleanup, cancellation, readiness recovery, and verification behavior."
+      },
+      "state": "open", "depends_on": []
+    },
+    {
+      "id": "r-eb1b69fe-5fed-49fc-a3fb-a0290c5713f4",
+      "category": "Consistency",
+      "summary": "Keep the active Contact validation error and its field in one state value.",
+      "paths": ["src/components/Contact.jsx"],
+      "found": {"origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30"},
+      "assessment": {
+        "origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30",
+        "priority": "medium", "risk": "needs-review", "reason": "Three paths coordinate paired React state writes for a single field error.",
+        "evidence": ["Contact sets invalidField and fieldError on validation failure, clears both after valid input, and clears both when the affected field changes."],
+        "invariant": "Preserve field iteration order, native validity, descriptions, alert, character count and focus."
+      },
+      "state": "open", "depends_on": []
+    },
+    {
+      "id": "r-1ef3790d-747c-41db-92af-7fef674c9e3e",
+      "category": "Code Quality",
+      "summary": "Reuse the gallery pan bounds and clamp math in pointer dragging.",
+      "paths": ["src/components/portfolio/GalleryImage.jsx", "src/components/portfolio/PortfolioModal.jsx"],
+      "found": {"origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30"},
+      "assessment": {
+        "origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30",
+        "priority": "medium", "risk": "safe", "reason": "Future pan boundary changes can diverge between dragging, keyboard interaction and resize.",
+        "evidence": ["GalleryImage uses limits and clamp for keyboard, buttons and resize but repeats their formulas inside pointer handlers."],
+        "invariant": "Preserve the bounds captured at drag start, signed pixel deltas, pointer capture, click suppression and focus."
+      },
+      "state": "open", "depends_on": []
+    },
+    {
+      "id": "r-11588853-36e8-4ce5-abfe-3dabe7eb7dc4",
+      "category": "Architecture",
+      "summary": "Use route slugs for section selection and keep numeric Nyo scenes at the component boundary.",
+      "paths": ["src/pages/home-dark.jsx", "src/config/sections.js", "src/components/nyo/Nyo.jsx"],
+      "found": {"origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30"},
+      "assessment": {
+        "origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30",
+        "priority": "medium", "risk": "needs-review", "reason": "Position in the navigation array currently governs page rendering, so changing menu order can disconnect the link and section.",
+        "evidence": ["HomeDark selects a numeric scene from sections, checks hard-coded numbers for the five content branches, and uses a hard-coded index for legacy Work routes."],
+        "invariant": "Keep existing initial and client routes, SEO, keyboard and pointer focus, scroll position, legacy project selection and numeric Nyo scene values."
+      },
+      "state": "open", "depends_on": []
+    },
+    {
+      "id": "r-9135fa9f-5655-4056-b32e-3d5188c9c8d1",
+      "category": "Code Quality",
+      "summary": "Remove the obsolete page wipe and the rules that neutralize it.",
+      "paths": ["public/assets/scss/main/_style.scss", "src/styles/page-motion.scss", "src/pages/home-dark.jsx"],
+      "found": {"origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30"},
+      "assessment": {
+        "origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30",
+        "priority": "medium", "risk": "safe", "reason": "Old active-looking animation and a later override make it harder to identify which page motion is intended.",
+        "evidence": ["The stylesheet imports page-motion after the template. Its equally specific rule always sets animation to none and visibility to hidden on all five selected panel pseudo-elements. No other tracked source uses that panel class or the legacy keyframes."],
+        "invariant": "Preserve the vertical page entrance, reduced motion, panel position and overflow, and active navigation styling."
+      },
+      "state": "open", "depends_on": []
+    },
+    {
+      "id": "r-d5afa8f8-d810-491f-abc5-c571b87af6d0",
+      "category": "Code Quality",
+      "summary": "Use Nyo's shared asset state and request path for carrying.",
+      "paths": ["src/components/nyo/Nyo.jsx", "src/components/nyo/assets.js"],
+      "found": {"origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30"},
+      "assessment": {
+        "origin": "native", "commit": "6ff796b3c69d1517cc9c882b202388e75614ae38", "date": "2026-11-30",
+        "priority": "low", "risk": "needs-review", "reason": "Carrying maintains a second derived URL ref and a second request callback through the same loader lifecycle.",
+        "evidence": ["Nyo duplicates the decoded special URL during onSheet and clears both values on cleanup. It sets and clears prepareCarryRef alongside requestAssetsRef."],
+        "invariant": "Preserve demand loading, decoded readiness, pending pickup, wake order and cleanup."
+      },
+      "state": "open", "depends_on": []
+    }
+  ]
+}
