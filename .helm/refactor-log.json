@@ -34,7 +34,12 @@
         "evidence": ["Blog passes a literal six to useExpandableList and assigns firstAdditionalArticleRef with another literal six."],
         "invariant": "Keep the first six articles, retry focus on the first article, and expansion focus on the seventh."
       },
-      "state": "open", "depends_on": []
+      "state": "resolved", "depends_on": [],
+      "closure": {
+        "origin": "native", "kind": "fixed", "commit": "2cd9fec5c3d50c17a4a6d806e4519b99bbcac363", "date": "2026-11-30", "method": "runtime",
+        "evidence": ["The initial slice and first newly revealed link now use the same article count."],
+        "checks": [{"command": "npm test -- src/components/blog/Blog.test.jsx src/components/blog/Blog.motion.test.jsx", "scope": "Writing display, expansion, retry and article dialog", "outcome": "14 tests passed, including the six initial articles and focus moving to the seventh."}]
+      }
     },
     {
       "id": "r-7d8830f1-c3f4-4090-89e1-131e04be1911",
