@@ -1057,13 +1057,21 @@ body.light .about .experience-timeline {
 }
 
 .about .cert-verify-link {
-  align-items: center;
-  min-height: 44px;
-  padding: 4px;
+  position: relative;
+  padding-inline: 4px;
   border-radius: 6px;
   color: var(--main-primary-color);
   font-size: 13px;
   line-height: 1.5;
+
+  // Extend the hit area without changing the issuer line's baseline.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+    min-block-size: 44px;
+  }
+
   &:focus-visible { background: var(--control-background); }
 }
 
