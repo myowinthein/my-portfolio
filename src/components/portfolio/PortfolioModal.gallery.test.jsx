@@ -120,6 +120,21 @@ describe('project gallery interactions', () => {
     expect(play).not.toHaveBeenCalled();
   });
 
+  it('retries the active video 600 ms after its initial playback request is rejected', () => {
+    vi.useFakeTimers();
+    const media = Object.assign(new EventTarget(), { matches: false });
+    vi.stubGlobal('matchMedia', vi.fn(() => media));
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValueOnce(new Error('Playback unavailable'));
+    render(<PortfolioModal modalProject={project} setGetModal={vi.fn()} />);
+    const active = document.querySelector('video');
+    expect(play.mock.contexts).toEqual([active]);
+
+    act(() => vi.advanceTimersByTime(599));
+    expect(play).toHaveBeenCalledOnce();
+    act(() => vi.advanceTimersByTime(1));
+    expect(play.mock.contexts).toEqual([active, active]);
+  });
+
   it('pauses playback and cancels its pending retry when reduced motion is enabled live', () => {
     vi.useFakeTimers();
     const media = Object.assign(new EventTarget(), { matches: false });

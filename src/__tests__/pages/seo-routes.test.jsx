@@ -7,6 +7,7 @@ import { getStaticPaths as projectPaths, getStaticProps as projectProps } from '
 import HomeDark from '../../pages/home-dark';
 import { sections } from '../../config/sections';
 import { projectEntries } from '../../components/portfolio/projectEntries';
+import { projectSlugs } from '../../components/portfolio/projectSlugs';
 import { middleware } from '../../middleware';
 import * as sectionComponents from '../../components/sections';
 
@@ -40,8 +41,10 @@ describe('indexable portfolio routes', () => {
     if (section === 'work') projectEntries.forEach(entry => expect(output).toContain(`href="/work/${entry.slug}"`));
   });
 
-  it('renders project details from every category in the initial HTML and generates every project URL', () => {
-    expect(projectPaths().paths).toHaveLength(projectEntries.length);
+  it('generates every registered project URL and renders the case study in the initial HTML', () => {
+    const { paths, fallback } = projectPaths();
+    expect(paths.map(path => path.params.project).sort()).toEqual(Object.values(projectSlugs).sort());
+    expect(fallback).toBe(false);
     expect(projectProps({ params: { project: 'unknown' } })).toEqual({ notFound: true });
     const entry = projectEntries.at(-1);
     const { props } = projectProps({ params: { project: entry.slug } });

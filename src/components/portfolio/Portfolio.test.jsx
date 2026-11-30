@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useRouter } from 'next/router';
 import Portfolio from './Portfolio';
 import { projectEntries } from './projectEntries';
 import { projectSlugs } from './projectSlugs';
@@ -106,6 +107,26 @@ describe('Portfolio', () => {
     expect(router.back).not.toHaveBeenCalled();
     expect(within(screen.getByRole('tabpanel', { name: 'Side Projects & Hackathons' }))
       .getByRole('link', { name: 'Job Buddy', exact: true })).toHaveFocus();
+  });
+
+  it('closes a directly linked project and focuses its card on Work', async () => {
+    function WorkPage() {
+      const { query } = useRouter();
+      return <Portfolio initialProject={query.project} />;
+    }
+
+    const user = userEvent.setup();
+    const { router } = renderWithRouter(<WorkPage />, '/work/job-buddy');
+    expect(screen.getByRole('dialog', { name: 'Job Buddy' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(router.replace).toHaveBeenCalledExactlyOnceWith('/work', undefined, { scroll: false });
+    expect(router.asPath).toBe('/work');
+    expect(router.back).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Side Projects & Hackathons' })).toHaveAttribute('aria-selected', 'true');
+    const panel = screen.getByRole('tabpanel', { name: 'Side Projects & Hackathons' });
+    expect(within(panel).getByRole('link', { name: 'Job Buddy', exact: true })).toHaveFocus();
   });
 
   it('restores a project through Back and Forward', async () => {
