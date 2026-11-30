@@ -15,7 +15,12 @@
         "evidence": ["refreshFeed writes cacheExpiresAt and cachedFeed.expiresAt. The handler uses the former for headers while the client consumes the latter to schedule refresh."],
         "invariant": "Preserve refresh coalescing, retry time, cache and stale boundaries, response bodies and headers. Read the current expiry after the shared refresh settles."
       },
-      "state": "open", "depends_on": []
+      "state": "resolved", "depends_on": [],
+      "closure": {
+        "origin": "native", "kind": "fixed", "commit": "4413cfda289a25455ea58cdcc2e520306ae415b8", "date": "2026-11-30", "method": "runtime",
+        "evidence": ["One expiry travels with the cached feed and drives freshness before and after the coalesced request."],
+        "checks": [{"command": "npm test -- src/__tests__/pages/api/writing.test.jsx src/hooks/AllBlogData.test.jsx", "scope": "Writing API and feed hook", "outcome": "37 tests passed, covering freshness, stale fallback, retry cooldown and concurrent refresh."}]
+      }
     },
     {
       "id": "r-ccb5fe95-bbc4-40e7-a75a-2e3e53dff363",
