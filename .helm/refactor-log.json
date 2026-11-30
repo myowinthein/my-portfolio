@@ -72,7 +72,12 @@
         "evidence": ["Contact sets invalidField and fieldError on validation failure, clears both after valid input, and clears both when the affected field changes."],
         "invariant": "Preserve field iteration order, native validity, descriptions, alert, character count and focus."
       },
-      "state": "open", "depends_on": []
+      "state": "resolved", "depends_on": [],
+      "closure": {
+        "origin": "native", "kind": "fixed", "commit": "4c81176442f8a040737a6dbefc47c1607f05b3b1", "date": "2026-11-30", "method": "runtime",
+        "evidence": ["A single Contact state value holds the current error field and message; the existing view derives both from it."],
+        "checks": [{"command": "npm test -- src/components/Contact.test.jsx", "scope": "Contact validation, focus, feedback and mocked submission", "outcome": "29 tests passed, covering invalid-field focus, length feedback, descriptions and recovery on edit."}]
+      }
     },
     {
       "id": "r-1ef3790d-747c-41db-92af-7fef674c9e3e",
