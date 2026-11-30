@@ -4,33 +4,12 @@ import userEvent from '@testing-library/user-event';
 import Experience from './Experience';
 
 describe('Experience', () => {
-  it('shows only the first 3 companies by default', () => {
-    render(<Experience />);
-    expect(screen.getByRole('heading', { name: 'StudyMe (Australia)', exact: true })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Snappymob (Malaysia)', exact: true })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Nexlabs', exact: true })).toBeInTheDocument();
-    expect(screen.queryByText(/Global Wave Technology/)).not.toBeInTheDocument();
-    expect(screen.getByText('Show earlier experience')).toBeInTheDocument();
-  });
-
   it('renders every position held at a multi-position company', () => {
     render(<Experience />);
     expect(screen.getByText('Head of Engineering (FastForward, an e-commerce initiative)')).toBeInTheDocument();
     expect(screen.getByText('Frontend & CMS Team Lead')).toBeInTheDocument();
     expect(screen.getByText('Senior Full Stack Developer')).toBeInTheDocument();
     expect(screen.getByText('Senior PHP Developer')).toBeInTheDocument();
-  });
-
-  it('collapses back to 3 companies after toggling twice', async () => {
-    const user = userEvent.setup();
-    render(<Experience />);
-
-    await user.click(screen.getByText('Show earlier experience'));
-    expect(screen.getByText(/Global Wave Technology/)).toBeInTheDocument();
-    await user.click(screen.getByText('Show less experience'));
-
-    expect(screen.queryByText(/Global Wave Technology/)).not.toBeInTheDocument();
-    expect(screen.getByText('Show earlier experience')).toBeInTheDocument();
   });
 
   it('expands each company independently and keeps its authored details', async () => {
@@ -59,15 +38,28 @@ describe('Experience', () => {
     ) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('announces company expansion and identifies its controlled list', async () => {
+  it('expands and collapses the earlier companies with an accessible toggle', async () => {
     const user = userEvent.setup();
     render(<Experience />);
     const button = screen.getByRole('button', { name: 'Show earlier experience' });
     const list = document.getElementById(button.getAttribute('aria-controls'));
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(list.children).toHaveLength(3);
+    expect(within(list).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
+      'StudyMe (Australia)', 'Snappymob (Malaysia)', 'Nexlabs',
+    ]);
+    expect(within(list).queryByText(/Global Wave Technology/)).not.toBeInTheDocument();
+
     await user.click(button);
+    expect(button).toHaveAccessibleName('Show less experience');
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(list.children).toHaveLength(4);
+    expect(within(list).getByText(/Global Wave Technology/)).toBeInTheDocument();
+
+    await user.click(button);
+    expect(button).toHaveAccessibleName('Show earlier experience');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(list.children).toHaveLength(3);
+    expect(within(list).queryByText(/Global Wave Technology/)).not.toBeInTheDocument();
   });
 });
