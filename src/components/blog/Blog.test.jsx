@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import useData from '../../hooks/useData';
 import Blog from './Blog';
@@ -199,7 +199,9 @@ describe('Blog', () => {
     });
     render(<Blog />);
 
-    expect(document.querySelector('img[src*="medium.com/_/stat"]')).toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'My Post' });
+    expect(within(dialog).getByText('Hello')).toBeInTheDocument();
+    expect(dialog.querySelector('img[src*="medium.com/_/stat"]')).toBeNull();
   });
 
   it('strips a Medium tracking-pixel image when switching to a new post while already open', () => {
@@ -220,7 +222,9 @@ describe('Blog', () => {
     });
     rerender(<Blog />);
 
-    expect(document.querySelector('img[src*="medium.com/_/stat"]')).toBeNull();
+    const dialog = screen.getByRole('dialog', { name: 'Second Post' });
+    expect(within(dialog).getByText('Second')).toBeInTheDocument();
+    expect(dialog.querySelector('img[src*="medium.com/_/stat"]')).toBeNull();
   });
 
   it('sanitizes the open post description before rendering it', () => {
@@ -252,8 +256,12 @@ describe('Blog', () => {
     expect(guide).toHaveAttribute('href', 'https://medium.com/guide');
     expect(guide).not.toHaveAttribute('target');
     expect(guide.querySelector('.article-external-icon')).toHaveAttribute('aria-hidden', 'true');
-    expect(screen.getByRole('link', { name: 'this section' }).querySelector('i')).toBeNull();
-    expect(screen.getByRole('link', { name: 'email the writer' }).querySelector('i')).toBeNull();
+    const section = screen.getByRole('link', { name: 'this section' });
+    expect(section).toHaveAttribute('href', '#part');
+    expect(section.querySelector('.article-external-icon')).toBeNull();
+    const email = screen.getByRole('link', { name: 'email the writer' });
+    expect(email).toHaveAttribute('href', 'mailto:writer@example.com');
+    expect(email.querySelector('.article-external-icon')).toBeNull();
   });
 
 });

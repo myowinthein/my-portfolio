@@ -96,18 +96,7 @@ describe('/api/writing', () => {
     });
   });
 
-  it('reuses the feed for six hours, then refreshes it', async () => {
-    await handler({ method: 'GET' }, response());
-    now += SIX_HOURS_MS - 1;
-    await handler({ method: 'GET' }, response());
-    expect(fetch).toHaveBeenCalledTimes(1);
-
-    now += 1;
-    await handler({ method: 'GET' }, response());
-    expect(fetch).toHaveBeenCalledTimes(2);
-  });
-
-  it('gives the CDN only the remaining freshness of a cached feed', async () => {
+  it('caches the feed for six hours and gives the CDN only the remaining freshness', async () => {
     const first = response();
     await handler({ method: 'GET' }, first);
     const expiresAt = now + SIX_HOURS_MS;
@@ -125,6 +114,7 @@ describe('/api/writing', () => {
     now += 999;
     const fractionalSecond = response();
     await handler({ method: 'GET' }, fractionalSecond);
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(fractionalSecond.setHeader).toHaveBeenLastCalledWith(
       'Cache-Control', expect.stringContaining('s-maxage=0,'),
     );

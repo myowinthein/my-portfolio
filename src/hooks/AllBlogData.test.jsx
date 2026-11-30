@@ -174,8 +174,9 @@ describe('useAllBlogData', () => {
     fetch.mockRejectedValueOnce(abortError);
 
     const { result } = renderHook(() => useAllBlogData());
-    await waitFor(() => expect(result.current.blogsData).toEqual([]));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+    expect(result.current.blogsData).toEqual([]);
     expect(result.current.hasError).toBe(false);
   });
 
@@ -240,6 +241,10 @@ describe('useAllBlogData', () => {
   it('handleBlogsData selects the matching post and opens the modal', async () => {
     fetch.mockResolvedValueOnce(jsonResponse({
       items: [{
+        guid: 'post-4',
+        title: 'First article',
+        description: 'First article excerpt',
+      }, {
         guid: 'post-5',
         title: 'Selectable',
         author: 'Martin',
@@ -256,7 +261,7 @@ describe('useAllBlogData', () => {
     act(() => result.current.handleBlogsData('post-5'));
 
     expect(result.current.isOpen).toBe(true);
-    expect(result.current.singleData.title).toBe('Selectable');
+    expect(result.current.singleData).toMatchObject({ id: 'post-5', title: 'Selectable' });
   });
 });
 
