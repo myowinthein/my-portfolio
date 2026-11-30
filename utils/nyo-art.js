@@ -87,7 +87,7 @@ export function drawFrame(element, cell, x, feet, { flip = 1, opacity = 1, url, 
     last[property] = value;
   }
   painted.set(element, last);
-  // Scene fades also own opacity; don't cache over a hide/show boundary.
+  // Offscreen handling can hide the sprite between draws.
   if (element.style.opacity !== String(opacity)) element.style.opacity = String(opacity);
   return poseBounds(cell, x, feet, flip);
 }

@@ -45,16 +45,20 @@ function loadSprite({ warm = true } = {}) {
   if (warm) act(() => { for (const name of ['extra', 'actions', 'special']) loaders[0].request(name); });
 }
 
-function setSection(root, className) {
+function setSection(root, className, platformTop = 340) {
   root.innerHTML = `<section class="${className}"><div class="title-section"><h1>Page title</h1><span class="title-bg" aria-hidden="true">BACKGROUND</span></div><div data-nyo-platform=""></div></section>`;
   for (const [element, left, top, width, height] of [
     [root.querySelector('h1'), 100, 120, 700, 60],
     [root.querySelector('.title-bg'), 80, 100, 800, 100],
-    [root.querySelector('[data-nyo-platform]'), 200, 340, 450, 25],
+    [root.querySelector('[data-nyo-platform]'), 200, platformTop, 450, 25],
   ]) {
     element.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height });
     element.getClientRects = () => [element.getBoundingClientRect()];
   }
+}
+
+function spriteCenter(sprite) {
+  return Number(sprite.style.transform.match(/translate3d\(([-.\d]+)px/)[1]) + parseFloat(sprite.style.transformOrigin);
 }
 
 describe("Nyo always-on visibility", () => {
@@ -226,11 +230,14 @@ describe("Nyo always-on visibility", () => {
     for (const [sceneKey, className] of [[2, 'about'], [3, 'blog'], [4, 'contact']]) {
       const before = Number(sprite.dataset.energy);
       setSection(root, className); view.rerender(<Nyo sceneKey={sceneKey} />);
-      for (let frame = 0; frame < 220; frame++) act(() => { pendingFrame(now + frame * 16); });
-      now += 3520;
+      const positions = [];
+      for (let frame = 0; frame < 300; frame++) {
+        act(() => { pendingFrame(now + frame * 16); });
+        positions.push(spriteCenter(sprite));
+      }
+      now += 4800;
       expect(sprite.dataset.surface).not.toBe('perch');
-      expect(sprite.dataset.animation).toBe('walk');
-      expect(Number(sprite.dataset.feet)).toBe(340);
+      expect(Math.max(...positions) - Math.min(...positions)).toBeGreaterThan(20);
       expect(Number(sprite.dataset.energy)).toBeLessThan(before + 1);
     }
   });
@@ -323,19 +330,72 @@ describe("Nyo always-on visibility", () => {
     expect(images).toHaveLength(1);
   });
 
-  it("fades between sections without restarting its controller", () => {
-    const view = render(<Nyo sceneKey={0} />);
+  it("stays visible on level support and lands in the same column if the next ledge is lower", () => {
+    vi.spyOn(Math, 'random').mockReturnValue(.9);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    const root = document.createElement('main'); root.className = 'tab-panel_list';
+    setSection(root, 'portfolio'); document.body.append(root);
+    const view = render(<Nyo sceneKey={1} />);
     loadSprite();
-    act(() => { pendingFrame(performance.now()); });
+    const now = performance.now();
+    for (let frame = 0; frame <= 32; frame++) act(() => { pendingFrame(now + frame * 16); });
     const sprite = document.querySelector(".nyo-sprite");
-    const position = sprite.style.transform;
-    view.rerender(<Nyo sceneKey={1} />);
-    expect(sprite).toHaveStyle({ opacity: "1", transform: position });
+    const x = spriteCenter(sprite);
+    expect(Number(sprite.dataset.feet)).toBe(340);
+
+    setSection(root, 'about');
+    view.rerender(<Nyo sceneKey={2} />);
+    act(() => { pendingFrame(now + 528); });
+    expect(document.querySelector(".nyo-sprite")).toBe(sprite);
+    expect(sprite.style.opacity).toBe("1");
+    expect(sprite.dataset.grounded).toBe("true");
+    expect(spriteCenter(sprite)).toBeCloseTo(x, 2);
+    expect(Number(sprite.dataset.feet)).toBe(340);
     expect(cancelAnimationFrame).not.toHaveBeenCalled();
-    act(() => { pendingFrame(performance.now() + 16); });
-    expect(sprite).toHaveStyle({ opacity: "0" });
-    act(() => { pendingFrame(performance.now() + 220); });
-    expect(sprite).toHaveStyle({ opacity: "1" });
+
+    setSection(root, 'blog', 500);
+    view.rerender(<Nyo sceneKey={3} />);
+    act(() => { pendingFrame(now + 544); });
+    expect(sprite.dataset.animation).toBe("fall");
+    expect(Number(sprite.dataset.feet)).toBeLessThan(500);
+    for (let frame = 35; frame <= 75; frame++) {
+      act(() => { pendingFrame(now + frame * 16); });
+      expect(sprite.style.opacity).toBe("1");
+    }
+    expect(sprite.dataset.grounded).toBe("true");
+    expect(spriteCenter(sprite)).toBeCloseTo(x, 2);
+    expect(Number(sprite.dataset.feet)).toBe(500);
+  });
+
+  it.each([false, true])("moves to the Home perch with reduced motion=%s", (reduced) => {
+    media.reduced = reduced;
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1000);
+    const root = document.createElement('main'); root.className = 'tab-panel_list';
+    setSection(root, 'portfolio'); document.body.append(root);
+    const view = render(<Nyo sceneKey={1} />);
+    loadSprite();
+    const now = performance.now();
+    act(() => { pendingFrame(now); });
+    const sprite = document.querySelector(".nyo-sprite");
+    const oldX = spriteCenter(sprite);
+    root.innerHTML = '<section class="home"><picture class="bg main-img-mobile"></picture></section>';
+    const portrait = root.querySelector('picture');
+    portrait.getBoundingClientRect = () => ({ left: 40, right: 440, top: 40, bottom: 540, width: 400, height: 500 });
+    portrait.getClientRects = () => [portrait.getBoundingClientRect()];
+    const perchX = 440 - NYO_SIZE.width / 2 - 16;
+
+    view.rerender(<Nyo sceneKey={0} />);
+    act(() => { pendingFrame(now + 16); });
+    expect(sprite.style.opacity).toBe("1");
+    expect(spriteCenter(sprite)).toBeCloseTo(reduced ? perchX : oldX, 1);
+    if (!reduced) {
+      act(() => { pendingFrame(now + 516); });
+      expect(spriteCenter(sprite)).toBeGreaterThan(oldX);
+      expect(spriteCenter(sprite)).toBeLessThan(perchX);
+      for (let frame = 1; frame <= 42; frame++) act(() => { pendingFrame(now + 516 + frame * 16); });
+      expect(spriteCenter(sprite)).toBeCloseTo(perchX, 1);
+    }
+    expect(Number(sprite.dataset.feet)).toBe(540);
   });
 
   it("preserves spent energy through section changes instead of creating a fresh pet", () => {
@@ -858,7 +918,8 @@ describe("Nyo desktop carrying", () => {
     view.rerender(<Nyo sceneKey={1} />);
     act(() => { pendingFrame(now + 80); });
     expect(document.documentElement).not.toHaveClass("has-nyo-drag");
-    expect(sprite.style.opacity).toBe("0");
+    expect(sprite.dataset.animation).not.toBe("carried");
+    expect(sprite.style.opacity).toBe("1");
   });
 
   it("waits for the carried image to decode before changing the pose", async () => {

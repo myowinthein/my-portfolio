@@ -141,6 +141,30 @@ export function relocatePet(pet, world, viewport) {
   }
   return pet;
 }
+
+export function continuePetInScene(pet, world, viewport, position) {
+  const floor = world.platforms.find(surface => surface.id === "floor");
+  const bottom = floor?.top ?? viewport.bottom - 12;
+  const top = Math.min((world.ceiling ?? viewport.top) + NYO_HEIGHT, bottom);
+  pet.x = clamp(position.x, world.xBounds?.left ?? 30, world.xBounds?.right ?? world.width - 100);
+  pet.y = clamp(position.y, top, bottom);
+  const support = world.platforms.find(surface =>
+    surface.top >= top && Math.abs(surface.top - pet.y) <= 12 && hasFooting(pet, surface));
+
+  Object.assign(pet, {
+    ground: support?.id ?? null, wall: null, ignoreWall: null, previous: null, previousUntil: 0,
+    target: null, intent: null, jumpGoal: null, jumpPoint: null, climbGoal: null, climbDecision: null,
+    arrivalKind: null, celebrateLanding: false, poseOverride: null, vx: 0, vy: 0,
+    airTime: 0, fallStartY: pet.y, parachute: false, parachuteTried: false,
+  });
+  if (support) {
+    pet.y = support.top;
+    pet.wait = 0.8;
+    enter(pet, "idle");
+  } else {
+    enter(pet, "fall");
+  }
+}
 function arrive(pet) {
   pet.lookDirection = pet.intent?.x >= pet.x ? 1 : -1;
   pet.intent = null; pet.target = null; pet.vx = 0; pet.wait = NYO_RULES.investigateSeconds;

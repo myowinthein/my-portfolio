@@ -1,16 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { createPet, gazeCell, NYO_HEIGHT, NYO_WIDTH, petCell, petMemory, poseIsMoving, relocatePet, sleepBlend, stepPet, stepRestingPet } from "../../../utils/nyo";
+import { continuePetInScene, createPet, gazeCell, NYO_HEIGHT, NYO_WIDTH, petCell, petMemory, poseIsMoving, relocatePet, sleepBlend, stepPet, stepRestingPet } from "../../../utils/nyo";
 import { createWorldReader } from "./world";
 import { petReaction, requestInterest, requestPawReach, startleFromTheme } from "../../../utils/nyo-behavior";
 import { carryGrip, drawFrame, frameMetrics, parachuteHands, poseBounds } from "../../../utils/nyo-art";
 import { NYO_SIZE } from "../../../utils/nyo-config";
-import { nyoEmote } from "../../../utils/nyo-emotes";
+import { clearNyoEmote, nyoEmote } from "../../../utils/nyo-emotes";
 import { CONTROL, dropSurface, readControlRects, safePetHitbox, selectedRange, selectionSurface } from "./interactions";
 import { createNyoAssetLoader, nyoMediaPreferences } from "./assets";
 
 const RESTING_MODES = ["idle", "wait", "wave", "proud", "sad", "sit", "sleepy", "sleep", "stretch", "pet", "reach", "investigate", "ledge"];
+const RESTFUL_POSES = ["sleep", "sleepy", "stretch", "sit"];
 const PAGE_RISE_ANIMATION = "page-rise";
+const MIN_PERCH_TRANSFER_SECONDS = 0.3;
+const MAX_PERCH_TRANSFER_SECONDS = 0.65;
+const PERCH_TRANSFER_SPEED = 1000;
 export default function Nyo({ sceneKey, lost = false }) {
   const [loaded, setLoaded] = useState(null);
   const spriteRef = useRef(null);
@@ -61,7 +65,11 @@ export default function Nyo({ sceneKey, lost = false }) {
     let frameTimer = null;
     let disposed = false;
     let roaming = false;
-    let sceneTransitionUntil = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let wasVisible = false;
+    let perchTransfer = null;
+    let restAfterSceneLanding = null;
     const movingElements = new Set();
     let ridingSurface = null;
     let lastTime = null;
@@ -97,7 +105,10 @@ export default function Nyo({ sceneKey, lost = false }) {
       else frameId = requestAnimationFrame(tick);
     };
     const measure = () => { dirty = true; controlsDirty = true; schedule(); };
-    const reset = () => { finishPickup(true); userPlaced = false; dropTarget = null; restUntil = 0; relocate = Boolean(pet); measure(); };
+    const reset = () => {
+      finishPickup(true); userPlaced = false; dropTarget = null; restUntil = 0;
+      perchTransfer = null; relocate = Boolean(pet); measure();
+    };
     const viewport = () => ({ top: window.scrollY, bottom: window.scrollY + window.innerHeight });
     const clearPickup = () => {
       const previous = pickup;
@@ -156,7 +167,9 @@ export default function Nyo({ sceneKey, lost = false }) {
       pet.x = pickup.x + window.scrollX;
       pet.y = pickup.y + window.scrollY + (m.sole - grip.y) * m.scale;
       pickup.swing *= Math.exp(-dt * 10);
-      drawFrame(sprite, cell, pickup.x, pet.y-window.scrollY, { url: carriedAssetRef.current, anchor: grip, rotation: reducedMotion.matches ? 0 : pickup.swing });
+      const y = pet.y - window.scrollY;
+      lastX = pickup.x; lastY = y; wasVisible = true;
+      drawFrame(sprite, cell, pickup.x, y, { url: carriedAssetRef.current, anchor: grip, rotation: reducedMotion.matches ? 0 : pickup.swing });
       sprite.dataset.animation = "carried"; sprite.dataset.art = "special";
       sprite.dataset.feet = pet.y.toFixed(2); sprite.dataset.standardScale = String(NYO_SIZE.scale);
       bubble.style.opacity = "0"; blendSprite.style.opacity = "0"; parachute.style.opacity = "0";
@@ -171,34 +184,28 @@ export default function Nyo({ sceneKey, lost = false }) {
       const dt = lastTime === null ? 0 : Math.max(0, Math.min((now - lastTime) / 1000, 0.1));
       lastTime = now;
       const quiet = dragging || now < readingUntil || Boolean(document.activeElement?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
-      if (dirty) currentDialog = [...document.querySelectorAll('[role="dialog"], .custom-overlay')].find((element) => {
+      const sceneChanged = currentScene !== sceneRef.current;
+      if (dirty || sceneChanged) currentDialog = [...document.querySelectorAll('[role="dialog"], .custom-overlay')].find((element) => {
         const style = getComputedStyle(element);
         return element.getClientRects().length && style.display !== "none" && style.visibility !== "hidden";
       });
       const dialog = currentDialog;
       if (dialog && pickup) finishPickup(true);
-      if (currentScene !== sceneRef.current) {
-        finishPickup(true);
+      if (sceneChanged) {
+        if (clearPickup()) suppressClick = true;
         userPlaced = false; dropTarget = null; restUntil = 0;
         ridingSurface = null;
+        perchTransfer = null;
         if (pet) sceneMemory.set(currentScene, { visited: pet.visited, failed: pet.failed });
         currentScene = sceneRef.current;
-        if (pet) Object.assign(pet, sceneMemory.get(currentScene) ?? { visited: [], failed: [] });
-        relocate = Boolean(pet);
         dirty = true;
-        // Fade at the old position before settling into the next section.
-        sceneTransitionUntil = reducedMotion.matches ? 0 : now + 180;
+        window.clearTimeout(selectionTimer);
         selection = null;
-        if (pet) { pet.target = null; pet.intent = null; }
-      }
-      if (now < sceneTransitionUntil) {
-        sprite.style.opacity = "0";
-        bubble.style.opacity = "0"; blendSprite.style.opacity = "0"; parachute.style.opacity = "0";
-        hitbox.style.pointerEvents = "none";
-        hitbox.tabIndex = -1;
-        for (const layer of [sprite, blendSprite, parachute, bubble, hitbox]) layer.style.zIndex = dialog ? "98" : "";
-        schedule(16);
-        return;
+        if (pet) {
+          Object.assign(pet, sceneMemory.get(currentScene) ?? { visited: [], failed: [] });
+          pet.target = null; pet.intent = null; pet.poseOverride = null; pet.parachute = false;
+          clearNyoEmote(pet);
+        }
       }
       if (pickup?.moved && carriedAssetRef.current && !pickup.active) {
         pickup.active = true;
@@ -250,6 +257,28 @@ export default function Nyo({ sceneKey, lost = false }) {
         if (wall) Object.assign(wall, { left: motion.left, right: motion.right, top: motion.top, bottom: motion.bottom });
       }
       roaming = desktop.matches && !reducedMotion.matches && !world.homePortrait?.mobile && !world.headingPerch;
+      if (sceneChanged) {
+        const rest = restAfterSceneLanding ?? (RESTFUL_POSES.includes(pet.mode)
+          ? { mode: pet.mode, time: pet.time, wait: pet.wait }
+          : null);
+        restAfterSceneLanding = null;
+        if (roaming) {
+          if (wasVisible) {
+            // The router can change the document scroll position during navigation.
+            continuePetInScene(pet, world, viewport(), {
+              x: lastX + window.scrollX,
+              y: lastY + window.scrollY,
+            });
+          } else {
+            relocatePet(pet, world, viewport());
+          }
+          if (pet.ground) Object.assign(pet, rest);
+          else restAfterSceneLanding = rest;
+        } else {
+          Object.assign(pet, rest);
+          if (wasVisible && !reducedMotion.matches) perchTransfer = { x: lastX, y: lastY, elapsed: 0, duration: null };
+        }
+      }
       // Only geometry is retained; selected text is never read or transmitted.
       world.platforms = world.platforms.filter((p) => p.id !== "selection");
       const selected = selectionSurface(selection, pet);
@@ -294,6 +323,10 @@ export default function Nyo({ sceneKey, lost = false }) {
         if (outside) {
           relocatePet(pet, world, view);
         }
+        if (restAfterSceneLanding && pet.ground) {
+          Object.assign(pet, restAfterSceneLanding);
+          restAfterSceneLanding = null;
+        }
         cell = resolvedCell(pet);
         if (lost && ["idle", "proud"].includes(pet.mode)) cell = resolvedCell({ ...pet, mode: "wait" });
         if (!reducedMotion.matches && ["idle", "sit", "wait"].includes(pet.mode) && !(pet.poseOverride && pet.poseUntil > pet.clock) && pointer && now < lookUntil && !quiet) {
@@ -304,7 +337,7 @@ export default function Nyo({ sceneKey, lost = false }) {
         x = pet.x - window.scrollX; y = pet.y - window.scrollY;
       } else {
         if (pet.ground !== "perch") {
-          const restful = ["sleep", "sleepy", "stretch", "sit"].includes(pet.mode);
+          const restful = RESTFUL_POSES.includes(pet.mode);
           Object.assign(pet, { ground: "perch", wall: null, target: null, intent: null, vx: 0, vy: 0 });
           if (!restful) Object.assign(pet, { mode: "idle", time: 0 });
         }
@@ -320,6 +353,17 @@ export default function Nyo({ sceneKey, lost = false }) {
           x = world.headingPerch.left - window.scrollX + NYO_WIDTH / 2;
           y = world.headingPerch.top - window.scrollY;
         }
+        if (perchTransfer) {
+          perchTransfer.duration ??= Math.max(MIN_PERCH_TRANSFER_SECONDS, Math.min(MAX_PERCH_TRANSFER_SECONDS,
+            Math.hypot(x - perchTransfer.x, y - perchTransfer.y) / PERCH_TRANSFER_SPEED));
+          // Keep the move visible even if preparing the route delays a frame.
+          if (!sceneChanged) perchTransfer.elapsed += Math.min(dt, 1 / 30);
+          const progress = Math.min(1, perchTransfer.elapsed / perchTransfer.duration);
+          const eased = progress * progress * (3 - 2 * progress);
+          x = perchTransfer.x + (x - perchTransfer.x) * eased;
+          y = perchTransfer.y + (y - perchTransfer.y) * eased;
+          if (progress === 1) perchTransfer = null;
+        }
         pet.x = x + window.scrollX; pet.y = y + window.scrollY;
       }
       const flip = (["climb", "hang", "ledge", "run"].includes(pet.mode) ? pet.direction :
@@ -333,6 +377,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       const displayArtScale = frameMetrics(cell).scale;
 
       const visible = !(world.homePortrait || world.headingPerch) || (bounds.top + bounds.height > 0 && bounds.top < window.innerHeight);
+      lastX = x; lastY = y; wasVisible = visible;
       const hitLeft = bounds.left + bounds.width * 0.25;
       const hitTop = bounds.top + bounds.height * 0.2;
       const hitWidth = bounds.width * 0.5;
@@ -379,7 +424,10 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (reducedMotion.matches) {
         if (controlAnimations.size) schedule(16);
         else if (emoji || pet.poseUntil > pet.clock) schedule(100);
-      } else if (visible || roaming) schedule(movingElements.size || controlAnimations.size || poseIsMoving(pet) ? 0 : !roaming || RESTING_MODES.includes(pet.mode) ? 1000 / 12 : 0);
+      } else if (visible || roaming || perchTransfer) {
+        const moving = perchTransfer || movingElements.size || controlAnimations.size || poseIsMoving(pet);
+        schedule(moving || (roaming && !RESTING_MODES.includes(pet.mode)) ? 0 : 1000 / 12);
+      }
     };
     wakeRef.current = schedule;
     reactRef.current = (event) => {
