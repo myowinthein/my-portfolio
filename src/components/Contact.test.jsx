@@ -310,15 +310,27 @@ describe('Contact', () => {
     expect(emailjs.send).toHaveBeenCalledTimes(1);
   });
 
-  it('recovers when loading or widget rendering fails', async () => {
-    installGrecaptcha();
-    window.grecaptcha.render.mockImplementation(() => { throw new Error('cannot render'); });
+  it.each(['script loading', 'widget rendering'])('recovers when reCAPTCHA %s fails', async (failure) => {
+    if (failure === 'widget rendering') {
+      installGrecaptcha();
+      window.grecaptcha.render.mockImplementation(() => { throw new Error('cannot render'); });
+    }
     render(<Contact />);
     fillForm();
-    act(() => { scriptCallbacks.onError(); });
+    if (failure === 'script loading') act(() => { scriptCallbacks.onError(); });
+
     await submit();
     expect(screen.getByRole('status')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
+    expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem('contact-retry-at')).toBeNull();
+
+    installGrecaptcha();
+    act(() => { scriptCallbacks.onReady(); });
+    await submit();
+    expect(emailjs.send).toHaveBeenCalledOnce();
+    expect(screen.getByRole('status')).toHaveTextContent('Message sent.');
   });
 
   it('ignores a token after leaving Contact and initializes again on return', async () => {
