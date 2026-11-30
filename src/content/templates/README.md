@@ -6,11 +6,22 @@ Personal portfolio of {{seoName}}, {{position}}.
 
 ## About this portfolio
 
-A selection of full-stack engineering work across education, e-commerce, insurance, and public services. The projects cover backend APIs, platform architecture, integrations, and cloud infrastructure.
+The portfolio presents full-stack engineering work in education, e-commerce, insurance, and public services, along with developer tools and hackathon projects. The case studies cover backend APIs, platform architecture, integrations, and cloud infrastructure.
 
 The site also includes my experience, technical skills, articles from Medium, and a way to get in touch.
 
 Built with Next.js, React, and SCSS, based on the Tunis template by ib-themes.
+
+## Run locally
+
+From the repository root, run the following with Node.js 24.15.0 or later in the 24.x series.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the local URL printed by Next.js. Run `npm test` for the test suite or `npm run build` for a production build.
 
 ## Updating shared details
 
@@ -30,6 +41,6 @@ This is my personal portfolio of full-stack engineering work. If something doesn
 
 ## License
 
-All rights reserved. No project-wide reuse license is provided. © {{fullName}}.
+All rights reserved. No project-wide reuse license is provided. © {{fullName}}. See the [Terms of Service]({{defaultSiteURL}}/legal/terms) for details.
 
-<!-- last-reviewed: 22df05f184fc0b73262e43e6b854e497dbdab5b3 -->
+<!-- last-reviewed: 860fdc8c1271e531d9c881765fe0251de3e4f67f -->
