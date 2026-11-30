@@ -683,8 +683,8 @@ function mousePointer(type, target, x, y, pointerType = "mouse") {
   fireEvent(target, event);
 }
 
-async function draggablePet() {
-  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+async function draggablePet(width = 1000) {
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(width);
   const view = render(<Nyo sceneKey={0} />);
   loadSprite();
   const carried = images.find((image) => image.src === NYO_SHEETS.special.url);
@@ -872,8 +872,17 @@ describe("Nyo desktop carrying", () => {
     mousePointer("pointermove", button, 300, 250);
     act(() => { pendingFrame(now + 16); });
     expect(document.querySelector(".nyo-sprite").dataset.animation).not.toBe("carried");
-    await act(async () => { images.find((image) => image.src === NYO_SHEETS.special.url).onload(); });
+
+    const carried = images.find(image => image.src === NYO_SHEETS.special.url);
+    const decode = Promise.withResolvers();
+    carried.decode = vi.fn(() => decode.promise);
+    await act(async () => { carried.onload(); });
+    expect(carried.decode).toHaveBeenCalledOnce();
     act(() => { pendingFrame(now + 32); });
+    expect(document.querySelector(".nyo-sprite").dataset.animation).not.toBe("carried");
+
+    await act(async () => { decode.resolve(); });
+    act(() => { pendingFrame(now + 48); });
     expect(document.querySelector(".nyo-sprite").dataset.animation).toBe("carried");
   });
 
@@ -896,11 +905,14 @@ describe("Nyo desktop carrying", () => {
     expect(sprite.dataset.surface).toBe("floor");
   });
 
-  it("leaves touch and mobile gestures outside desktop carrying", async () => {
-    media.desktop = false;
-    const { button, sprite, now } = await draggablePet();
-    mousePointer("pointerdown", button, 100, 150, "touch");
-    mousePointer("pointermove", button, 300, 250, "touch");
+  it.each([
+    { desktop: true, pointerType: "touch" },
+    { desktop: false, pointerType: "mouse" },
+  ])("does not carry with $pointerType input when desktop=$desktop", async ({ desktop, pointerType }) => {
+    media.desktop = desktop;
+    const { button, sprite, now } = await draggablePet(desktop ? 1000 : 600);
+    mousePointer("pointerdown", button, 100, 150, pointerType);
+    mousePointer("pointermove", button, 300, 250, pointerType);
     act(() => { pendingFrame(now + 16); });
     expect(button.setPointerCapture).not.toHaveBeenCalled();
     expect(sprite.dataset.animation).not.toBe("carried");

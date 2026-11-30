@@ -222,10 +222,11 @@ describe("Nyo rendered surfaces", () => {
   it("makes secondary headings, list text, and spans walkable while ignoring controls", () => {
     const root = setup();
     const heading = surface(root, "h5", {}, rect(100, 200, 180, 20)); heading.textContent = "Technical Lead";
-    const item = surface(root, "li", {}, rect(320, 260, 180, 20)); item.textContent = "System architecture";
+    const item = surface(root, "li", {}, rect(320, 260, 180, 50)); item.textContent = "System architecture";
     const label = surface(root, "span", {}, rect(540, 320, 160, 20)); label.textContent = "Remote work";
-    const link = surface(root, "a", { href: "/resume" }, rect(100, 380, 180, 20));
-    const linkedText = document.createElement("span"); linkedText.textContent = "View resume"; link.appendChild(linkedText);
+    const linkBounds = rect(320, 285, 150, 20);
+    const link = surface(item, "a", { href: "/resume" }, linkBounds);
+    const linkedText = surface(link, "span", {}, linkBounds); linkedText.textContent = "View resume";
     let selected;
     vi.spyOn(document, "createRange").mockImplementation(() => ({
       selectNodeContents: (node) => { selected = node; },
