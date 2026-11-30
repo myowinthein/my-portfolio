@@ -12,8 +12,18 @@
       "reason": "The existing blanket exclusion of the public address contradicts the approved Cookie Policy and can fail on correct generated output.",
       "action": "improve",
       "layer": "integration",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["utils/site-content.test.js::keeps public and legal email settings independent"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["utils/site-content.test.js::keeps public and legal email settings independent"],
+        "method": "runtime",
+        "outcome": "All three policy contact sections retained the legal address and the Cookie Policy inquiry link used the public address.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Generated policy content in Vitest jsdom"
+      }
     },
     {
       "id": "g-1e9dfc64-4420-4e29-9090-1986d6ea65df",
@@ -24,8 +34,18 @@
       "reason": "UTC midnight fixtures can still be in the prior local year on a runner west of UTC.",
       "action": "improve",
       "layer": "unit",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["utils/experience.test.js::defaults gap years to zero", "utils/experience.test.js::bumps by one when the year rolls over"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["utils/experience.test.js::defaults gap years to zero", "utils/experience.test.js::bumps by one when the year rolls over"],
+        "method": "runtime",
+        "outcome": "Both cases failed with UTC-midnight fixtures in Los Angeles and passed with local calendar fixtures.",
+        "commit": "5db2315c24f3f30c4f20fda8db08c693a5987682",
+        "command": "TZ=America/Los_Angeles npm test -- utils/experience.test.js",
+        "scope": "Both calendar unit cases in the America/Los_Angeles timezone"
+      }
     },
     {
       "id": "g-4203849b-84a5-46aa-ad54-f10e3f0ab3d2",
@@ -36,8 +56,18 @@
       "reason": "Triggering both failures in one test lets one working handler mask a broken handler.",
       "action": "improve",
       "layer": "integration",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/Contact.test.jsx::recovers when reCAPTCHA script loading fails", "src/components/Contact.test.jsx::recovers when reCAPTCHA widget rendering fails"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/Contact.test.jsx::recovers when reCAPTCHA script loading fails", "src/components/Contact.test.jsx::recovers when reCAPTCHA widget rendering fails"],
+        "method": "runtime",
+        "outcome": "Both independent failures retained the draft, avoided sending and cooldown, and recovered to one successful mocked send.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Contact integration with mocked Script, reCAPTCHA and EmailJS"
+      }
     },
     {
       "id": "g-47dfbd2a-7fde-4128-a931-cb206468f41a",
@@ -48,8 +78,18 @@
       "reason": "The existing wait can succeed before the rejection is handled because the initial article array is empty.",
       "action": "improve",
       "layer": "component",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/hooks/AllBlogData.test.jsx::does not record an error when the fetch is aborted"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/hooks/AllBlogData.test.jsx::does not record an error when the fetch is aborted"],
+        "method": "runtime",
+        "outcome": "The rejected fetch settled loading and left the error state clear and the article list empty.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Writing hook with a mocked AbortError"
+      }
     },
     {
       "id": "g-654bbae1-f90d-4183-8ec5-cacbc4419bce",
@@ -60,8 +100,18 @@
       "reason": "The current single-article fixture cannot distinguish matching the requested ID from always selecting the first article.",
       "action": "improve",
       "layer": "component",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/hooks/AllBlogData.test.jsx::handleBlogsData selects the matching post and opens the modal"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/hooks/AllBlogData.test.jsx::handleBlogsData selects the matching post and opens the modal"],
+        "method": "runtime",
+        "outcome": "Selecting the second article by ID opened the matching article.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Writing hook with a synthetic two-article feed"
+      }
     },
     {
       "id": "g-66051600-bfba-4a26-8eff-7b745c3f3e21",
@@ -72,8 +122,18 @@
       "reason": "The current test queries an i element even though the decorator inserts an SVG.",
       "action": "improve",
       "layer": "component",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/blog/Blog.test.jsx::keeps feed references in the current tab and resolves them against the source article"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/blog/Blog.test.jsx::keeps feed references in the current tab and resolves them against the source article"],
+        "method": "runtime",
+        "outcome": "Fragment and email destinations were preserved without the SVG marker, while the external guide was decorated.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Writing modal with synthetic article links"
+      }
     },
     {
       "id": "g-6bbe5c2d-3b6c-4a0a-a451-048267959b53",
@@ -84,8 +144,18 @@
       "reason": "Absence alone can pass when no article excerpt was rendered.",
       "action": "improve",
       "layer": "component",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/blog/Blog.test.jsx::strips a Medium tracking-pixel image from the open excerpt on first open", "src/components/blog/Blog.test.jsx::strips a Medium tracking-pixel image when switching to a new post while already open"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/blog/Blog.test.jsx::strips a Medium tracking-pixel image from the open excerpt on first open", "src/components/blog/Blog.test.jsx::strips a Medium tracking-pixel image when switching to a new post while already open"],
+        "method": "runtime",
+        "outcome": "The expected excerpt appeared without the tracking image on first open and after switching posts.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Writing modal DOM with synthetic tracking-image fixtures"
+      }
     },
     {
       "id": "g-7148b1af-0a37-4fc8-a3e7-782782c7b85c",
@@ -96,8 +166,18 @@
       "reason": "A route count can pass with a duplicate replacing a missing project URL.",
       "action": "improve",
       "layer": "integration",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/__tests__/pages/seo-routes.test.jsx::generates every registered project URL and renders the case study in the initial HTML"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/__tests__/pages/seo-routes.test.jsx::generates every registered project URL and renders the case study in the initial HTML"],
+        "method": "runtime",
+        "outcome": "Static project paths matched the registry exactly, fallback was disabled, and the case study still rendered in the initial HTML.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Next project static path and server markup tests without a production build"
+      }
     },
     {
       "id": "g-7e6bdcb4-18f4-4379-aa5a-ef7000f5a297",
@@ -108,8 +188,18 @@
       "reason": "The existing fixture disables both conditions at once, so losing either guard can pass.",
       "action": "improve",
       "layer": "component",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/nyo/Nyo.test.jsx::does not carry with touch input when desktop=true", "src/components/nyo/Nyo.test.jsx::does not carry with mouse input when desktop=false"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/nyo/Nyo.test.jsx::does not carry with touch input when desktop=true", "src/components/nyo/Nyo.test.jsx::does not carry with mouse input when desktop=false"],
+        "method": "runtime",
+        "outcome": "Touch input and mouse input on a narrow layout independently left carrying, pointer capture and the drag cursor inactive.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Nyo component with simulated pointer events and media queries"
+      }
     },
     {
       "id": "g-86d835f7-441c-4a02-97c8-bb3327e0fe98",
@@ -120,8 +210,18 @@
       "reason": "The prior linked span has no measured rectangle, so the geometry exclusion can succeed independently of the control guard.",
       "action": "improve",
       "layer": "unit",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/nyo/world.test.jsx::makes secondary headings, list text, and spans walkable while ignoring controls"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/nyo/world.test.jsx::makes secondary headings, list text, and spans walkable while ignoring controls"],
+        "method": "runtime",
+        "outcome": "The three ordinary text surfaces remained walkable and the measured nested link was excluded.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Nyo world reader with synthetic rendered rectangles"
+      }
     },
     {
       "id": "g-9fad204d-5e16-43da-a01a-8670005c638a",
@@ -132,8 +232,18 @@
       "reason": "The existing mock has no decode method and only exercises onload, leaving the pending decode transition untested.",
       "action": "improve",
       "layer": "integration",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/nyo/Nyo.test.jsx::waits for the carried image to decode before changing the pose"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/nyo/Nyo.test.jsx::waits for the carried image to decode before changing the pose"],
+        "method": "runtime",
+        "outcome": "The pose stayed outside carrying after onload and entered carrying once the deferred decode resolved.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Nyo component and real asset loader with a mocked deferred image decode"
+      }
     },
     {
       "id": "g-bbc523d8-8d53-4508-9f8a-cb3d09e09b6f",
@@ -144,8 +254,18 @@
       "reason": "Existing cases cover grid visits and legacy query links, which use distinct close paths.",
       "action": "add",
       "layer": "integration",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/portfolio/Portfolio.test.jsx::closes a directly linked project and focuses its card on Work"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/portfolio/Portfolio.test.jsx::closes a directly linked project and focuses its card on Work"],
+        "method": "runtime",
+        "outcome": "Escape replaced the direct URL with Work, closed the dialog and focused the matching card in its category.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Work dialog with the existing test router and a direct Job Buddy path"
+      }
     },
     {
       "id": "g-c22f9caf-9847-44ab-b840-c7b00e50901e",
@@ -156,8 +276,18 @@
       "reason": "Tests for cancelling the retry can all pass if the retry is removed.",
       "action": "add",
       "layer": "component",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/portfolio/PortfolioModal.gallery.test.jsx::retries the active video 600 ms after its initial playback request is rejected"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/portfolio/PortfolioModal.gallery.test.jsx::retries the active video 600 ms after its initial playback request is rejected"],
+        "method": "runtime",
+        "outcome": "The mocked playback rejection triggered one retry on the same active video at 600 milliseconds.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Work gallery with fake time and mocked media playback"
+      }
     },
     {
       "id": "g-c6353d7b-3159-4b79-b3b1-076eeab4f9a2",
@@ -168,8 +298,18 @@
       "reason": "No existing test drives the control or catches keyboard focus loss when it disappears.",
       "action": "add",
       "layer": "component",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/BackToTop.test.jsx::returns keyboard focus to the current page while scrolling smooth", "src/components/BackToTop.test.jsx::returns keyboard focus to the current page while scrolling instant"],
+      "closure": {
+        "reason": "tested",
+        "refs": ["src/components/BackToTop.test.jsx::returns keyboard focus to the current page while scrolling smooth", "src/components/BackToTop.test.jsx::returns keyboard focus to the current page while scrolling instant"],
+        "method": "runtime",
+        "outcome": "Both motion preferences restored focus, issued the intended scroll request, and hid the control on returning to the top.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Back to Top keyboard integration in jsdom with simulated scrolling"
+      }
     },
     {
       "id": "g-c924fe83-3ba9-453f-b90c-bcdad984a7ee",
@@ -180,8 +320,18 @@
       "reason": "The CDN freshness case exercises the same timing path and can retain the remaining pre-expiry fetch-count assertion.",
       "action": "consolidate",
       "layer": "integration",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/__tests__/pages/api/writing.test.jsx::caches the feed for six hours and gives the CDN only the remaining freshness"],
+      "closure": {
+        "reason": "equivalent-protection",
+        "refs": ["src/__tests__/pages/api/writing.test.jsx::caches the feed for six hours and gives the CDN only the remaining freshness"],
+        "method": "runtime",
+        "outcome": "The surviving case verified one fetch before expiry, a second at expiry, and the remaining freshness headers before and after duplicate removal.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Writing API with controlled time and an intercepted RSS fetch"
+      }
     },
     {
       "id": "g-d4952479-92f4-4dbd-becc-afb2025aa011",
@@ -192,8 +342,18 @@
       "reason": "Three cases repeat the same initial and expanded phases and can preserve every assertion in one complete interaction.",
       "action": "consolidate",
       "layer": "component",
-      "state": "open",
-      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16"
+      "state": "resolved",
+      "assessed_commit": "d3978e10c67aedec5817a0b436d2f43936ef5b16",
+      "tests": ["src/components/about/Experience.test.jsx::expands and collapses the earlier companies with an accessible toggle"],
+      "closure": {
+        "reason": "equivalent-protection",
+        "refs": ["src/components/about/Experience.test.jsx::expands and collapses the earlier companies with an accessible toggle"],
+        "method": "runtime",
+        "outcome": "The surviving case preserved initial companies, appearance and removal of the earlier company, and controlled list and expanded states across both transitions.",
+        "commit": "17d032d087c58f5b630c37f733674b01a4551553",
+        "command": "npm test",
+        "scope": "Experience component toggle with actual click interactions"
+      }
     },
     {
       "id": "g-e44821a5-615e-4563-bf4d-3884b9002df9",
