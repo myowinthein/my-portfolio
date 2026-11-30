@@ -29,6 +29,8 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
   const videoRefs = useRef([]);
   const videoStates = useRef([]);
   const transitionInProgress = useRef(false);
+  const mediaFrameRef = useRef(null);
+  const nextMediaButtonRef = useRef(null);
   const expandButtonRef = useRef(null);
   const playbackTimer = useRef(null);
   const isFirstPlayback = useRef(true);
@@ -269,7 +271,7 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
             <div className="portfolio-visuals">
               {slides.length > 0 && (
                 <div className="portfolio-gallery">
-                  <figure className="modal__img">
+                  <figure className="modal__img" ref={mediaFrameRef}>
                     <AwesomeSlider
                       ref={sliderRef}
                       animation="scaleOutAnimation"
@@ -277,6 +279,10 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
                       bullets={false}
                       buttons={false}
                       onTransitionStart={() => {
+                        // The outgoing slide can unmount while one of its controls has focus.
+                        if (mediaFrameRef.current?.contains(document.activeElement)) {
+                          nextMediaButtonRef.current?.focus({ preventScroll: true });
+                        }
                         const currentVideo = videoRefs.current[activeIndex];
                         if (currentVideo) rememberVideo(currentVideo, activeIndex);
                         transitionInProgress.current = true;
@@ -298,7 +304,7 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
                     </button>}
                     <div className="portfolio-gallery-count" aria-live="polite" aria-atomic="true">{activeIndex + 1} / {slides.length}</div>
-                    {slides.length > 1 && <button type="button" className="portfolio-gallery-arrow portfolio-gallery-arrow--next" aria-label="next"
+                    {slides.length > 1 && <button ref={nextMediaButtonRef} type="button" className="portfolio-gallery-arrow portfolio-gallery-arrow--next" aria-label="next"
                       aria-keyshortcuts="ArrowRight" aria-disabled={transitioning} onClick={() => navigate(1)}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
                     </button>}

@@ -264,6 +264,30 @@ describe('project gallery interactions', () => {
     expect(image).toHaveAttribute('aria-pressed', 'false');
   });
 
+  it('keeps arrow navigation working when the focused image unmounts after zooming out', async () => {
+    const user = userEvent.setup();
+    slider.renderIndex = 0;
+    render(<PortfolioModal modalProject={{ ...project, media: [project.media[2], project.media[3], project.media[0]] }} setGetModal={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: 'Expand media' }));
+    const image = screen.getByRole('button', { name: 'Enlarge image' });
+    await user.click(image);
+    screen.getByRole('button', { name: 'Zoom out' }).focus();
+    await user.keyboard('{Enter}');
+    expect(image).toHaveFocus();
+    expect(image).toHaveAttribute('aria-pressed', 'false');
+
+    await user.keyboard('{ArrowRight}');
+    expect(slider.goTo).toHaveBeenLastCalledWith({ index: 1, direction: true });
+    act(() => slider.props.onTransitionStart());
+    slider.renderIndex = 1;
+    act(() => slider.props.onTransitionEnd({ currentIndex: 1 }));
+    expect(image).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'next' })).toHaveFocus();
+
+    await user.keyboard('{ArrowRight}');
+    expect(slider.goTo).toHaveBeenLastCalledWith({ index: 2, direction: true });
+  });
+
   it('pans with arrow keys on a zoomed image instead of changing the slide', async () => {
     const user = userEvent.setup();
     render(<PortfolioModal modalProject={{ ...project, media: [project.media[2], project.media[3]] }} setGetModal={vi.fn()} />);
