@@ -29,6 +29,6 @@ If something doesn’t work or you have a suggestion, [open an issue]({{reposito
 
 ## License
 
-All rights reserved. No project-wide reuse license is provided. © {{fullName}}. See the [Terms of Service]({{defaultSiteURL}}/legal/terms) for details.
+All rights reserved. No project-wide reuse license is provided. © {{fullName}}.
 
 <!-- last-reviewed: 860fdc8c1271e531d9c881765fe0251de3e4f67f -->
