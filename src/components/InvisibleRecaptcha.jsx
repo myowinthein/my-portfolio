@@ -34,6 +34,12 @@ const InvisibleRecaptcha = forwardRef(function InvisibleRecaptcha(_, ref) {
     else request.reject(new Error(VERIFY_ERROR));
   }, []);
 
+  const failLoad = useCallback(() => {
+    loadFailed.current = true;
+    clearTimeout(loadTimer.current);
+    finish(new Error(LOAD_ERROR));
+  }, [finish]);
+
   const cancel = useCallback(() => {
     const error = new Error(VERIFY_ERROR);
     error.name = "AbortError";
@@ -64,12 +70,10 @@ const InvisibleRecaptcha = forwardRef(function InvisibleRecaptcha(_, ref) {
         loadFailed.current = false;
         clearTimeout(loadTimer.current);
       } catch {
-        loadFailed.current = true;
-        clearTimeout(loadTimer.current);
-        finish(new Error(LOAD_ERROR));
+        failLoad();
       }
     });
-  }, [finish]);
+  }, [failLoad, finish]);
 
   const attachContainer = useCallback((element) => {
     container.current = element;
@@ -79,17 +83,14 @@ const InvisibleRecaptcha = forwardRef(function InvisibleRecaptcha(_, ref) {
   useEffect(() => {
     mounted.current = true;
     setIsMounted(true);
-    loadTimer.current = setTimeout(() => {
-      loadFailed.current = true;
-      finish(new Error(LOAD_ERROR));
-    }, 15000);
+    loadTimer.current = setTimeout(failLoad, 15000);
     initialize();
     return () => {
       mounted.current = false;
       clearTimeout(loadTimer.current);
       cancel();
     };
-  }, [cancel, finish, initialize]);
+  }, [cancel, failLoad, initialize]);
 
   useImperativeHandle(ref, () => ({
     execute() {
@@ -125,11 +126,7 @@ const InvisibleRecaptcha = forwardRef(function InvisibleRecaptcha(_, ref) {
         src="https://www.google.com/recaptcha/api.js?render=explicit"
         strategy="afterInteractive"
         onReady={initialize}
-        onError={() => {
-          loadFailed.current = true;
-          clearTimeout(loadTimer.current);
-          finish(new Error(LOAD_ERROR));
-        }}
+        onError={failLoad}
       />
       {isMounted && createPortal(<div ref={attachContainer} />, document.body)}
     </>
