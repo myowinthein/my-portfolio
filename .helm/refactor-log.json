@@ -91,7 +91,12 @@
         "evidence": ["GalleryImage uses limits and clamp for keyboard, buttons and resize but repeats their formulas inside pointer handlers."],
         "invariant": "Preserve the bounds captured at drag start, signed pixel deltas, pointer capture, click suppression and focus."
       },
-      "state": "open", "depends_on": []
+      "state": "resolved", "depends_on": [],
+      "closure": {
+        "origin": "native", "kind": "fixed", "commit": "11b119a9e27c69956887cf3744aab5cb94013c49", "date": "2026-11-30", "method": "runtime",
+        "evidence": ["Pointer dragging shares the existing limit and clamp functions while preserving its drag-start measurement."],
+        "checks": [{"command": "npm test -- src/components/portfolio/GalleryImage.test.jsx src/components/portfolio/PortfolioModal.gallery.test.jsx", "scope": "Zoomed image pointer, keyboard, resize and modal interactions", "outcome": "23 tests passed, including clamping pointer overshoot and releasing capture on interruption."}]
+      }
     },
     {
       "id": "r-11588853-36e8-4ce5-abfe-3dabe7eb7dc4",
