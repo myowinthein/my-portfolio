@@ -21,11 +21,11 @@ const Contact = () => {
   const focusAfterAttempt = useRef(null);
   const [status, setStatus] = useState("idle");
   const [retrySeconds, setRetrySeconds] = useState(0);
-  const [invalidField, setInvalidField] = useState(null);
-  const [fieldError, setFieldError] = useState("");
+  const [validationError, setValidationError] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [drafts, setDrafts] = useState({ subject: "", message: "" });
   const [composingField, setComposingField] = useState(null);
+  const { name: invalidField, message: fieldError } = validationError ?? {};
   const isLoading = status === "verifying" || status === "sending";
 
   const updateCountdown = () => {
@@ -74,16 +74,14 @@ const Contact = () => {
       }
       else if (name === "email" && field.validity.typeMismatch) error = "Please enter a valid email address.";
       if (error) {
-        setInvalidField(name);
         field.setCustomValidity(error);
-        setFieldError(error);
+        setValidationError({ name, message: error });
         field.focus();
         return null;
       }
       values[name] = value;
     }
-    setInvalidField(null);
-    setFieldError("");
+    setValidationError(null);
     return values;
   };
 
@@ -163,10 +161,7 @@ const Contact = () => {
     const { name, value } = event.target;
     if (name === "subject" || name === "message") setDrafts((current) => ({ ...current, [name]: value }));
     event.target.setCustomValidity("");
-    if (event.target.name === invalidField) {
-      setInvalidField(null);
-      setFieldError("");
-    }
+    if (name === invalidField) setValidationError(null);
   };
 
   const keepMessageVisible = (event) => {
