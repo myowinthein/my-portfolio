@@ -40,8 +40,19 @@ describe('shared public profile and static content', () => {
     const values = createProfile({ email: 'contact@example.com' });
     expect(values.legalContactEmail).toBe(profile.legalContactEmail);
     for (const { file, content } of renderArtifacts(values).filter(({ file }) => file.includes('/legal/'))) {
-      expect(content, file).toContain(profile.legalContactEmail);
-      expect(content, file).not.toContain(values.email);
+      const document = new DOMParser().parseFromString(content, 'text/html');
+      const contactHeading = [...document.querySelectorAll('h2')].find(heading => heading.textContent === 'Contact');
+      const contact = contactHeading?.nextElementSibling?.textContent;
+      expect(contact, file).toContain(profile.legalContactEmail);
+      expect(contact, file).not.toContain(values.email);
+
+      if (file === 'public/legal/cookie-policy/index.html') {
+        const inquiry = document.querySelector('a[href^="mailto:"]');
+        expect(inquiry?.getAttribute('href')).toBe(`mailto:${values.email}`);
+        expect(inquiry?.textContent).toBe(values.email);
+      } else {
+        expect(content, file).not.toContain(values.email);
+      }
     }
   });
 
