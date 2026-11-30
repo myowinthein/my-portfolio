@@ -33,6 +33,40 @@ afterEach(() => {
 });
 
 describe('project gallery interactions', () => {
+  it('moves between media with Left and Right in the regular dialog without opening another project', async () => {
+    const user = userEvent.setup();
+    const onProjectNavigate = vi.fn();
+    render(<PortfolioModal modalProject={project} setGetModal={vi.fn()} onProjectNavigate={onProjectNavigate}
+      previousProject={{ slug: 'previous-project', project: { product: 'Previous example' } }}
+      nextProject={{ slug: 'next-project', project: { product: 'Next example' } }} />);
+
+    const title = screen.getByRole('heading', { name: project.product });
+    expect(title).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(slider.goTo).toHaveBeenLastCalledWith({ index: 1, direction: true });
+    act(() => slider.props.onTransitionEnd({ currentIndex: 1 }));
+    expect(screen.getByText('2 / 4')).toBeInTheDocument();
+    expect(title).toHaveFocus();
+
+    await user.keyboard('{ArrowLeft}');
+    expect(slider.goTo).toHaveBeenLastCalledWith({ index: 0, direction: false });
+    expect(onProjectNavigate).not.toHaveBeenCalled();
+  });
+
+  it('leaves modified arrows and arrows owned by native controls alone', () => {
+    render(<PortfolioModal modalProject={project} setGetModal={vi.fn()} />);
+    expect(fireEvent.keyDown(document.activeElement, { key: 'ArrowRight', altKey: true })).toBe(true);
+    expect(fireEvent.keyDown(document.querySelector('video'), { key: 'ArrowRight' })).toBe(true);
+    for (const tag of ['input', 'textarea', 'select', 'div']) {
+      const control = document.createElement(tag);
+      if (tag === 'div') control.setAttribute('contenteditable', 'true');
+      document.querySelector('.modal__body').append(control);
+      expect(fireEvent.keyDown(control, { key: 'ArrowRight' })).toBe(true);
+      control.remove();
+    }
+    expect(slider.goTo).not.toHaveBeenCalled();
+  });
+
   it('hides project navigation while media is expanded and restores it on return', async () => {
     const user = userEvent.setup();
     render(<PortfolioModal modalProject={project} setGetModal={vi.fn()}

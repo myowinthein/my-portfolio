@@ -150,16 +150,19 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
     const onKeyDown = (e) => {
       if (e.key === 'Escape' && document.fullscreenElement) return;
       if (e.key === 'Escape') { handleClose(); return; }
-      const panningImage = e.target.closest?.('.portfolio-image-preview.is-zoomed, .portfolio-image-pan-controls');
-      const ownsArrows = e.target.closest?.('video, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="spinbutton"], [role="combobox"]');
-      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !ownsArrows && !panningImage) {
+      const modal = modalContentRef.current;
+      if (!modal) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        if (slides.length < 2 || !modal.contains(e.target) || e.defaultPrevented ||
+          e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const panningImage = e.target.closest?.('.portfolio-image-preview.is-zoomed, .portfolio-image-pan-controls');
+        const ownsArrows = e.target.closest?.('video, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="spinbutton"], [role="combobox"]');
+        if (ownsArrows || panningImage) return;
         e.preventDefault();
-        if (expanded) navigate(e.key === 'ArrowRight' ? 1 : -1);
-        else if (!e.repeat) modalContentRef.current.querySelector(`.portfolio-project-link--${e.key === 'ArrowRight' ? 'next' : 'previous'}`)?.click();
+        navigate(e.key === 'ArrowRight' ? 1 : -1);
         return;
       }
       if (e.key !== 'Tab') return;
-      const modal = modalContentRef.current;
       const els = [...modal.querySelectorAll(FOCUSABLE)].filter((element) =>
         !element.disabled && !element.closest('[hidden]') && getComputedStyle(element).visibility !== 'hidden',
       );
@@ -173,7 +176,7 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
     };
     document.addEventListener('keydown', onKeyDown, true);
     return () => document.removeEventListener('keydown', onKeyDown, true);
-  }, [handleClose, expanded, navigate, modalContentRef]);
+  }, [handleClose, navigate, modalContentRef, slides.length]);
 
   useEffect(() => {
     if (transitioning) return;
@@ -224,7 +227,6 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
                     className="portfolio-project-link portfolio-project-link--previous"
                     onClick={(event) => onProjectClick(event, previousProject)}
                     aria-disabled={pending}
-                    aria-keyshortcuts="ArrowLeft"
                     aria-label={`Previous project ${previousProject.project.product}`}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                       <path d="m14 6-6 6 6 6" />
@@ -237,7 +239,6 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
                     className="portfolio-project-link portfolio-project-link--next"
                     onClick={(event) => onProjectClick(event, nextProject)}
                     aria-disabled={pending}
-                    aria-keyshortcuts="ArrowRight"
                     aria-label={`Next project ${nextProject.project.product}`}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                       <path d="m10 6 6 6-6 6" />
@@ -293,12 +294,12 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
                   </figure>
                   <div className="portfolio-gallery-controls">
                     {slides.length > 1 && <button type="button" className="portfolio-gallery-arrow portfolio-gallery-arrow--previous" aria-label="previous"
-                      aria-disabled={transitioning} onClick={() => navigate(-1)}>
+                      aria-keyshortcuts="ArrowLeft" aria-disabled={transitioning} onClick={() => navigate(-1)}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
                     </button>}
                     <div className="portfolio-gallery-count" aria-live="polite" aria-atomic="true">{activeIndex + 1} / {slides.length}</div>
                     {slides.length > 1 && <button type="button" className="portfolio-gallery-arrow portfolio-gallery-arrow--next" aria-label="next"
-                      aria-disabled={transitioning} onClick={() => navigate(1)}>
+                      aria-keyshortcuts="ArrowRight" aria-disabled={transitioning} onClick={() => navigate(1)}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
                     </button>}
                     <button

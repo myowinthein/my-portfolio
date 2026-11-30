@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Portfolio from './Portfolio';
 import { projectEntries } from './projectEntries';
@@ -140,35 +140,22 @@ describe('Portfolio', () => {
     expect(screen.getByRole('dialog', { name: 'Tavis' })).toBeInTheDocument();
   });
 
-  it('keeps the dialog frame while arrow keys wrap across categories and reset the gallery', async () => {
+  it('keeps the dialog frame while keyboard-activated project links wrap across categories', async () => {
     const user = userEvent.setup();
     const { router } = renderPortfolio({ project: 'studyme-portal' });
     const frame = document.querySelector('.modal__content');
-    await user.keyboard('{ArrowLeft}');
+    await user.tab();
+    expect(within(frame).getByRole('link', { name: /Previous project.*Data 4 Change/ })).toHaveFocus();
+    await user.keyboard('{Enter}');
     expect(router.asPath).toBe('/work/data-4-change');
     expect(document.querySelector('.modal__content')).toBe(frame);
     expect(within(screen.getByRole('dialog')).getByRole('heading', { name: 'Data 4 Change' })).toHaveFocus();
     expect(document.querySelector('.portfolio-gallery-count')).toHaveTextContent(/^1 \/ /);
-    await user.keyboard('{ArrowRight}');
+    within(frame).getByRole('link', { name: /Next project.*StudyMe Portal/ }).focus();
+    await user.keyboard('{Enter}');
     expect(router.asPath).toBe('/work/studyme-portal');
     expect(screen.getByRole('tab', { name: 'Education' })).toHaveAttribute('aria-selected', 'true');
     expect(document.body.style.overflow).toBe('hidden');
-  });
-
-  it('ignores held keys, modified arrows and arrows owned by native controls', () => {
-    const { router } = renderPortfolio({ project: 'studyme-portal' });
-    fireEvent.keyDown(document.activeElement, { key: 'ArrowRight', repeat: true });
-    fireEvent.keyDown(document.activeElement, { key: 'ArrowRight', altKey: true });
-    const video = document.querySelector('video');
-    fireEvent.keyDown(video, { key: 'ArrowRight' });
-    for (const tag of ['input', 'textarea', 'select', 'div']) {
-      const control = document.createElement(tag);
-      if (tag === 'div') control.setAttribute('contenteditable', 'true');
-      document.querySelector('.modal__body').append(control);
-      fireEvent.keyDown(control, { key: 'ArrowRight' });
-      control.remove();
-    }
-    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it.each([false, new Error('Route cancelled')])('guards pending navigation and recovers after %s', async (result) => {
@@ -178,13 +165,16 @@ describe('Portfolio', () => {
     router.replace.mockImplementationOnce(() => new Promise((resolve, reject) => {
       settle = () => result instanceof Error ? reject(result) : resolve(result);
     }));
-    await user.keyboard('{ArrowRight}');
-    await user.keyboard('{ArrowRight}{ArrowLeft}');
+    const dialog = within(screen.getByRole('dialog'));
+    const next = dialog.getByRole('link', { name: /Next project.*Wellspring Portal/ });
+    await user.click(next);
+    await user.click(next);
+    await user.click(dialog.getByRole('link', { name: /Previous project/ }));
     expect(router.replace).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy', 'true');
     await act(async () => settle());
     expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy', 'false');
-    await user.keyboard('{ArrowRight}');
+    await user.click(next);
     expect(screen.getByRole('dialog', { name: 'Wellspring Portal' })).toBeInTheDocument();
   });
 
@@ -195,7 +185,8 @@ describe('Portfolio', () => {
     try {
       const user = userEvent.setup();
       const { router } = renderPortfolio({ project: 'studyme-portal' });
-      await user.keyboard('{ArrowRight}{Escape}');
+      screen.getByRole('link', { name: /Next project/ }).focus();
+      await user.keyboard('{Enter}{Escape}');
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
       await act(async () => finish());
       await waitFor(() => expect(router.replace).toHaveBeenCalledTimes(1));
