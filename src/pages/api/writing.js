@@ -9,7 +9,6 @@ const parser = new Parser();
 const REFRESH_RETRY_MS = 30 * 1000;
 
 let cachedFeed = null;
-let cacheExpiresAt = 0;
 let pendingRefresh = null;
 let retryRefreshAt = 0;
 
@@ -33,8 +32,7 @@ async function refreshFeed() {
     description: item['content:encoded'] || item.content || '',
   }));
 
-  cacheExpiresAt = Date.now() + CACHE_SECONDS * 1000;
-  cachedFeed = { items, expiresAt: cacheExpiresAt };
+  cachedFeed = { items, expiresAt: Date.now() + CACHE_SECONDS * 1000 };
 }
 
 export default async function handler(req, res) {
@@ -46,7 +44,7 @@ export default async function handler(req, res) {
   }
 
   let now = Date.now();
-  if (now >= cacheExpiresAt && now >= retryRefreshAt) {
+  if (now >= (cachedFeed?.expiresAt ?? 0) && now >= retryRefreshAt) {
     if (!pendingRefresh) {
       pendingRefresh = refreshFeed()
         .catch(error => {
@@ -61,15 +59,16 @@ export default async function handler(req, res) {
     now = Date.now();
   }
 
-  if (now >= cacheExpiresAt) {
-    if (cachedFeed && now < cacheExpiresAt + STALE_SECONDS * 1000) {
+  const expiresAt = cachedFeed?.expiresAt ?? 0;
+  if (now >= expiresAt) {
+    if (cachedFeed && now < expiresAt + STALE_SECONDS * 1000) {
       return res.status(200).json(cachedFeed);
     }
     return res.status(502).json({ error: 'MEDIUM_FEED_UNAVAILABLE' });
   }
 
   // Reusing memory-cached data must not restart its freshness at the CDN.
-  const remainingSeconds = Math.floor((cacheExpiresAt - now) / 1000);
+  const remainingSeconds = Math.floor((expiresAt - now) / 1000);
   res.setHeader(
     'Cache-Control',
     `public, max-age=0, s-maxage=${remainingSeconds}, stale-while-revalidate=300, stale-if-error=${STALE_SECONDS}`,
