@@ -129,7 +129,15 @@
         "evidence": ["The stylesheet imports page-motion after the template. Its equally specific rule always sets animation to none and visibility to hidden on all five selected panel pseudo-elements. No other tracked source uses that panel class or the legacy keyframes."],
         "invariant": "Preserve the vertical page entrance, reduced motion, panel position and overflow, and active navigation styling."
       },
-      "state": "open", "depends_on": []
+      "state": "resolved", "depends_on": [],
+      "closure": {
+        "origin": "native", "kind": "fixed", "commit": "4a59999d1175138d9f1b5e1e85c80f12707abed4", "date": "2026-11-30", "method": "runtime",
+        "evidence": ["Removed the unused panel class and only the disabled wipe and its overrides from the compiled CSS. The vertical entrance and current navigation styles are identical in both CSS outputs."],
+        "checks": [
+          {"command": "npm test", "scope": "Full Vitest suite including static routes, Home and Nyo", "outcome": "515 tests across 49 files passed."},
+          {"command": "./node_modules/.bin/sass --quiet --no-source-map --load-path=node_modules src/styles/index.scss /tmp/portfolio-sass-refactor.hQvXOdoO/after.css", "scope": "Application Sass entry and compiled CSS comparison", "outcome": "Sass compiled successfully and the diff contained only the removed wipe styles."}
+        ]
+      }
     },
     {
       "id": "r-d5afa8f8-d810-491f-abc5-c571b87af6d0",
