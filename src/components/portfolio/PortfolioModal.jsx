@@ -29,6 +29,8 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
   const videoRefs = useRef([]);
   const videoStates = useRef([]);
   const transitionInProgress = useRef(false);
+  const slideRequestPending = useRef(false);
+  const queuedArrowDirection = useRef(0);
   const mediaFrameRef = useRef(null);
   const nextMediaButtonRef = useRef(null);
   const expandButtonRef = useRef(null);
@@ -130,11 +132,18 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
     });
   }, []);
 
-  const navigate = useCallback((direction) => {
-    if (transitioning || slides.length < 2) return;
+  const navigate = useCallback((direction, queueWhenBusy = false) => {
+    const slider = sliderRef.current;
+    if (!slider || slides.length < 2) return;
+    if (slideRequestPending.current || transitionInProgress.current) {
+      if (queueWhenBusy) queuedArrowDirection.current = direction;
+      return;
+    }
+    queuedArrowDirection.current = 0;
+    slideRequestPending.current = true;
     const index = (activeIndex + direction + slides.length) % slides.length;
-    sliderRef.current?.goTo({ index, direction: direction > 0 });
-  }, [activeIndex, slides.length, transitioning]);
+    slider.goTo({ index, direction: direction > 0 });
+  }, [activeIndex, slides.length]);
 
   useEffect(() => {
     titleRef.current?.focus({ preventScroll: true });
@@ -144,6 +153,7 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
   useEffect(() => {
     if (wasExpanded.current === expanded) return;
     wasExpanded.current = expanded;
+    queuedArrowDirection.current = 0;
     if (expanded) closeButtonRef.current?.focus();
     else expandButtonRef.current?.focus({ preventScroll: true });
   }, [expanded]);
@@ -161,7 +171,7 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
         const ownsArrows = e.target.closest?.('video, input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="spinbutton"], [role="combobox"]');
         if (ownsArrows || panningImage) return;
         e.preventDefault();
-        navigate(e.key === 'ArrowRight' ? 1 : -1);
+        navigate(e.key === 'ArrowRight' ? 1 : -1, !e.repeat);
         return;
       }
       if (e.key !== 'Tab') return;
@@ -179,6 +189,11 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
     document.addEventListener('keydown', onKeyDown, true);
     return () => document.removeEventListener('keydown', onKeyDown, true);
   }, [handleClose, navigate, modalContentRef, slides.length]);
+
+  useEffect(() => {
+    // Wait for the slider to release its transition and React to commit the new index.
+    if (!transitioning && queuedArrowDirection.current) navigate(queuedArrowDirection.current);
+  }, [navigate, transitioning]);
 
   useEffect(() => {
     if (transitioning) return;
@@ -290,10 +305,12 @@ const ProjectContent = ({ modalProject, previousProject, nextProject, expanded, 
                         setTransitioning(true);
                       }}
                       onTransitionEnd={({ currentIndex }) => {
+                        slideRequestPending.current = false;
                         transitionInProgress.current = false;
                         setActiveIndex(currentIndex);
                         setTransitioning(false);
                       }}
+                      onTransitionReject={() => { slideRequestPending.current = false; }}
                     >
                       {slides}
                     </AwesomeSlider>

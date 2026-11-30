@@ -67,6 +67,22 @@ describe('project gallery interactions', () => {
     expect(slider.goTo).not.toHaveBeenCalled();
   });
 
+  it('plays the latest deliberate arrow after a transition without queuing held repeats', async () => {
+    const user = userEvent.setup();
+    render(<PortfolioModal modalProject={project} setGetModal={vi.fn()} />);
+    await user.keyboard('{ArrowRight}{ArrowRight}');
+    expect(slider.goTo).toHaveBeenCalledExactlyOnceWith({ index: 1, direction: true });
+
+    act(() => slider.props.onTransitionStart());
+    await user.keyboard('{ArrowLeft}');
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowRight', repeat: true });
+    expect(slider.goTo).toHaveBeenCalledTimes(1);
+
+    act(() => slider.props.onTransitionEnd({ currentIndex: 1 }));
+    expect(slider.goTo).toHaveBeenCalledTimes(2);
+    expect(slider.goTo).toHaveBeenLastCalledWith({ index: 0, direction: false });
+  });
+
   it('hides project navigation while media is expanded and restores it on return', async () => {
     const user = userEvent.setup();
     render(<PortfolioModal modalProject={project} setGetModal={vi.fn()}
