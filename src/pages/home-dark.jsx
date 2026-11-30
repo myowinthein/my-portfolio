@@ -27,7 +27,7 @@ const TabTitle = ({ backgroundLabel, children, decorative = false }) => {
 
 const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta = null }) => {
   const router = useRouter();
-  const [nyoScene, setNyoScene] = useState(() => sections.findIndex(section => section.slug === initialSection));
+  const [activeSection, setActiveSection] = useState(() => initialSection);
   const [isKeyboardNavigation, setIsKeyboardNavigation] = useState(true);
   useEffect(() => {
     const handleKeyboardNavigation = (event) => {
@@ -42,15 +42,16 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
   useEffect(() => {
     if (!router.isReady) return;
     const pathSection = router.asPath?.split(/[?#]/)[0].split('/')[1] || 'home';
-    const index = sections.findIndex(section => section.slug === pathSection);
+    const nextSection = sections.some(section => section.slug === pathSection) ? pathSection : 'home';
     const project = initialProject || router.query.project;
-    setNyoScene(Object.values(projectSlugs).includes(project) ? 1 : index >= 0 ? index : 0);
+    setActiveSection(Object.values(projectSlugs).includes(project) ? 'work' : nextSection);
   }, [initialSection, initialProject, router.isReady, router.asPath, router.query.project]);
+  const nyoScene = sections.findIndex(section => section.slug === activeSection);
   const selectedSection = sections[nyoScene] || sections[0];
-  const handleNavigation = (event, index) => {
+  const handleNavigation = (event, slug) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
-    if (index !== nyoScene) {
-      setNyoScene(index);
+    if (slug !== activeSection) {
+      setActiveSection(slug);
       window.scrollTo(0, 0);
     }
   };
@@ -86,11 +87,11 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
               onPointerDownCapture={() => setIsKeyboardNavigation(false)}
               onKeyDown={handleNavigationKey}
             >
-              {sections.map((item, index) => (
-                <li className={`icon-box${index === nyoScene ? ' react-tabs__tab--selected' : ''}`} key={item.slug}>
+              {sections.map((item) => (
+                <li className={`icon-box${item.slug === activeSection ? ' react-tabs__tab--selected' : ''}`} key={item.slug}>
                   <Link href={item.path} prefetch={false} aria-label={item.label}
-                    aria-current={index === nyoScene ? 'page' : undefined}
-                    onClick={(event) => handleNavigation(event, index)}>
+                    aria-current={item.slug === activeSection ? 'page' : undefined}
+                    onClick={(event) => handleNavigation(event, item.slug)}>
                     <i className={`fa ${item.icon}`} aria-hidden="true"></i>
                     <span>{item.label}</span>
                   </Link>
@@ -102,7 +103,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
 
           <div className="tab-panel_list">
             {/* Hero Content Starts */}
-            {nyoScene === 0 && <div className="home  react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'home' && <div className="home  react-tabs__tab-panel--selected" role="main">
               <div
                 className="container-fluid main-container container-home p-0 g-0"
               >
@@ -113,7 +114,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {/* Hero Content Ends */}
 
             {/* Portfolio Content Starts */}
-            {nyoScene === 1 && <div className="portfolio professional react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'work' && <div className="portfolio professional react-tabs__tab-panel--selected" role="main">
               <TabTitle backgroundLabel={menuLabels.work} decorative={Boolean(initialProject)}>
                 selected <span>projects</span>
               </TabTitle>
@@ -122,7 +123,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {/* Portfolio Content Ends */}
 
             {/* About Content Starts */}
-            {nyoScene === 2 && <div className="about react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'profile' && <div className="about react-tabs__tab-panel--selected" role="main">
               <TabTitle backgroundLabel={menuLabels.profile}>
                 About <span>Me</span>
               </TabTitle>
@@ -131,7 +132,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {/* About Content Ends */}
 
             {/* Blog Content Starts */}
-            {nyoScene === 3 && <div className="blog react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'writing' && <div className="blog react-tabs__tab-panel--selected" role="main">
               <TabTitle backgroundLabel={menuLabels.writing}>
                 My <span>Articles</span>
               </TabTitle>
@@ -146,7 +147,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {/* Blog Content Ends */}
 
             {/* Contact Content Starts */}
-            {nyoScene === 4 && <div className="contact react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'contact' && <div className="contact react-tabs__tab-panel--selected" role="main">
               <TabTitle backgroundLabel={menuLabels.contact}>
                 get in <span>touch</span>
               </TabTitle>
