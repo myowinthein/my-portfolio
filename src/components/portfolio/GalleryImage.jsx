@@ -120,8 +120,8 @@ export default function GalleryImage({ src, alt, expanded, active, onExpand, pri
           if (!zoomed || event.button !== 0) return;
           event.stopPropagation();
           const bounds = event.currentTarget.getBoundingClientRect();
-          drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, ...view,
-            maxX: bounds.width * (view.scale - 1) / 2, maxY: bounds.height * (view.scale - 1) / 2 };
+          const { x: maxX, y: maxY } = limits(view, bounds);
+          drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, ...view, maxX, maxY };
           event.currentTarget.setPointerCapture(event.pointerId);
           setPanning(true);
         }}
@@ -132,8 +132,8 @@ export default function GalleryImage({ src, alt, expanded, active, onExpand, pri
           const dy = event.clientY - origin.startY;
           if (Math.abs(dx) + Math.abs(dy) > 4) dragged.current = true;
           setView({ scale: origin.scale,
-            x: Math.max(-origin.maxX, Math.min(origin.maxX, origin.x + dx)),
-            y: Math.max(-origin.maxY, Math.min(origin.maxY, origin.y + dy)) });
+            x: clamp(origin.x + dx, origin.maxX),
+            y: clamp(origin.y + dy, origin.maxY) });
         }}
         onPointerUp={stopDrag}
         onPointerCancel={stopDrag}
