@@ -110,7 +110,12 @@
         "evidence": ["HomeDark selects a numeric scene from sections, checks hard-coded numbers for the five content branches, and uses a hard-coded index for legacy Work routes."],
         "invariant": "Keep existing initial and client routes, SEO, keyboard and pointer focus, scroll position, legacy project selection and numeric Nyo scene values."
       },
-      "state": "open", "depends_on": []
+      "state": "resolved", "depends_on": [],
+      "closure": {
+        "origin": "native", "kind": "fixed", "commit": "6b43aa52858d23cbdcabfcee74236e74865b9c85", "date": "2026-11-30", "method": "runtime",
+        "evidence": ["Navigation and content select the active section by slug, while Nyo receives the same index from the unchanged section registry."],
+        "checks": [{"command": "npm test -- src/__tests__/pages/home-dark.test.jsx src/__tests__/pages/seo-routes.test.jsx src/components/nyo/Nyo.test.jsx src/components/nyo/world.test.jsx", "scope": "Home navigation, static section and project routes, and Nyo scene behavior", "outcome": "121 tests passed, covering keyboard focus, modified clicks, redirects, SSR and Nyo runtime interactions in jsdom."}]
+      }
     },
     {
       "id": "r-9135fa9f-5655-4056-b32e-3d5188c9c8d1",
