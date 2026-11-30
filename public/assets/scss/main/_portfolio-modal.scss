@@ -414,7 +414,7 @@ $mbl-small: 23.75em; //380px / 16px = 23.75em
 
         &:focus-visible {
             outline: 2px solid var(--main-primary-color);
-            outline-offset: 2px;
+            outline-offset: 0;
         }
 
         @media (prefers-reduced-motion: reduce) { transition: none; }
