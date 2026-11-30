@@ -79,5 +79,8 @@ Read and follow these existing project rule files before work:
 
 - `.claude/rules/git.md`
 - `.claude/rules/safety.md`
+- `.claude/rules/writing.md`
+- `.claude/rules/design.md`
+- `.claude/rules/interaction.md`
 
 <!-- last-reviewed: 6b74485a0b1aad9c564700c8fcc85f43b3ffed80 -->

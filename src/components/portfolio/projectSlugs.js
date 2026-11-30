@@ -14,6 +14,8 @@ export const projectSlugs = Object.freeze({
   ycdcDocumentLocatorSystem: 'ycdc-document-locator-system',
   recycleMyanmar: 'recycle-myanmar',
   fniInternalPortal: 'fni-internal-portal',
+  agentHelm: 'agent-helm',
+  agentCompass: 'agent-compass',
   jobBuddy: 'job-buddy',
   voteForChange: 'vote-for-change',
   data4Change: 'data-4-change',

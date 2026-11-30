@@ -1,5 +1,27 @@
 import { projectSlugs } from "./projectSlugs";
 
+// Agent Helm
+import agentHelmBan from "../../../public/assets/portfolio/agent_helm/banner.webp";
+import agentHelmImg1 from "../../../public/assets/portfolio/agent_helm/1.webp";
+import agentHelmImg2 from "../../../public/assets/portfolio/agent_helm/2.webp";
+import agentHelmImg3 from "../../../public/assets/portfolio/agent_helm/3.webp";
+import agentHelmImg4 from "../../../public/assets/portfolio/agent_helm/4.webp";
+import agentHelmImg5 from "../../../public/assets/portfolio/agent_helm/5.webp";
+import agentHelmImg6 from "../../../public/assets/portfolio/agent_helm/6.webp";
+import agentHelmImg7 from "../../../public/assets/portfolio/agent_helm/7.webp";
+import agentHelmImg8 from "../../../public/assets/portfolio/agent_helm/8.webp";
+
+// Agent Compass
+import agentCompassBan from "../../../public/assets/portfolio/agent_compass/banner.webp";
+import agentCompassImg1 from "../../../public/assets/portfolio/agent_compass/1.webp";
+import agentCompassImg2 from "../../../public/assets/portfolio/agent_compass/2.webp";
+import agentCompassImg3 from "../../../public/assets/portfolio/agent_compass/3.webp";
+import agentCompassImg4 from "../../../public/assets/portfolio/agent_compass/4.webp";
+import agentCompassImg5 from "../../../public/assets/portfolio/agent_compass/5.webp";
+import agentCompassImg6 from "../../../public/assets/portfolio/agent_compass/6.webp";
+import agentCompassImg7 from "../../../public/assets/portfolio/agent_compass/7.webp";
+import agentCompassImg8 from "../../../public/assets/portfolio/agent_compass/8.webp";
+
 // Job Buddy
 import jobBuddyBan from "../../../public/assets/portfolio/job_buddy/banner.webp";
 import jobBuddyImg1 from "../../../public/assets/portfolio/job_buddy/1.webp";
@@ -7,6 +29,10 @@ import jobBuddyImg2 from "../../../public/assets/portfolio/job_buddy/2.webp";
 import jobBuddyImg3 from "../../../public/assets/portfolio/job_buddy/3.webp";
 import jobBuddyImg4 from "../../../public/assets/portfolio/job_buddy/4.webp";
 import jobBuddyImg5 from "../../../public/assets/portfolio/job_buddy/5.webp";
+import jobBuddyImg6 from "../../../public/assets/portfolio/job_buddy/6.webp";
+import jobBuddyImg7 from "../../../public/assets/portfolio/job_buddy/7.webp";
+import jobBuddyImg8 from "../../../public/assets/portfolio/job_buddy/8.webp";
+import jobBuddyImg9 from "../../../public/assets/portfolio/job_buddy/9.webp";
 
 // Data 4 Change
 import data4ChangeBan from "../../../public/assets/portfolio/data_4_change/banner.webp";
@@ -15,6 +41,9 @@ import data4ChangeImg2 from "../../../public/assets/portfolio/data_4_change/2.we
 import data4ChangeImg3 from "../../../public/assets/portfolio/data_4_change/3.webp";
 import data4ChangeImg4 from "../../../public/assets/portfolio/data_4_change/4.webp";
 import data4ChangeImg5 from "../../../public/assets/portfolio/data_4_change/5.webp";
+import data4ChangeImg7 from "../../../public/assets/portfolio/data_4_change/7.webp";
+import data4ChangeImg8 from "../../../public/assets/portfolio/data_4_change/8.webp";
+import data4ChangeImg9 from "../../../public/assets/portfolio/data_4_change/9.webp";
 
 // Vote for Change
 import voteForChangeBan from "../../../public/assets/portfolio/vote_for_change/banner.webp";
@@ -23,6 +52,11 @@ import voteForChangeImg2 from "../../../public/assets/portfolio/vote_for_change/
 import voteForChangeImg3 from "../../../public/assets/portfolio/vote_for_change/3.webp";
 import voteForChangeImg4 from "../../../public/assets/portfolio/vote_for_change/4.webp";
 import voteForChangeImg5 from "../../../public/assets/portfolio/vote_for_change/5.webp";
+import voteForChangeImg6 from "../../../public/assets/portfolio/vote_for_change/6.webp";
+import voteForChangeImg7 from "../../../public/assets/portfolio/vote_for_change/7.webp";
+import voteForChangeImg8 from "../../../public/assets/portfolio/vote_for_change/8.webp";
+import voteForChangeImg9 from "../../../public/assets/portfolio/vote_for_change/9.webp";
+import voteForChangeImg10 from "../../../public/assets/portfolio/vote_for_change/10.webp";
 
 // StudyMe
 import studymeBan from "../../../public/assets/portfolio/studyme/banner.webp";
@@ -697,6 +731,70 @@ const PortfolioData = [
     'description': 'Independent projects and applications built at hackathons.',
     'projects': [
 
+      // Agent Helm
+      {
+        'company': 'Independent',
+        'industry': 'Developer Tools',
+        'product': 'Agent Helm',
+        'slug': projectSlugs.agentHelm,
+        'productType': 'Developer Workflow Plugin',
+        'role': 'Sole Developer',
+        'technologies': ['Markdown', 'Python', 'Ruby', 'Jekyll', 'GitHub Actions'],
+        'description': [
+          `Agent Helm is an open-source workflow plugin for developers using Claude and Codex. It addresses repeated project explanations and inconsistent development routines through eleven reusable workflows. Developers can maintain shared project context and rules, review code and tests, improve interfaces and documentation, publish reviewed changes and prepare older projects for recovery, with decisions and approvals built into each workflow.`,
+          `I created and maintain Agent Helm independently with Codex and Claude, turning recurring development tasks into portable workflows. I designed shared context handling and review steps that separate proposed changes, verification and publication. For resumable code and test reviews, I implemented structured findings and Python helpers that validate saved state and detect changes between reads. I also built packaging and client-discovery checks, automated offline tests and documentation deployment through GitHub Actions, and developed searchable Jekyll guides with workflow diagrams and theme support.`
+        ],
+        'banner': agentHelmBan,
+        'bannerAlt': 'Pixel-art illustration of a helmsman steering a ship toward a storm',
+        'seoDescription': 'I created Agent Helm, a workflow plugin for Claude and Codex that maintains project context and guides reviewed development, publishing and project recovery.',
+        'media': [
+          {'type': 'image', 'url': agentHelmImg1, 'alt': 'Agent Helm command directory listing eleven development workflows'},
+          {'type': 'image', 'url': agentHelmImg2, 'alt': 'Log guide explaining shared Claude and Codex project instructions'},
+          {'type': 'image', 'url': agentHelmImg3, 'alt': 'Refactor guide showing review scopes and code-assessment perspectives'},
+          {'type': 'image', 'url': agentHelmImg4, 'alt': 'Complete Ship workflow diagram for reviewed source publication'},
+          {'type': 'image', 'url': agentHelmImg5, 'alt': 'Ship guide describing branch updates and versioned releases'},
+          {'type': 'image', 'url': agentHelmImg6, 'alt': 'Archive guide outlining five project-recovery preparation steps'},
+          {'type': 'image', 'url': agentHelmImg7, 'alt': 'Codex setup guide with desktop and terminal installation tabs'},
+          {'type': 'image', 'url': agentHelmImg8, 'alt': 'Documentation search results for the Refactor workflow'},
+        ],
+        'preview': [
+          {'platform': 'Documentation', 'url': 'https://myowinthein.github.io/agent-helm/'},
+          {'platform': 'GitHub', 'url': 'https://github.com/myowinthein/agent-helm'},
+        ],
+      },
+
+      // Agent Compass
+      {
+        'company': 'Independent',
+        'industry': 'Career Development',
+        'product': 'Agent Compass',
+        'slug': projectSlugs.agentCompass,
+        'productType': 'Career Research Plugin',
+        'role': 'Sole Developer',
+        'technologies': ['Markdown', 'Python', 'Ruby', 'Jekyll', 'GitHub Actions'],
+        'description': [
+          `Agent Compass is an open-source career research plugin for IT and tech job seekers using Claude and Codex. Its four workflows help users compare countries for remote work or employer-sponsored relocation, find verified job portals, estimate local salary targets and assess job descriptions against their profiles. Research can be saved and resumed, with supporting evidence and unresolved questions kept visible.`,
+          `I created Agent Compass for my own job search and developed it independently with Codex and Claude. I structured four research workflows around confirmed profile facts, source validation and explicit uncertainty. I implemented Python helpers for exact salary calculations, currency comparisons and consistent report formatting, with independent Ruby checks for arithmetic. I also designed separate research runs for each person and chat, preserving accepted source data and earlier results. Cross-platform automated tests, native plugin-discovery checks and GitHub Actions support delivery alongside searchable Jekyll documentation.`
+        ],
+        'banner': agentCompassBan,
+        'bannerAlt': 'Pixel-art illustration of a traveller holding a compass and lantern beneath a starry sky',
+        'seoDescription': 'I built Agent Compass, a career research plugin for Claude and Codex with evidence-based country comparisons, salary calculations and job screening.',
+        'media': [
+          {'type': 'image', 'url': agentCompassImg1, 'alt': 'Agent Compass command directory showing four career research workflows'},
+          {'type': 'image', 'url': agentCompassImg2, 'alt': 'Country Finder guide with separate remote-work and relocation research stages'},
+          {'type': 'image', 'url': agentCompassImg3, 'alt': 'Fictional country-ranking examples with fit, confidence and next actions'},
+          {'type': 'image', 'url': agentCompassImg4, 'alt': 'Fictional salary table comparing employer tiers and visa-rule display states'},
+          {'type': 'image', 'url': agentCompassImg5, 'alt': 'Salary calculation guide explaining exact values, display rounding and comparisons'},
+          {'type': 'image', 'url': agentCompassImg6, 'alt': 'Portal Finder guide explaining verified job-board groups and saved reports'},
+          {'type': 'image', 'url': agentCompassImg7, 'alt': 'Job Screener guide with Apply, Maybe and Skip rules and report sections'},
+          {'type': 'image', 'url': agentCompassImg8, 'alt': 'Research validation guide explaining evidence preservation and rejected inputs'},
+        ],
+        'preview': [
+          {'platform': 'Documentation', 'url': 'https://myowinthein.github.io/agent-compass/'},
+          {'platform': 'GitHub', 'url': 'https://github.com/myowinthein/agent-compass'},
+        ],
+      },
+
       // Job Buddy
       {
         'company': 'Independent',
@@ -705,22 +803,30 @@ const PortfolioData = [
         'slug': projectSlugs.jobBuddy,
         'productType': 'Chrome Extension',
         'role': 'Sole Developer',
+        'technologies': ['WXT', 'React', 'TypeScript', 'Tailwind CSS', 'Gemini API', 'GitHub Actions'],
         'description': [
-          `Job Buddy is a Chrome extension that autofills job application forms from a single profile stored locally in the browser. Built for multi-country job seekers, it captures personal details, work history, education, salary expectations, and work authorization in a unified nine-section profile, then maps them to live forms with per-field confidence indicators. Optional Google Drive backup and Gemini-powered resume import and autofill assistance are available using a user-supplied API key.`,
-          `I built the extension end to end as the sole developer using WXT 0.20, React 19, TypeScript 5.9, and Tailwind CSS v4. Its four-layer autofill engine combines per-domain mappings, HTML autocomplete attributes, a curated field dictionary, and fuzzy matching to classify each field into green, yellow, red, or gray confidence levels. It also features a Manifest V3 service worker, a lightweight non-React overlay that avoids host page CSS conflicts, derived profile fields recomputed on every save, and CI that enforces TypeScript, ESLint, and tag-based automated releases.`
+          `Job Buddy is a free, open-source Chrome extension that reduces repetitive job application work. Job seekers save a reusable profile, import a PDF or DOCX resume and fill supported forms using matching rules and Gemini. They can review results, correct mappings, undo fills and back up their profile to Google Drive. Chrome Web Store recorded over 1,000 installs by November 2026.`,
+          `I created Job Buddy for my own job search and developed it independently with Codex and Claude, owning its design, architecture, testing and releases. I combined learned mappings, matching rules and Gemini in a recoverable, multi-frame autofill engine, with confidence feedback and Undo that preserves later manual edits. I implemented reviewed resume imports and Google Drive backup with conflict handling, keeping credentials out of exported profiles. Automated tests and GitHub Actions validate builds and package releases for Chrome Web Store distribution.`
         ],
         'banner': jobBuddyBan,
         'bannerAlt': 'Job Buddy wordmark beneath a blue smiling app icon',
         'seoDescription': 'I built Job Buddy, a Chrome extension that autofills job applications from a browser-stored profile and shows confidence for each field.',
         'media': [
-          {'type': 'image', 'url': jobBuddyImg1, 'alt': 'Job Buddy profile editor highlighting missing required personal information'},
-          {'type': 'image', 'url': jobBuddyImg2, 'alt': 'Résumé import review with selectable suggestions before saving'},
-          {'type': 'image', 'url': jobBuddyImg3, 'alt': 'Reset All Data confirmation with device and cloud deletion options'},
-          {'type': 'image', 'url': jobBuddyImg4, 'alt': 'Software engineer application with personal information autofilled'},
-          {'type': 'image', 'url': jobBuddyImg5, 'alt': 'Job Buddy suggestions for completing the education section of an application'},
+          {'type': 'video', 'url': '/assets/portfolio/job_buddy/v1.mp4'},
+          {'type': 'image', 'url': jobBuddyImg1, 'alt': 'A demo job application filled by Job Buddy with confidence highlights and Quick Fill controls'},
+          {'type': 'image', 'url': jobBuddyImg2, 'alt': 'Fill Details showing matched fields, confidence levels and learned, rule-based and AI decisions'},
+          {'type': 'image', 'url': jobBuddyImg3, 'alt': 'Job Buddy profile editor populated with fictional personal and contact details'},
+          {'type': 'image', 'url': jobBuddyImg4, 'alt': 'Work authorization entries for the United States and United Kingdom'},
+          {'type': 'image', 'url': jobBuddyImg5, 'alt': 'Stored resume, cover letter and portfolio documents in the profile editor'},
+          {'type': 'image', 'url': jobBuddyImg6, 'alt': 'Resume import review comparing proposed details with the saved profile'},
+          {'type': 'image', 'url': jobBuddyImg7, 'alt': 'Learned mapping editor with a searchable profile-field picker'},
+          {'type': 'image', 'url': jobBuddyImg8, 'alt': 'AI-assisted mapping review proposing a correction to an expected-salary field'},
+          {'type': 'image', 'url': jobBuddyImg9, 'alt': 'Google Drive backup connected to a synthetic account after a successful demo backup'},
         ],
         'preview': [
+          {"platform": "Chrome Web Store", "url": "https://chromewebstore.google.com/detail/job-buddy-autofill-job-ap/oaadklbdofbaanfcijknaehfkbekdmbk"},
           {"platform": "Web", "url": "https://myowinthein.github.io/job-buddy/"},
+          {"platform": "GitHub", "url": "https://github.com/myowinthein/job-buddy"},
         ],
       },
 
@@ -732,9 +838,10 @@ const PortfolioData = [
         'slug': projectSlugs.voteForChange,
         'productType': 'Election Information Portal',
         'role': 'Lead Developer',
+        'technologies': ['PHP', 'jQuery', 'MySQL', 'Google Charts'],
         'description': [
-          `Vote for Change is a civic technology portal built for Myanmar's 2015 general election, the country's first openly contested election in 25 years. It visualises official results for all 92 registered parties across three legislatures, broken down nationally and by state and region. Beyond results, the platform includes voter registry lookup, simulated voting with duplicate detection, and civic education tools including an interactive ballot stamp game that validates correct vote placement using click coordinate detection.`,
-          `I built the application as the sole engineer on Team Isora, using flat file PHP, MySQL, and Google Charts rendered via AJAX endpoints returning DataTable format JSON. I integrated the MaePaySoh civic API for candidate and party data and the Union Election Commission voter registry. A notable aspect of the data layer was the use of Myanmar Unicode script as actual column names in the result tables for each legislature and state, alongside digit conversion functions that translate between Myanmar numerals and Arabic digits throughout the application.`
+          `Vote for Change is a civic information website built by Team Isora for the MaePaySoh hackathon ahead of Myanmar’s 2015 general election. It brings together candidate and party information, voter registry lookup and voting guidance. Visitors can compare candidates, practise marking a ballot and explore election results through interactive charts covering national, regional and parliamentary breakdowns.`,
+          `I led development for Team Isora, working alongside two other developers, a designer and a non-technical contributor, and presented our project to the hackathon judges. I contributed PHP backend logic and JavaScript interactions to the website’s browsing and visualisation workflows. Our implementation combined MaePaySoh candidate and party APIs with AJAX-driven Google Charts, local response caching and Myanmar numeral conversion. It also connected voter lookup with a simulated voting flow and used click coordinates to check ballot-stamp placement.`
         ],
         'banner': voteForChangeBan,
         'bannerAlt': 'A group poses with certificates in front of a hackathon backdrop',
@@ -744,7 +851,12 @@ const PortfolioData = [
           {'type': 'image', 'url': voteForChangeImg2, 'alt': 'Bar chart comparing election totals across parties'},
           {'type': 'image', 'url': voteForChangeImg3, 'alt': 'Area chart comparing election results across regions'},
           {'type': 'image', 'url': voteForChangeImg4, 'alt': 'Voter guidance page with a sample ballot and a checkmark illustration'},
+          {'type': 'image', 'url': voteForChangeImg6, 'alt': 'Political party directory with flags and Myanmar party names'},
+          {'type': 'image', 'url': voteForChangeImg7, 'alt': 'Political party details with its flag, leadership and registration information'},
           {'type': 'image', 'url': voteForChangeImg5, 'alt': 'Voter information lookup with location selection on a ballot-box background'},
+          {'type': 'image', 'url': voteForChangeImg8, 'alt': 'Voter lookup result showing synthetic demo identity details'},
+          {'type': 'image', 'url': voteForChangeImg9, 'alt': 'A presentation at the MaePaySoh hackathon in front of an audience'},
+          {'type': 'image', 'url': voteForChangeImg10, 'alt': 'MaePaySoh hackathon participants posing together with raised hands'},
         ],
         'preview': [
           {"platform": "Official Page", "url": "https://www.facebook.com/MaePaySoh/"},
@@ -753,25 +865,29 @@ const PortfolioData = [
 
       // Data 4 Change
       {
-        'company': 'Team Novit',
+        'company': 'Team Isora',
         'industry': 'Civic Technology',
         'product': 'Data 4 Change',
         'slug': projectSlugs.data4Change,
         'productType': 'Open Data Platform',
         'role': 'Lead Developer',
+        'technologies': ['Laravel', 'Nuxt.js', 'MySQL', 'ECharts'],
         'description': [
-          `Data 4 Change is an open data platform built at a civic technology hackathon in May 2019 to make official Myanmar government statistics accessible to journalists, researchers, and the public. It aggregates data across six categories: health facilities, demographics, agriculture, natural hazard risk, living standards, and heritage sites, using an archived dataset of 18 regional groups, 356 township-level and 14,429 town/village-tract records. The interface supports histogram and scatter plot visualisations with live filtering by category, year, and location, a chart to table toggle, and JPEG export.`,
-          `I built the backend as part of Team Novit: a Laravel 5.8 REST API with public JSON endpoints accepting language, city, year, and variable parameters alongside an admin panel for loading government CSV datasets via Maatwebsite/Excel. The data model covers a three level administrative hierarchy with 29 measurable variables across six domain tables, all with bilingual English and Myanmar field names using the Rabbit Zawgyi to Unicode conversion library. The Nuxt SPA frontend renders ECharts histograms and scatter plots, fetching fresh data on each filter change.`
+          `Data 4 Change is a bilingual platform for exploring Myanmar’s public development statistics, built for Phandeeyar’s 2019 Data4Change hackathon. It presents 29 indicators across six themes, with statistical data for 330 townships. Users can filter locations and indicators, switch between charts and tables, compare areas and export visualisations. Our five-person team reached the top ten.`,
+          `As Lead Developer for Team Isora, I directed development and focused on the Laravel backend, while sharing JavaScript implementation with the other developer. I built CSV import workflows and a MySQL data model linking indicators to Myanmar’s administrative geography, then exposed bilingual REST endpoints for the Nuxt.js interface. The API supports indicator, location and year selection through Eloquent relationships and structured JSON responses. Our frontend presented those responses as ECharts visualisations and data tables, connecting data preparation with an interactive public-facing tool.`
         ],
         'banner': data4ChangeBan,
         'bannerAlt': 'Hackathon participants working on laptops around a shared table',
         'seoDescription': 'I built the Laravel API for Data 4 Change, an open data platform that lets users explore official Myanmar government statistics.',
         'media': [
-          {'type': 'image', 'url': data4ChangeImg1, 'alt': 'Bar charts comparing drought exposure and storm surge risk across townships'},
-          {'type': 'image', 'url': data4ChangeImg2, 'alt': 'Agriculture data table listing livestock production by town and region'},
-          {'type': 'image', 'url': data4ChangeImg3, 'alt': 'Township-level comparison charts for Ayeyarwady and Mandalay'},
-          {'type': 'image', 'url': data4ChangeImg4, 'alt': 'Burmese-language data table with year and topic filters'},
-          {'type': 'image', 'url': data4ChangeImg5, 'alt': 'Exported PDF preview showing charts from the location comparison'},
+          {'type': 'image', 'url': data4ChangeImg1, 'alt': 'Hospital counts across selected Myanmar townships'},
+          {'type': 'image', 'url': data4ChangeImg2, 'alt': 'Flooding and storm surge risk charts for Ayeyarwady townships'},
+          {'type': 'image', 'url': data4ChangeImg3, 'alt': 'Agriculture data table listing livestock production by town and region'},
+          {'type': 'image', 'url': data4ChangeImg4, 'alt': 'Township-level comparison charts for Ayeyarwady and Mandalay'},
+          {'type': 'image', 'url': data4ChangeImg5, 'alt': 'Burmese-language data table with year and topic filters'},
+          {'type': 'image', 'url': data4ChangeImg7, 'alt': 'JPEG export of regional comparison charts'},
+          {'type': 'image', 'url': data4ChangeImg8, 'alt': 'Data4Change hackathon teammates discussing ideas around a table'},
+          {'type': 'image', 'url': data4ChangeImg9, 'alt': 'A certificate handover at the Data4Change hackathon'},
         ],
         'preview': [],
       }

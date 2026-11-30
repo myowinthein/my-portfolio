@@ -109,6 +109,7 @@ The selection guidance draws on [Behance's cover-image guidance](https://help.be
 
 ## Capture quality and cleanup
 
+- Prefer the product's native light theme for new interface screenshots. Use dark as a fallback when light is unavailable or has unresolved rendering or readability problems. Preserve the original appearance of historical and externally sourced media rather than recolouring them to simulate light mode. This capture preference is separate from verifying the portfolio's light and dark themes.
 - Retake media at consistent aspect ratios and sufficient pixel density for the expanded viewer and zoom. Keep resolution and file format consistent within each comparable set, balancing readable detail and file size. Capture at the required rendering density and avoid enlarging a low-resolution capture to meet a pixel target. Avoid lossy re-encoding that harms text.
 - Inspect every selected capture and check the final gallery in both its dialog and expanded viewer at actual zoom. Check readable text, framing, cut-off images, image fitting, unwanted background shapes, transparent assets, logo proportions, contrast, loading failures and warnings. Repair and retake flawed captures within the isolated demo. Report any unavailable visual checks.
 - Include as many distinct, useful feature views as warranted, with no fixed screenshot-count cap. Select views for what they demonstrate and their visual quality.
