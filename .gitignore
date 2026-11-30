@@ -19,6 +19,9 @@
 .DS_Store
 *.pem
 
+# Private case-study review notes
+/.claude/project-review-notes.md
+
 # debug
 npm-debug.log*
 yarn-debug.log*
