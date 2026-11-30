@@ -10,6 +10,8 @@ import useExpandableList from "../../hooks/useExpandableList";
 import Image from "next/image";
 import { sanitizeHtml } from "../../../utils/sanitizeHtml";
 
+const INITIAL_ARTICLE_COUNT = 6;
+
 const stripTrackingImages = (node) => {
   if (!node) return;
   node.querySelectorAll('img').forEach(img => {
@@ -42,7 +44,7 @@ const prepareArticleLinks = (node, articleUrl) => {
 const Blog = () => {
   const reducedMotion = useReducedMotion();
   const { singleData, isOpen, setIsOpen, blogsData, isLoading, hasError, retryBlogs, handleBlogsData } = useData();
-  const { visible: visibleArticles, showAll, toggle: showRemainingArticles } = useExpandableList(blogsData, 6);
+  const { visible: visibleArticles, showAll, toggle: showRemainingArticles } = useExpandableList(blogsData, INITIAL_ARTICLE_COUNT);
   const [retrying, setRetrying] = useState(false);
   const [dialogOverlay, setDialogOverlay] = useState(null);
   const retryButtonRef = useRef(null);
@@ -161,7 +163,7 @@ const Blog = () => {
                       <a
                         href={item.link}
                         className="post-open"
-                        ref={index === 0 ? retryResultRef : index === 6 ? firstAdditionalArticleRef : null}
+                        ref={index === 0 ? retryResultRef : index === INITIAL_ARTICLE_COUNT ? firstAdditionalArticleRef : null}
                         aria-haspopup="dialog"
                         onClick={(event) => {
                           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return;
