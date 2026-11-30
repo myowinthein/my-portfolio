@@ -2348,46 +2348,6 @@ body.light .article-modal .blog-post h1 {
       padding-right: 15px;
     }
   }
-
-  &::after {
-    position: absolute;
-    content: "";
-    top: 0px;
-    left: 0px;
-    background-color: #222;
-    pointer-events: none;
-    z-index: 4;
-  }
-}
-body.light .tab-panel_list > div {
-  &::after {
-    background-color: #eee;
-  }
-}
-
-.tab-panel_list > div.react-tabs__tab-panel--selected:after {
-  animation: anim 0.9s cubic-bezier(0.77, 0, 0.175, 1) both;
-  right: 0px;
-  bottom: 0px;
-}
-
-// Clip the transition in place so it cannot extend the panel's scroll area.
-@keyframes anim {
-  0% {
-    clip-path: inset(0);
-    visibility: visible;
-  }
-  100% {
-    clip-path: inset(100% 0 0);
-    visibility: hidden;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tab-panel_list > div.react-tabs__tab-panel--selected:after {
-    animation: none;
-    visibility: hidden;
-  }
 }
 
 // bootstrap 5 customization

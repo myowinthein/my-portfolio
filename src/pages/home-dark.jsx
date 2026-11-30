@@ -103,7 +103,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
 
           <div className="tab-panel_list">
             {/* Hero Content Starts */}
-            {activeSection === 'home' && <div className="home  react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'home' && <div className="home" role="main">
               <div
                 className="container-fluid main-container container-home p-0 g-0"
               >
@@ -114,7 +114,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {/* Hero Content Ends */}
 
             {/* Portfolio Content Starts */}
-            {activeSection === 'work' && <div className="portfolio professional react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'work' && <div className="portfolio professional" role="main">
               <TabTitle backgroundLabel={menuLabels.work} decorative={Boolean(initialProject)}>
                 selected <span>projects</span>
               </TabTitle>
@@ -123,7 +123,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {/* Portfolio Content Ends */}
 
             {/* About Content Starts */}
-            {activeSection === 'profile' && <div className="about react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'profile' && <div className="about" role="main">
               <TabTitle backgroundLabel={menuLabels.profile}>
                 About <span>Me</span>
               </TabTitle>
@@ -132,7 +132,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {/* About Content Ends */}
 
             {/* Blog Content Starts */}
-            {activeSection === 'writing' && <div className="blog react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'writing' && <div className="blog" role="main">
               <TabTitle backgroundLabel={menuLabels.writing}>
                 My <span>Articles</span>
               </TabTitle>
@@ -147,7 +147,7 @@ const HomeDark = ({ initialSection = "home", initialProject = null, projectMeta 
             {/* Blog Content Ends */}
 
             {/* Contact Content Starts */}
-            {activeSection === 'contact' && <div className="contact react-tabs__tab-panel--selected" role="main">
+            {activeSection === 'contact' && <div className="contact" role="main">
               <TabTitle backgroundLabel={menuLabels.contact}>
                 get in <span>touch</span>
               </TabTitle>

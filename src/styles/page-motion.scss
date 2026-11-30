@@ -34,9 +34,3 @@
   pointer-events: auto !important;
   transition-property: none;
 }
-
-// The approved entrance has no covering wipe on any main section.
-.tab-panel_list > div.react-tabs__tab-panel--selected::after {
-  animation: none;
-  visibility: hidden;
-}
