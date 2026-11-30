@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import Link from 'next/link';
 import BackToTop from './BackToTop';
 
 afterEach(() => {
@@ -20,8 +21,8 @@ it.each([
   render(
     <>
       <nav className="header">
-        <a href="/">Home</a>
-        <a href="/work" aria-current="page">Work</a>
+        <Link href="/" prefetch={false}>Home</Link>
+        <Link href="/work" prefetch={false} aria-current="page">Work</Link>
       </nav>
       <BackToTop />
     </>,
