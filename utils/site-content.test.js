@@ -27,13 +27,14 @@ describe('shared public profile and static content', () => {
     expect(outputs['README.md']).toContain('https://github.com/alex-river/portfolio/issues/new/choose');
     expect(outputs['public/favicon.svg']).toContain('Lex retro pixel avatar favicon');
     expect(outputs['.github/ISSUE_TEMPLATE/01-bug.yml']).toContain('https://example.com, project viewer');
-    expect(outputs['public/legal/privacy-policy/index.html']).toContain('Example City, Example Country');
+    expect(outputs['public/legal/privacy-policy/index.html']).not.toMatch(/Example City|Example Country/);
     expect(outputs['public/legal/privacy-policy/index.html']).toContain('example.com, is the personal portfolio of Alex River (Lex)');
     for (const file of ['privacy-policy', 'terms', 'cookie-policy']) {
       expect(outputs[`public/legal/${file}/index.html`]).toContain('legal@example.com');
     }
-    // A current location must never rewrite the legal jurisdiction.
-    expect(outputs['public/legal/terms/index.html']).toContain('laws of Thailand');
+    const terms = outputs['public/legal/terms/index.html'];
+    expect(terms).not.toMatch(/laws of Thailand|Example Country/);
+    expect(terms).toContain('This does not limit any statutory rights you may have as a consumer');
   });
 
   it('keeps public and legal email settings independent', () => {
