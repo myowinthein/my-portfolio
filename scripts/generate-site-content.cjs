@@ -52,10 +52,34 @@ function renderLegalPage(layout, slug, values) {
   const title = /^# ([^\r\n]+)/.exec(document)?.[1];
   if (!title) throw new Error(`Expected a top-level heading in ${source}`);
 
+  const tokens = markdown.parse(document, {});
+  const sections = [];
+  const ids = new Set();
+  tokens.forEach((token, index) => {
+    if (token.type !== 'heading_open' || token.tag !== 'h2') return;
+    const label = (tokens[index + 1].children ?? [])
+      .map(child => child.type === 'softbreak' ? ' ' : child.content).join('');
+    const base = label.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'section';
+    let id = base;
+    for (let suffix = 2; ids.has(id); suffix++) id = `${base}-${suffix}`;
+    ids.add(id);
+    token.attrSet('id', id);
+    token.attrSet('tabindex', '-1');
+    sections.push({ id, label });
+  });
+  const links = sections.map(({ id, label }) => (
+    `<a href="#${id}">${markdown.utils.escapeHtml(label)}</a>`
+  )).join('\n');
+  const firstSection = tokens.findIndex(token => token.type === 'heading_open' && token.tag === 'h2');
+  const mobileContents = `<details class="legal-mobile-contents"><summary>On this page</summary><nav aria-label="Document sections">${links}</nav></details>`;
+  const renderTokens = list => markdown.renderer.render(list, markdown.options, {}).trimEnd();
+
   return renderTemplate(layout, {
     source: `src/content/templates/${source}`,
     title: markdown.utils.escapeHtml(title),
-    body: markdown.render(document).trimEnd(),
+    contents: `<aside class="legal-contents" aria-label="On this page"><p>On this page</p><nav aria-label="Document sections">${links}</nav></aside>`,
+    body: firstSection < 0 ? renderTokens(tokens)
+      : `${renderTokens(tokens.slice(0, firstSection))}\n${mobileContents}\n${renderTokens(tokens.slice(firstSection))}`,
   }, 'text');
 }
 

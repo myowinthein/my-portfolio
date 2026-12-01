@@ -82,6 +82,19 @@ describe('shared public profile and static content', () => {
     }
   });
 
+  it.each(['privacy-policy', 'cookie-policy', 'terms'])('links both contents menus to the rendered sections in %s', slug => {
+    const output = renderArtifacts().find(({ file }) => file === `public/legal/${slug}/index.html`);
+    const document = new DOMParser().parseFromString(output.content, 'text/html');
+    const headings = [...document.querySelectorAll('main h2')];
+    expect(headings.length).toBeGreaterThan(1);
+    expect(new Set(headings.map(heading => heading.id)).size).toBe(headings.length);
+    for (const selector of ['.legal-contents nav', '.legal-mobile-contents nav']) {
+      const links = [...document.querySelectorAll(`${selector} a`)];
+      expect(links.map(link => document.getElementById(link.hash.slice(1)))).toEqual(headings);
+      expect(links.map(link => link.textContent)).toEqual(headings.map(heading => heading.textContent));
+    }
+  });
+
   it('escapes profile text for HTML and SVG without enabling markup', () => {
     expect(renderTemplate('<title>{{nickname}}</title>', { nickname: '<Lex & "River">' }, 'html'))
       .toBe('<title>&lt;Lex &amp; &quot;River&quot;&gt;</title>');

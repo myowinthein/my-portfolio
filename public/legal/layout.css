@@ -23,6 +23,80 @@ body {
   padding: clamp(1.75rem, 6vw, 4rem) var(--legal-gutter) clamp(3rem, 9vw, 6.5rem);
 }
 
+.legal-layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 68ch);
+  align-items: start;
+  gap: clamp(2rem, 5vw, 4rem);
+  box-sizing: border-box;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: clamp(1.75rem, 6vw, 4rem) var(--legal-gutter) clamp(3rem, 9vw, 6.5rem);
+}
+
+.legal-layout .legal-main {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.legal-contents {
+  position: sticky;
+  top: 1.5rem;
+  max-height: calc(100dvh - 3rem);
+  overflow-y: auto;
+  margin-top: 3.5rem;
+  padding: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.legal-contents p {
+  margin: 0 0 0.75rem;
+  color: color-mix(in srgb, var(--legal-text) 75%, var(--legal-background));
+}
+
+.legal-contents nav { display: grid; }
+.legal-contents a {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 2px solid color-mix(in srgb, var(--legal-text) 25%, var(--legal-background));
+  color: color-mix(in srgb, var(--legal-text) 75%, var(--legal-background));
+  text-decoration-skip-ink: none;
+}
+
+.legal-contents a:is(:hover, :focus-visible, [aria-current="location"]) {
+  color: var(--legal-link);
+  border-color: var(--legal-link);
+}
+
+.legal-mobile-contents { display: none; }
+.legal-copy h2 { scroll-margin-top: 1.5rem; }
+
+@media (max-width: 64rem) {
+  .legal-layout { display: block; max-width: calc(68ch + 2 * var(--legal-gutter)); }
+  .legal-contents { display: none; }
+  .legal-mobile-contents {
+    display: block;
+    margin-block: 1.5rem;
+    padding-block: 0.25rem;
+    border-block: 1px solid color-mix(in srgb, var(--legal-text) 25%, var(--legal-background));
+    font-size: 0.875rem;
+  }
+  .legal-mobile-contents summary { box-sizing: border-box; min-height: 44px; padding-block: 0.625rem; cursor: pointer; }
+  .legal-mobile-contents nav { display: grid; padding: 4px; }
+  .legal-mobile-contents a { display: flex; align-items: center; min-height: 44px; text-decoration-skip-ink: none; }
+}
+
+@media print {
+  .legal-layout { display: block; padding: 0; }
+  .legal-contents, .legal-mobile-contents, .legal-home { display: none; }
+}
+
 .legal-copy h1 {
   margin: 0;
   font-size: clamp(2.1rem, 1.5rem + 2.65vw, 3.55rem);
