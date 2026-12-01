@@ -6,7 +6,9 @@ body {
 }
 
 .legal-home {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   box-sizing: border-box;
   min-height: 44px;
   margin-bottom: 0.75rem;
@@ -14,6 +16,13 @@ body {
   color: var(--legal-text);
   font-size: 0.9375rem;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.legal-home-label {
+  text-decoration: underline;
+  text-decoration-thickness: inherit;
+  text-underline-offset: inherit;
   text-decoration-skip-ink: none;
 }
 
