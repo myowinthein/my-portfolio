@@ -57,6 +57,31 @@ describe('shared public profile and static content', () => {
     }
   });
 
+  it('preserves code and external link treatment when rendering the Cookie Policy', () => {
+    const output = renderArtifacts().find(({ file }) => file === 'public/legal/cookie-policy/index.html');
+    const document = new DOMParser().parseFromString(output.content, 'text/html');
+    expect(document.querySelector('main code')?.textContent).toBe('_GRECAPTCHA');
+
+    const provider = document.querySelector('main a[href^="https://"]');
+    expect(provider?.getAttribute('rel')).toBe('noopener noreferrer nofollow');
+    expect(provider?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    for (const href of ['/legal/privacy-policy', `mailto:${profile.email}`]) {
+      const link = document.querySelector(`main a[href="${href}"]`);
+      expect(link).not.toBeNull();
+      expect(link?.hasAttribute('rel')).toBe(false);
+      expect(link?.querySelector('svg')).toBeNull();
+    }
+  });
+
+  it('places the portfolio return link directly above each legal title', () => {
+    for (const { content } of renderArtifacts().filter(({ file }) => file.startsWith('public/legal/'))) {
+      const document = new DOMParser().parseFromString(content, 'text/html');
+      const title = document.querySelector('main h1');
+      expect(title?.previousElementSibling?.matches('a[href="/"]')).toBe(true);
+      expect(title?.previousElementSibling?.textContent).toContain('Back to portfolio');
+    }
+  });
+
   it('escapes profile text for HTML and SVG without enabling markup', () => {
     expect(renderTemplate('<title>{{nickname}}</title>', { nickname: '<Lex & "River">' }, 'html'))
       .toBe('<title>&lt;Lex &amp; &quot;River&quot;&gt;</title>');

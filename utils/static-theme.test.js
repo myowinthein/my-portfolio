@@ -27,8 +27,12 @@ describe('standalone page theme', () => {
 
   it.each(['privacy-policy', 'cookie-policy', 'terms'])('initializes %s before its content', page => {
     const html = readFileSync(`public/legal/${page}/index.html`, 'utf8');
-    expect(html).toContain('<link rel="stylesheet" href="/legal/theme.css">');
-    expect(html).toContain('<script src="/theme.js"></script>');
-    expect(html.indexOf('<script src="/theme.js"></script>')).toBeLessThan(html.indexOf('<main>'));
+    const document = new DOMParser().parseFromString(html, 'text/html');
+    const initializer = document.querySelector('script[src="/theme.js"]');
+    const content = document.querySelector('header, main');
+    expect(document.querySelector('link[rel="stylesheet"][href="/legal/theme.css"]')).not.toBeNull();
+    expect(initializer).not.toBeNull();
+    expect(content).not.toBeNull();
+    expect(initializer.compareDocumentPosition(content) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
