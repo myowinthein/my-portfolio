@@ -3,7 +3,7 @@ import ExternalTextLink from "./ExternalTextLink";
 import emailjs from "@emailjs/browser";
 import InvisibleRecaptcha from "./InvisibleRecaptcha";
 import CharacterCount from "./CharacterCount";
-import { emailjsServiceId, emailjsTemplateId, emailjsPublicKey } from "../config";
+import { emailjsServiceId, emailjsTemplateId, emailjsPublicKey, recaptchaSiteKey } from "../config";
 
 const FIELD_LIMITS = { name: 100, email: 254, subject: 200, message: 5000 };
 const COOLDOWN_KEY = "contact-retry-at";
@@ -27,6 +27,8 @@ const Contact = () => {
   const [composingField, setComposingField] = useState(null);
   const { name: invalidField, message: fieldError } = validationError ?? {};
   const isLoading = status === "verifying" || status === "sending";
+  const isConfigured = Boolean(emailjsServiceId && emailjsTemplateId && emailjsPublicKey && recaptchaSiteKey);
+  const fieldsDisabled = !isConfigured || isLoading;
 
   const updateCountdown = () => {
     const remaining = Math.max(0, retryAt.current - Date.now());
@@ -87,7 +89,7 @@ const Contact = () => {
 
   const sendEmail = async (event) => {
     event.preventDefault();
-    if (submitting.current || Date.now() < retryAt.current || form.current.elements.website.value) return;
+    if (!isConfigured || submitting.current || Date.now() < retryAt.current || form.current.elements.website.value) return;
     setFeedback(null);
     const values = validateForm();
     if (!values) return;
@@ -188,6 +190,7 @@ const Contact = () => {
       <form id="myForm" className="contactform" ref={form} onSubmit={sendEmail} noValidate aria-busy={isLoading}
         onCompositionStart={(event) => setComposingField(event.target.name)}
         onCompositionEnd={() => setComposingField(null)}>
+        {!isConfigured && <p>The contact form is unavailable. You can email me directly.</p>}
         <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />
         </div>
@@ -203,7 +206,7 @@ const Contact = () => {
                 required
                 aria-invalid={invalidField === "name" || undefined}
                 aria-describedby={invalidField === "name" ? "contact-name-error" : undefined}
-                disabled={isLoading}
+                disabled={fieldsDisabled}
                 onInput={clearFieldError}
               />
               {invalidField === "name" && (
@@ -225,7 +228,7 @@ const Contact = () => {
                 required
                 aria-invalid={invalidField === "email" || undefined}
                 aria-describedby={invalidField === "email" ? "contact-email-error" : undefined}
-                disabled={isLoading}
+                disabled={fieldsDisabled}
                 onInput={clearFieldError}
               />
               {invalidField === "email" && (
@@ -244,7 +247,7 @@ const Contact = () => {
                 required
                 aria-invalid={invalidField === "subject" || undefined}
                 aria-describedby={invalidField === "subject" ? "contact-subject-error" : "contact-subject-limit"}
-                disabled={isLoading}
+                disabled={fieldsDisabled}
                 onInput={clearFieldError}
               />
               {invalidField === "subject" ? (
@@ -264,7 +267,7 @@ const Contact = () => {
                 required
                 aria-invalid={invalidField === "message" || undefined}
                 aria-describedby={invalidField === "message" ? "contact-message-error" : "contact-message-limit"}
-                disabled={isLoading}
+                disabled={fieldsDisabled}
                 onFocus={keepMessageVisible}
                 onInput={clearFieldError}
               />
@@ -277,7 +280,7 @@ const Contact = () => {
           </div>
 
           <div className="col-12">
-            <button ref={submitButton} type="submit" className="button" disabled={isLoading || retrySeconds > 0}
+            <button ref={submitButton} type="submit" className="button" disabled={fieldsDisabled || retrySeconds > 0}
               aria-describedby={showCooldown ? "contact-cooldown" : undefined}>
               <span className="button-text">
                 {buttonText}
@@ -293,18 +296,20 @@ const Contact = () => {
               {feedback?.message}
             </div>
             {showCooldown && <p id="contact-cooldown" className="contact-cooldown">{cooldownText}</p>}
-            <p className="recaptcha-disclaimer open-sans-font">
-              This site is protected by reCAPTCHA and the Google{" "}
-              <ExternalTextLink href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</ExternalTextLink>
-              {" "}and{" "}
-              <ExternalTextLink href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer nofollow">Terms of Service</ExternalTextLink>
-              {" "}apply.
-            </p>
+            {isConfigured && (
+              <p className="recaptcha-disclaimer open-sans-font">
+                This site is protected by reCAPTCHA and the Google{" "}
+                <ExternalTextLink href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Privacy Policy</ExternalTextLink>
+                {" "}and{" "}
+                <ExternalTextLink href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer nofollow">Terms of Service</ExternalTextLink>
+                {" "}apply.
+              </p>
+            )}
           </div>
 
         </div>
       </form>
-      <InvisibleRecaptcha ref={recaptcha} />
+      {isConfigured && <InvisibleRecaptcha ref={recaptcha} />}
     </>
   );
 };

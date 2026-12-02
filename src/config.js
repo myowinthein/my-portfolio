@@ -46,7 +46,7 @@ export const metaImage = `${siteURL}/assets/img/hero/meta.jpeg`
 export const metaImageAlt = 'Myo Win Thein seated outdoors in front of a row of cafés';
 
 // contact — EmailJS service + reCAPTCHA v2 (public client-side keys; see CLAUDE.md)
-export const emailjsServiceId = 'service_ymrfc1k';
-export const emailjsTemplateId = 'template_vnchh1m';
-export const emailjsPublicKey = 'qf-Hdel_0um8Wj7YK';
-export const recaptchaSiteKey = '6LcJXnAtAAAAAFpkoXk-BCJevn9CMXoxwjMKXWEY';
+export const emailjsServiceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID?.trim();
+export const emailjsTemplateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID?.trim();
+export const emailjsPublicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?.trim();
+export const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim();

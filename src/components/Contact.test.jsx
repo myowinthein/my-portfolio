@@ -5,12 +5,14 @@ import userEvent from '@testing-library/user-event';
 import emailjs from '@emailjs/browser';
 import Contact from './Contact';
 
+const contactConfig = vi.hoisted(() => ({ recaptchaSiteKey: 'test-site-key' }));
+
 vi.mock('@emailjs/browser', () => ({ default: { send: vi.fn() } }));
 vi.mock('../config', () => ({
   emailjsServiceId: 'test-service',
   emailjsTemplateId: 'test-template',
   emailjsPublicKey: 'test-public-key',
-  recaptchaSiteKey: 'test-site-key',
+  get recaptchaSiteKey() { return contactConfig.recaptchaSiteKey; },
 }));
 vi.mock('next/script', () => ({
   default: function MockScript(props) {
@@ -59,6 +61,7 @@ const completeCaptcha = async (token = 'fake-token') => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  contactConfig.recaptchaSiteKey = 'test-site-key';
   emailjs.send.mockReset().mockResolvedValue(undefined);
   sessionStorage.clear();
   delete window.grecaptcha;
@@ -72,6 +75,19 @@ afterEach(() => {
 });
 
 describe('Contact', () => {
+  it('disables contact sending and skips CAPTCHA when a setting is missing', async () => {
+    contactConfig.recaptchaSiteKey = undefined;
+    installGrecaptcha();
+    render(<Contact />);
+
+    expect(screen.getByText(/The contact form is unavailable/)).toBeVisible();
+    expect(screen.getByLabelText('YOUR MESSAGE')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeDisabled();
+    await submit();
+    expect(window.grecaptcha.render).not.toHaveBeenCalled();
+    expect(emailjs.send).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['YOUR SUBJECT', 200],
     ['YOUR MESSAGE', 5000],
