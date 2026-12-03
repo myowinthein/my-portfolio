@@ -14,14 +14,14 @@ Built with Next.js, React, and SCSS, based on the Tunis template by ib-themes.
 
 ## Run locally
 
-From the repository root, run the following with Node.js 24.15.0 or later in the 24.x series.
+Install Node.js, run the following commands from the project root, then open the local URL shown in your terminal.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Next.js. Run `npm test` for the test suite or `npm run build` for a production build.
+Run `npm test` for the test suite or `npm run build` for a production build.
 
 To test the contact form, copy `.env.example` to `.env.local` and enter a reCAPTCHA v2 Invisible site key for `localhost`. With `npm run dev`, the form validates input, runs reCAPTCHA, and simulates delivery.
 
