@@ -23,7 +23,7 @@ npm run dev
 
 Run `npm test` for the test suite or `npm run build` for a production build.
 
-To use the contact form locally, copy `.env.local.example` to `.env.local` and follow the comments in the file to fill in the credentials. Local submissions send real emails.
+To send emails locally, copy `.env.local.example` to `.env.local` and follow its comments.
 
 ## Contributing
 
