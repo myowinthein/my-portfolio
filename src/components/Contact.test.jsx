@@ -5,12 +5,15 @@ import userEvent from '@testing-library/user-event';
 import emailjs from '@emailjs/browser';
 import Contact from './Contact';
 
-const contactConfig = vi.hoisted(() => ({ recaptchaSiteKey: 'test-site-key' }));
+const contactConfig = vi.hoisted(() => ({
+  emailjsTemplateId: 'test-template',
+  recaptchaSiteKey: 'test-site-key',
+}));
 
 vi.mock('@emailjs/browser', () => ({ default: { send: vi.fn() } }));
 vi.mock('../config', () => ({
   emailjsServiceId: 'test-service',
-  emailjsTemplateId: 'test-template',
+  get emailjsTemplateId() { return contactConfig.emailjsTemplateId; },
   emailjsPublicKey: 'test-public-key',
   get recaptchaSiteKey() { return contactConfig.recaptchaSiteKey; },
 }));
@@ -61,6 +64,7 @@ const completeCaptcha = async (token = 'fake-token') => {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  contactConfig.emailjsTemplateId = 'test-template';
   contactConfig.recaptchaSiteKey = 'test-site-key';
   emailjs.send.mockReset().mockResolvedValue(undefined);
   sessionStorage.clear();
@@ -70,11 +74,31 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   delete window.grecaptcha;
 });
 
 describe('Contact', () => {
+  it.each([undefined, 'test-template'])('verifies and simulates local delivery with template %s', async (templateId) => {
+    vi.stubEnv('NODE_ENV', 'development');
+    contactConfig.emailjsTemplateId = templateId;
+    installGrecaptcha();
+    window.grecaptcha.execute.mockImplementation(() => {});
+    render(<Contact />);
+
+    fillForm();
+    expect(screen.getByRole('button', { name: 'Test Message' })).toBeEnabled();
+    await submit();
+    expect(window.grecaptcha.execute).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Test complete. Delivery was simulated.')).not.toBeInTheDocument();
+
+    await completeCaptcha();
+    expect(screen.getByText('Test complete. Delivery was simulated.')).toBeVisible();
+    expect(screen.getByLabelText('YOUR MESSAGE')).toHaveValue('');
+    expect(emailjs.send).not.toHaveBeenCalled();
+  });
+
   it('disables contact sending and skips CAPTCHA when a setting is missing', async () => {
     contactConfig.recaptchaSiteKey = undefined;
     installGrecaptcha();

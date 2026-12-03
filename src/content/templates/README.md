@@ -23,7 +23,9 @@ npm run dev
 
 Open the local URL printed by Next.js. Run `npm test` for the test suite or `npm run build` for a production build.
 
-To test the contact form, copy `.env.example` to `.env.local` and enter your EmailJS test template settings and a reCAPTCHA v2 Invisible site key for `localhost`. In EmailJS, enable reCAPTCHA verification on the test template and enter the matching secret there. The site runs with contact sending disabled until all four settings are supplied.
+To test the contact form, copy `.env.example` to `.env.local` and enter a reCAPTCHA v2 Invisible site key for `localhost`. With `npm run dev`, the form validates input, runs reCAPTCHA, and simulates delivery.
+
+For production, set the three EmailJS values and the reCAPTCHA site key for the deployed domain. In the EmailJS contact template, enable reCAPTCHA v2 verification with the matching production secret.
 
 ## Contributing
 
