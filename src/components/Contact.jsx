@@ -191,9 +191,7 @@ const Contact = () => {
         onCompositionStart={(event) => setComposingField(event.target.name)}
         onCompositionEnd={() => setComposingField(null)}>
         {!isConfigured && <p>The contact form is unavailable. You can email me directly.</p>}
-        <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
-          <input type="text" name="website" tabIndex={-1} autoComplete="off" />
-        </div>
+        <input type="text" name="website" autoComplete="off" hidden />
         <div className="row">
           <div className="col-12 col-md-6">
             <div className="form-group">
