@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import ExternalTextLink from "./ExternalTextLink";
 import emailjs from "@emailjs/browser";
+import { toast } from "react-toastify";
 import InvisibleRecaptcha from "./InvisibleRecaptcha";
 import CharacterCount from "./CharacterCount";
 import { emailjsServiceId, emailjsTemplateId, emailjsPublicKey, recaptchaSiteKey } from "../config";
@@ -17,12 +18,11 @@ const Contact = () => {
   const retryAt = useRef(0);
   const submitButton = useRef(null);
   const cancelButton = useRef(null);
-  const feedbackRegion = useRef(null);
+  const errorToast = useRef(null);
   const focusAfterAttempt = useRef(null);
   const [status, setStatus] = useState("idle");
   const [retrySeconds, setRetrySeconds] = useState(0);
   const [validationError, setValidationError] = useState(null);
-  const [feedback, setFeedback] = useState(null);
   const [drafts, setDrafts] = useState({ subject: "", message: "" });
   const [composingField, setComposingField] = useState(null);
   const { name: invalidField, message: fieldError } = validationError ?? {};
@@ -50,6 +50,7 @@ const Contact = () => {
     return () => {
       mounted.current = false;
       clearTimeout(cooldownTimer.current);
+      if (errorToast.current !== null) toast.dismiss(errorToast.current);
     };
     // The countdown reads refs and keeps its original timer for this mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -60,7 +61,7 @@ const Contact = () => {
     const target = focusAfterAttempt.current;
     focusAfterAttempt.current = null;
     target.current?.focus();
-  }, [isLoading, feedback]);
+  }, [isLoading]);
 
   const validateForm = () => {
     const values = {};
@@ -90,9 +91,9 @@ const Contact = () => {
   const sendEmail = async (event) => {
     event.preventDefault();
     if (!isConfigured || submitting.current || Date.now() < retryAt.current || form.current.elements.website.value) return;
-    setFeedback(null);
     const values = validateForm();
     if (!values) return;
+    if (errorToast.current !== null) toast.dismiss(errorToast.current);
 
     const startedWithFocus = form.current.contains(document.activeElement);
     const recoverFocus = (target) => {
@@ -111,9 +112,9 @@ const Contact = () => {
     } catch (error) {
       submitting.current = false;
       if (mounted.current) {
-        recoverFocus(error.name === "AbortError" ? submitButton : feedbackRegion);
+        recoverFocus(submitButton);
         setStatus("idle");
-        if (error.name !== "AbortError") setFeedback({ type: "error", message: error.message });
+        if (error.name !== "AbortError") errorToast.current = toast.error(error.message, { autoClose: false });
       }
       return;
     }
@@ -134,16 +135,16 @@ const Contact = () => {
         "g-recaptcha-response": token,
       }, emailjsPublicKey);
       if (mounted.current) {
-        setFeedback({ type: "success", message: "Message sent." });
+        toast.success("Message sent.", { role: "status" });
         form.current.reset();
         setDrafts({ subject: "", message: "" });
       }
     } catch {
-      if (mounted.current) setFeedback({ type: "error", message: "Couldn’t send your message." });
+      if (mounted.current) errorToast.current = toast.error("Couldn’t send your message.", { autoClose: false });
     } finally {
       submitting.current = false;
       if (mounted.current) {
-        recoverFocus(feedbackRegion);
+        recoverFocus(submitButton);
         setStatus("idle");
         recaptcha.current.reset();
       }
@@ -153,11 +154,7 @@ const Contact = () => {
   let buttonText = "Send Message";
   if (status === "verifying") buttonText = "Verifying...";
   else if (status === "sending") buttonText = "Sending...";
-
-  const showCooldown = !isLoading && retrySeconds > 0;
-  let cooldownText = `You can send a message in ${retrySeconds}s.`;
-  if (feedback?.type === "success") cooldownText = `You can send another message in ${retrySeconds}s.`;
-  else if (feedback?.type === "error") cooldownText = `Try again in ${retrySeconds}s.`;
+  else if (retrySeconds > 0) buttonText = `Send again in ${retrySeconds}s`;
 
   const clearFieldError = (event) => {
     const { name, value } = event.target;
@@ -278,8 +275,8 @@ const Contact = () => {
           </div>
 
           <div className="col-12">
-            <button ref={submitButton} type="submit" className="button" disabled={fieldsDisabled || retrySeconds > 0}
-              aria-describedby={showCooldown ? "contact-cooldown" : undefined}>
+            <button ref={submitButton} type="submit" className="button" disabled={fieldsDisabled}
+              aria-disabled={retrySeconds > 0 || undefined}>
               <span className="button-text">
                 {buttonText}
               </span>
@@ -290,10 +287,6 @@ const Contact = () => {
                 Cancel verification
               </button>
             )}
-            <div ref={feedbackRegion} tabIndex={-1} className={`contact-feedback ${feedback?.type || ""}`} role="status" aria-atomic="true">
-              {feedback?.message}
-            </div>
-            {showCooldown && <p id="contact-cooldown" className="contact-cooldown">{cooldownText}</p>}
             {isConfigured && (
               <p className="recaptcha-disclaimer open-sans-font">
                 This site is protected by reCAPTCHA and the Google{" "}

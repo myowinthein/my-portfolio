@@ -1,9 +1,12 @@
 import React, { StrictMode, useEffect } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render as renderComponent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import emailjs from '@emailjs/browser';
 import Contact from './Contact';
+import Wrapper from '../layout/wrapper';
+
+const render = (component) => renderComponent(<Wrapper>{component}</Wrapper>);
 
 const contactConfig = vi.hoisted(() => ({
   emailjsTemplateId: 'test-template',
@@ -53,13 +56,22 @@ const fillForm = (overrides = {}) => {
   });
 };
 
+const flushToasts = async () => {
+  await act(async () => {
+    if (vi.isFakeTimers()) await vi.advanceTimersByTimeAsync(0);
+    else await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+};
+
 const submit = async () => {
   await act(async () => { fireEvent.submit(document.querySelector('#myForm')); });
+  await flushToasts();
 };
 
 const completeCaptcha = async (token = 'fake-token') => {
   captchaResponse = token;
   await act(async () => { recaptchaCallbacks.callback(token); });
+  await flushToasts();
 };
 
 beforeEach(() => {
@@ -236,7 +248,7 @@ describe('Contact', () => {
     render(<Contact />);
     fillForm();
     await submit();
-    expect(screen.getByRole('status')).toHaveTextContent('reCAPTCHA is still loading. Please try again.');
+    expect(screen.getByRole('alert')).toHaveTextContent('reCAPTCHA is still loading. Please try again.');
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();
   });
@@ -253,9 +265,10 @@ describe('Contact', () => {
     }, 'test-public-key');
     expect(screen.getByRole('status')).toHaveTextContent('Message sent.');
     expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toHaveValue('');
-    const send = screen.getByRole('button', { name: 'Send Message' });
-    expect(send).toBeDisabled();
-    expect(send).toHaveAccessibleDescription('You can send another message in 30s.');
+    const send = screen.getByRole('button', { name: 'Send again in 30s' });
+    expect(send).toHaveAttribute('aria-disabled', 'true');
+    expect(send).not.toHaveAccessibleDescription();
+    expect(document.querySelector('.contact-feedback, .contact-cooldown')).toBeNull();
   });
 
   it('blocks duplicate submits and callbacks while sending', async () => {
@@ -308,7 +321,7 @@ describe('Contact', () => {
     render(<Contact />);
     fillForm();
     await submit();
-    expect(screen.getByRole('status')).not.toBeEmptyDOMElement();
+    expect(screen.getByRole('alert')).not.toBeEmptyDOMElement();
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();
     expect(sessionStorage.getItem('contact-retry-at')).toBeNull();
@@ -322,18 +335,19 @@ describe('Contact', () => {
     fillForm();
     screen.getByRole('button', { name: 'Send Message' }).focus();
     await submit();
-    const feedback = screen.getByRole('status');
+    const feedback = screen.getByRole('alert');
     expect(feedback).toHaveTextContent('Couldn’t send your message.');
-    expect(feedback).toHaveFocus();
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
-    const send = screen.getByRole('button', { name: 'Send Message' });
-    expect(send).toBeDisabled();
-    expect(send).toHaveAccessibleDescription('Try again in 30s.');
+    const send = screen.getByRole('button', { name: 'Send again in 30s' });
+    expect(send).toHaveAttribute('aria-disabled', 'true');
+    expect(send).toHaveFocus();
+    fireEvent.click(send);
     await submit();
     expect(emailjs.send).toHaveBeenCalledTimes(1);
     await act(async () => { vi.advanceTimersByTime(30000); });
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
-    expect(send).not.toHaveAccessibleDescription();
+    expect(send).not.toHaveAttribute('aria-disabled');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t send your message.');
     await submit();
     expect(emailjs.send).toHaveBeenCalledTimes(2);
   });
@@ -346,7 +360,8 @@ describe('Contact', () => {
     fillForm();
     await submit();
     await act(async () => { vi.advanceTimersByTime(120000); });
-    expect(screen.getByRole('status')).toHaveTextContent('Verification timed out. Please try again.');
+    await flushToasts();
+    expect(screen.getByRole('alert')).toHaveTextContent('Verification timed out. Please try again.');
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();
   });
@@ -357,7 +372,7 @@ describe('Contact', () => {
     fillForm();
     act(() => { vi.advanceTimersByTime(15000); });
     await submit();
-    expect(screen.getByRole('status')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     installGrecaptcha();
     act(() => { scriptCallbacks.onReady(); });
@@ -375,7 +390,7 @@ describe('Contact', () => {
     if (failure === 'script loading') act(() => { scriptCallbacks.onError(); });
 
     await submit();
-    expect(screen.getByRole('status')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();
@@ -418,12 +433,11 @@ describe('Contact', () => {
     await submit();
     first.unmount();
     render(<Contact />);
-    const send = screen.getByRole('button', { name: 'Send Message' });
-    expect(send).toBeDisabled();
-    expect(send).toHaveAccessibleDescription(/You can send a message in \d+s\./);
+    const send = screen.getByRole('button', { name: /Send again in \d+s/ });
+    expect(send).toHaveAttribute('aria-disabled', 'true');
     await act(async () => { finishSend(); });
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
-    expect(send).toBeDisabled();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(send).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('supports React Strict Mode without duplicating the widget', async () => {

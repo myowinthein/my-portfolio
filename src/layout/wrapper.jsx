@@ -5,7 +5,7 @@ const Wrapper = ({ children }) => {
   return (
     <>
       {children}
-      <ToastContainer />
+      <ToastContainer position="top-center" autoClose={2000} hideProgressBar closeOnClick={false} draggable={false} />
     </>
   );
 };
