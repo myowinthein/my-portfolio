@@ -23,7 +23,7 @@ npm run dev
 
 Run `npm test` for the test suite or `npm run build` for a production build.
 
-To send emails locally, copy `.env.local.example` to `.env.local` and follow its comments.
+Copy `.env.local.example` to `.env.local` and follow the instructions there to fill in the credentials.
 
 ## Contributing
 
