@@ -23,7 +23,7 @@ npm run dev
 
 Run `npm test` for the test suite or `npm run build` for a production build.
 
-Copy `.env.local.example` to `.env.local` and follow the instructions there to fill in the credentials.
+Copy `.env.example` to `.env.local` and follow the instructions there to fill in the credentials.
 
 ## Contributing
 
