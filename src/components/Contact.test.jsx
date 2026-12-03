@@ -80,22 +80,37 @@ afterEach(() => {
 });
 
 describe('Contact', () => {
-  it.each([undefined, 'test-template'])('verifies and simulates local delivery with template %s', async (templateId) => {
+  it('verifies CAPTCHA and sends through EmailJS during local development', async () => {
     vi.stubEnv('NODE_ENV', 'development');
-    contactConfig.emailjsTemplateId = templateId;
     installGrecaptcha();
     window.grecaptcha.execute.mockImplementation(() => {});
     render(<Contact />);
 
     fillForm();
-    expect(screen.getByRole('button', { name: 'Test Message' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     await submit();
     expect(window.grecaptcha.execute).toHaveBeenCalledOnce();
-    expect(screen.queryByText('Test complete. Delivery was simulated.')).not.toBeInTheDocument();
+    expect(emailjs.send).not.toHaveBeenCalled();
 
     await completeCaptcha();
-    expect(screen.getByText('Test complete. Delivery was simulated.')).toBeVisible();
+    expect(emailjs.send).toHaveBeenCalledOnce();
+    expect(emailjs.send).toHaveBeenCalledWith('test-service', 'test-template', {
+      name: 'Jane Doe', email: 'jane@example.com', subject: 'Hello', message: 'Hi there',
+      time: expect.any(String), 'g-recaptcha-response': 'fake-token',
+    }, 'test-public-key');
+    expect(screen.getByText('Message sent.')).toBeVisible();
     expect(screen.getByLabelText('YOUR MESSAGE')).toHaveValue('');
+  });
+
+  it('requires EmailJS settings during local development', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    contactConfig.emailjsTemplateId = undefined;
+    installGrecaptcha();
+    render(<Contact />);
+
+    expect(screen.getByRole('button', { name: 'Send Message' })).toBeDisabled();
+    await submit();
+    expect(window.grecaptcha.render).not.toHaveBeenCalled();
     expect(emailjs.send).not.toHaveBeenCalled();
   });
 

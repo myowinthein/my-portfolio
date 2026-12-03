@@ -27,10 +27,7 @@ const Contact = () => {
   const [composingField, setComposingField] = useState(null);
   const { name: invalidField, message: fieldError } = validationError ?? {};
   const isLoading = status === "verifying" || status === "sending";
-  const simulatesDelivery = process.env.NODE_ENV === "development";
-  const isConfigured = Boolean(
-    recaptchaSiteKey && (simulatesDelivery || (emailjsServiceId && emailjsTemplateId && emailjsPublicKey))
-  );
+  const isConfigured = Boolean(emailjsServiceId && emailjsTemplateId && emailjsPublicKey && recaptchaSiteKey);
   const fieldsDisabled = !isConfigured || isLoading;
 
   const updateCountdown = () => {
@@ -131,18 +128,13 @@ const Contact = () => {
     }
     updateCountdown();
     try {
-      if (!simulatesDelivery) {
-        await emailjs.send(emailjsServiceId, emailjsTemplateId, {
-          ...values,
-          time: new Date().toISOString(),
-          "g-recaptcha-response": token,
-        }, emailjsPublicKey);
-      }
+      await emailjs.send(emailjsServiceId, emailjsTemplateId, {
+        ...values,
+        time: new Date().toISOString(),
+        "g-recaptcha-response": token,
+      }, emailjsPublicKey);
       if (mounted.current) {
-        setFeedback({
-          type: "success",
-          message: simulatesDelivery ? "Test complete. Delivery was simulated." : "Message sent.",
-        });
+        setFeedback({ type: "success", message: "Message sent." });
         form.current.reset();
         setDrafts({ subject: "", message: "" });
       }
@@ -158,7 +150,7 @@ const Contact = () => {
     }
   };
 
-  let buttonText = simulatesDelivery ? "Test Message" : "Send Message";
+  let buttonText = "Send Message";
   if (status === "verifying") buttonText = "Verifying...";
   else if (status === "sending") buttonText = "Sending...";
 

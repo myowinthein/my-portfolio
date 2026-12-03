@@ -23,7 +23,7 @@ npm run dev
 
 Run `npm test` for the test suite or `npm run build` for a production build.
 
-To test the contact form, copy `.env.example` to `.env.local` and enter a reCAPTCHA v2 Invisible site key for `localhost`. With `npm run dev`, the form validates input, runs reCAPTCHA, and simulates delivery.
+To use the contact form locally, copy `.env.local.example` to `.env.local` and fill in the EmailJS settings and a reCAPTCHA v2 Invisible site key registered for `localhost`. Local submissions send real emails.
 
 For production, set the three EmailJS values and the reCAPTCHA site key for the deployed domain. In the EmailJS contact template, enable reCAPTCHA v2 verification with the matching production secret.
 
