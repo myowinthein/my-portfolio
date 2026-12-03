@@ -12,7 +12,7 @@ The site also includes my experience, technical skills, articles from Medium, an
 
 Built with Next.js, React, and SCSS, based on the Tunis template by ib-themes.
 
-## Run locally
+## Local development
 
 Install Node.js, run the following commands from the project root, then open the local URL shown in your terminal.
 
