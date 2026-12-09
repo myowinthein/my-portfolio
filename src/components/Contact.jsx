@@ -313,15 +313,13 @@ const Contact = () => {
 
           <div className="col-12">
             <div className={serviceFeedback ? "contact-service-feedback" : undefined}>
-              <div role={invalidField ? undefined : "alert"} aria-atomic="true">
-                {serviceFeedback?.kind === "error" && (
-                  <p className="contact-service-error">{serviceFeedback.message}</p>
-                )}
-              </div>
-              <div aria-live="polite" aria-atomic="true">
-                {serviceFeedback?.kind === "pending" && <p>{serviceFeedback.message}</p>}
-              </div>
-              {serviceFeedback?.offerDirectEmail && emailLink}
+              <span className="contact-service-error" role={invalidField ? undefined : "alert"} aria-atomic="true">
+                {serviceFeedback?.kind === "error" && serviceFeedback.message}
+              </span>
+              <span aria-live="polite" aria-atomic="true">
+                {serviceFeedback?.kind === "pending" && serviceFeedback.message}
+              </span>
+              {serviceFeedback?.offerDirectEmail && <>{" "}{emailLink}</>}
             </div>
             <button ref={submitButton} type="submit" className="button" disabled={fieldsDisabled}
               aria-disabled={retrySeconds > 0 || undefined}>

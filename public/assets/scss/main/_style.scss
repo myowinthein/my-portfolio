@@ -1571,17 +1571,8 @@ body.light .contact .contactform .contact-field-error {
 .contact .contactform .contact-service-feedback {
   margin-bottom: 16px;
   color: var(--control-text-color);
-
-  p {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.6;
-  }
-
-  .contact-email-fallback {
-    display: inline-block;
-    margin-top: 4px;
-  }
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 .contact .contactform .contact-service-error {
