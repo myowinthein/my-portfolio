@@ -1568,6 +1568,42 @@ body.light .contact .contactform .contact-field-error {
   color: #a72b25;
 }
 
+.contact .contactform .contact-service-feedback {
+  margin-bottom: 16px;
+  color: var(--control-text-color);
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .contact-email-fallback {
+    display: inline-block;
+    margin-top: 4px;
+  }
+}
+
+.contact .contactform .contact-service-error {
+  color: #ffb4ab;
+}
+
+body.light .contact .contactform .contact-service-error {
+  color: #a72b25;
+}
+
+.contact .contactform .contact-email-fallback {
+  color: var(--main-primary-color);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.2em;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration-thickness: 2px;
+  }
+}
+
 .Toastify__toast-container {
   --toastify-color-light: var(--control-background);
   --toastify-text-color-light: var(--control-text-color);

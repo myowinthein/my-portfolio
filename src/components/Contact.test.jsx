@@ -15,6 +15,7 @@ const contactConfig = vi.hoisted(() => ({
 
 vi.mock('@emailjs/browser', () => ({ default: { send: vi.fn() } }));
 vi.mock('../config', () => ({
+  email: 'portfolio@example.com',
   emailjsServiceId: 'test-service',
   get emailjsTemplateId() { return contactConfig.emailjsTemplateId; },
   emailjsPublicKey: 'test-public-key',
@@ -109,7 +110,7 @@ describe('Contact', () => {
     expect(emailjs.send).toHaveBeenCalledWith('test-service', 'test-template', {
       name: 'Jane Doe', email: 'jane@example.com', subject: 'Hello', message: 'Hi there',
       time: expect.any(String), 'g-recaptcha-response': 'fake-token',
-    }, 'test-public-key');
+    }, { publicKey: 'test-public-key' });
     expect(screen.getByText('Message sent.')).toBeVisible();
     expect(screen.getByLabelText('YOUR MESSAGE')).toHaveValue('');
   });
@@ -132,6 +133,7 @@ describe('Contact', () => {
     render(<Contact />);
 
     expect(screen.getByText(/The contact form is unavailable/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Email me directly' })).toHaveAttribute('href', 'mailto:portfolio@example.com');
     expect(screen.getByLabelText('YOUR MESSAGE')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeDisabled();
     await submit();
@@ -196,7 +198,7 @@ describe('Contact', () => {
     expect(name.validationMessage).toBe('');
     expect(name).not.toHaveAttribute('aria-invalid');
     expect(name).not.toHaveAttribute('aria-describedby');
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
   });
 
   it.each([
@@ -231,7 +233,7 @@ describe('Contact', () => {
     expect(screen.queryByText('3 characters over the 200-character limit')).not.toBeInTheDocument();
 
     fireEvent.input(subject, { target: { value: 's'.repeat(202) } });
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
     expect(subject).toHaveAccessibleDescription('2 characters over the 200-character limit');
   });
 
@@ -262,7 +264,7 @@ describe('Contact', () => {
       name: 'Jane Doe', email: 'jane@example.com', subject: 'Hello', message: 'Hi there',
       time: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       'g-recaptcha-response': 'fake-token',
-    }, 'test-public-key');
+    }, { publicKey: 'test-public-key' });
     expect(screen.getByRole('status')).toHaveTextContent('Message sent.');
     expect(screen.getByRole('textbox', { name: 'YOUR NAME' })).toHaveValue('');
     const send = screen.getByRole('button', { name: 'Send again in 30s' });
@@ -272,6 +274,7 @@ describe('Contact', () => {
   });
 
   it('blocks duplicate submits and callbacks while sending', async () => {
+    vi.useFakeTimers();
     installGrecaptcha();
     let finishSend;
     emailjs.send.mockReturnValue(new Promise((resolve) => { finishSend = resolve; }));
@@ -284,7 +287,23 @@ describe('Contact', () => {
     expect(screen.getByRole('button', { name: 'Sending...' })).toBeDisabled();
     expect(screen.getByRole('textbox', { name: 'YOUR EMAIL' })).toBeDisabled();
     expect(emailjs.send).toHaveBeenCalledTimes(1);
+
+    act(() => vi.advanceTimersByTime(9999));
+    expect(screen.queryByRole('link', { name: 'Email me directly' })).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText('This is taking longer than expected.')).toBeVisible();
+    const fallback = screen.getByRole('link', { name: 'Email me directly' });
+    expect(fallback).toHaveAttribute('href', 'mailto:portfolio@example.com');
+    fallback.focus();
+    act(() => vi.advanceTimersByTime(20000));
+    await submit();
+    expect(emailjs.send).toHaveBeenCalledTimes(1);
+
     await act(async () => { finishSend(); });
+    await flushToasts();
+    expect(screen.getByRole('status')).toHaveTextContent('Message sent.');
+    expect(fallback).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send Message' })).toHaveFocus();
   });
 
   it('cancels verification and ignores late tokens before a fresh retry succeeds', async () => {
@@ -336,7 +355,8 @@ describe('Contact', () => {
     screen.getByRole('button', { name: 'Send Message' }).focus();
     await submit();
     const feedback = screen.getByRole('alert');
-    expect(feedback).toHaveTextContent('Couldn’t send your message.');
+    expect(feedback).toHaveTextContent('Couldn’t confirm your message was sent.');
+    expect(screen.getByRole('link', { name: 'Email me directly' })).toHaveAttribute('href', 'mailto:portfolio@example.com');
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     const send = screen.getByRole('button', { name: 'Send again in 30s' });
     expect(send).toHaveAttribute('aria-disabled', 'true');
@@ -347,9 +367,29 @@ describe('Contact', () => {
     await act(async () => { vi.advanceTimersByTime(30000); });
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(send).not.toHaveAttribute('aria-disabled');
-    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t send your message.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t confirm your message was sent.');
     await submit();
     expect(emailjs.send).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement();
+  });
+
+  it.each([
+    [429, 'Too many requests. Please try again later.'],
+    [422, 'Couldn’t send your message.'],
+  ])('shows recovery options for EmailJS status %i', async (status, message) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    installGrecaptcha();
+    emailjs.send.mockRejectedValueOnce({ status, text: 'Provider details' });
+    render(<Contact />);
+    fillForm();
+
+    await submit();
+
+    expect(screen.getByRole('alert')).toHaveTextContent(message);
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Provider details');
+    expect(screen.getByRole('link', { name: 'Email me directly' })).toHaveAttribute('href', 'mailto:portfolio@example.com');
+    expect(screen.getByLabelText('YOUR EMAIL')).not.toHaveAttribute('aria-invalid');
+    expect(screen.getByRole('button', { name: 'Send again in 30s' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('times out an abandoned challenge and enables a fresh attempt', async () => {
@@ -372,7 +412,8 @@ describe('Contact', () => {
     fillForm();
     act(() => { vi.advanceTimersByTime(15000); });
     await submit();
-    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load verification.');
+    expect(screen.getByRole('link', { name: 'Email me directly' })).toHaveAttribute('href', 'mailto:portfolio@example.com');
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     installGrecaptcha();
     act(() => { scriptCallbacks.onReady(); });
@@ -390,7 +431,8 @@ describe('Contact', () => {
     if (failure === 'script loading') act(() => { scriptCallbacks.onError(); });
 
     await submit();
-    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load verification. You can email me directly.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t load verification.');
+    expect(screen.getByRole('link', { name: 'Email me directly' })).toHaveAttribute('href', 'mailto:portfolio@example.com');
     expect(screen.getByRole('textbox', { name: 'YOUR MESSAGE' })).toHaveValue('Hi there');
     expect(screen.getByRole('button', { name: 'Send Message' })).toBeEnabled();
     expect(emailjs.send).not.toHaveBeenCalled();

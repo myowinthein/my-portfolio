@@ -4,10 +4,17 @@ import emailjs from "@emailjs/browser";
 import { toast } from "react-toastify";
 import InvisibleRecaptcha from "./InvisibleRecaptcha";
 import CharacterCount from "./CharacterCount";
-import { emailjsServiceId, emailjsTemplateId, emailjsPublicKey, recaptchaSiteKey } from "../config";
+import { email, emailjsServiceId, emailjsTemplateId, emailjsPublicKey, recaptchaSiteKey } from "../config";
 
 const FIELD_LIMITS = { name: 100, email: 254, subject: 200, message: 5000 };
 const COOLDOWN_KEY = "contact-retry-at";
+const SLOW_SEND_NOTICE_MS = 10000;
+
+function deliveryErrorMessage(status) {
+  if (status === 429) return "Too many requests. Please try again later.";
+  if (status === 412 || status === 422) return "Couldn’t send your message.";
+  return "Couldn’t confirm your message was sent.";
+}
 
 const Contact = () => {
   const form = useRef(null);
@@ -15,13 +22,15 @@ const Contact = () => {
   const submitting = useRef(false);
   const mounted = useRef(false);
   const cooldownTimer = useRef(null);
+  const slowSendTimer = useRef(null);
   const retryAt = useRef(0);
   const submitButton = useRef(null);
   const cancelButton = useRef(null);
-  const errorToast = useRef(null);
+  const directEmailLink = useRef(null);
   const focusAfterAttempt = useRef(null);
   const [status, setStatus] = useState("idle");
   const [retrySeconds, setRetrySeconds] = useState(0);
+  const [serviceFeedback, setServiceFeedback] = useState(null);
   const [validationError, setValidationError] = useState(null);
   const [drafts, setDrafts] = useState({ subject: "", message: "" });
   const [composingField, setComposingField] = useState(null);
@@ -29,6 +38,11 @@ const Contact = () => {
   const isLoading = status === "verifying" || status === "sending";
   const isConfigured = Boolean(emailjsServiceId && emailjsTemplateId && emailjsPublicKey && recaptchaSiteKey);
   const fieldsDisabled = !isConfigured || isLoading;
+  const emailLink = (
+    <a ref={directEmailLink} className="contact-email-fallback" href={`mailto:${email}`}>
+      Email me directly
+    </a>
+  );
 
   const updateCountdown = () => {
     const remaining = Math.max(0, retryAt.current - Date.now());
@@ -50,7 +64,7 @@ const Contact = () => {
     return () => {
       mounted.current = false;
       clearTimeout(cooldownTimer.current);
-      if (errorToast.current !== null) toast.dismiss(errorToast.current);
+      clearTimeout(slowSendTimer.current);
     };
     // The countdown reads refs and keeps its original timer for this mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -93,7 +107,7 @@ const Contact = () => {
     if (!isConfigured || submitting.current || Date.now() < retryAt.current || form.current.elements.website.value) return;
     const values = validateForm();
     if (!values) return;
-    if (errorToast.current !== null) toast.dismiss(errorToast.current);
+    setServiceFeedback(null);
 
     const startedWithFocus = form.current.contains(document.activeElement);
     const recoverFocus = (target) => {
@@ -114,7 +128,13 @@ const Contact = () => {
       if (mounted.current) {
         recoverFocus(submitButton);
         setStatus("idle");
-        if (error.name !== "AbortError") errorToast.current = toast.error(error.message, { autoClose: false });
+        if (error.name !== "AbortError") {
+          setServiceFeedback({
+            kind: "error",
+            message: error.message,
+            offerDirectEmail: error.name === "RecaptchaLoadError",
+          });
+        }
       }
       return;
     }
@@ -128,20 +148,37 @@ const Contact = () => {
       // Storage restrictions do not prevent this message from being sent.
     }
     updateCountdown();
+    slowSendTimer.current = setTimeout(() => {
+      setServiceFeedback({
+        kind: "pending",
+        message: "This is taking longer than expected.",
+        offerDirectEmail: true,
+      });
+    }, SLOW_SEND_NOTICE_MS);
     try {
       await emailjs.send(emailjsServiceId, emailjsTemplateId, {
         ...values,
         time: new Date().toISOString(),
         "g-recaptcha-response": token,
-      }, emailjsPublicKey);
+      }, { publicKey: emailjsPublicKey });
       if (mounted.current) {
+        if (document.activeElement === directEmailLink.current) focusAfterAttempt.current = submitButton;
+        setServiceFeedback(null);
         toast.success("Message sent.", { role: "status" });
         form.current.reset();
         setDrafts({ subject: "", message: "" });
       }
-    } catch {
-      if (mounted.current) errorToast.current = toast.error("Couldn’t send your message.", { autoClose: false });
+    } catch (error) {
+      if (typeof error?.status === "number") console.error("Contact delivery failed.", error.status);
+      if (mounted.current) {
+        setServiceFeedback({
+          kind: "error",
+          message: deliveryErrorMessage(error?.status),
+          offerDirectEmail: true,
+        });
+      }
     } finally {
+      clearTimeout(slowSendTimer.current);
       submitting.current = false;
       if (mounted.current) {
         recoverFocus(submitButton);
@@ -184,10 +221,10 @@ const Contact = () => {
 
   return (
     <>
-      <form id="myForm" className="contactform" ref={form} onSubmit={sendEmail} noValidate aria-busy={isLoading}
+      <form id="myForm" className="contactform" ref={form} onSubmit={sendEmail} noValidate
         onCompositionStart={(event) => setComposingField(event.target.name)}
         onCompositionEnd={() => setComposingField(null)}>
-        {!isConfigured && <p>The contact form is unavailable. You can email me directly.</p>}
+        {!isConfigured && <p>The contact form is unavailable. {emailLink}.</p>}
         <input type="text" name="website" autoComplete="off" hidden />
         <div className="row">
           <div className="col-12 col-md-6">
@@ -275,6 +312,17 @@ const Contact = () => {
           </div>
 
           <div className="col-12">
+            <div className={serviceFeedback ? "contact-service-feedback" : undefined}>
+              <div role={invalidField ? undefined : "alert"} aria-atomic="true">
+                {serviceFeedback?.kind === "error" && (
+                  <p className="contact-service-error">{serviceFeedback.message}</p>
+                )}
+              </div>
+              <div aria-live="polite" aria-atomic="true">
+                {serviceFeedback?.kind === "pending" && <p>{serviceFeedback.message}</p>}
+              </div>
+              {serviceFeedback?.offerDirectEmail && emailLink}
+            </div>
             <button ref={submitButton} type="submit" className="button" disabled={fieldsDisabled}
               aria-disabled={retrySeconds > 0 || undefined}>
               <span className="button-text">
