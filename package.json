@@ -1,6 +1,6 @@
 {
   "name": "tunis",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
   "scripts": {
     "generate:content": "node scripts/generate-site-content.cjs",
