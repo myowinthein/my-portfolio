@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { continuePetInScene, createPet, gazeCell, NYO_HEIGHT, NYO_WIDTH, petCell, petMemory, poseIsMoving, relocatePet, sleepBlend, stepPet, stepRestingPet } from "../../../utils/nyo";
-import { createWorldReader } from "./world";
+import { createWorldReader, readNyoViewport } from "./world";
 import { petReaction, requestInterest, requestPawReach, startleFromTheme } from "../../../utils/nyo-behavior";
 import { carryGrip, drawFrame, frameMetrics, parachuteHands, poseBounds } from "../../../utils/nyo-art";
 import { NYO_SIZE } from "../../../utils/nyo-config";
@@ -74,6 +74,7 @@ export default function Nyo({ sceneKey, lost = false }) {
     let ridingSurface = null;
     let lastTime = null;
     let lastMeasure = -Infinity;
+    let lastMeasuredScrollY = 0;
     let currentScene = sceneRef.current;
     let pointer = null;
     let dirty = true;
@@ -109,7 +110,6 @@ export default function Nyo({ sceneKey, lost = false }) {
       finishPickup(true); userPlaced = false; dropTarget = null; restUntil = 0;
       perchTransfer = null; relocate = Boolean(pet); measure();
     };
-    const viewport = () => ({ top: window.scrollY, bottom: window.scrollY + window.innerHeight });
     const clearPickup = () => {
       const previous = pickup;
       pickup = null;
@@ -219,10 +219,10 @@ export default function Nyo({ sceneKey, lost = false }) {
       }
       const previousSupport = world?.platforms.find(surface => surface.id === pet?.ground);
       const previousWall = world?.walls.find(wall => wall.id === pet?.wall);
+      const view = readNyoViewport();
       if (dirty || (movingElements.size && now - lastMeasure >= 1000 / 12) || (roaming && now - lastMeasure > 500)) {
         world = readWorld({ includeHeadingPerch: !desktop.matches, freePlacement: userPlaced, standingOn: pet?.ground });
-        const view = viewport();
-        world.platforms = world.platforms.filter((p) => p.id === "floor" || (p.top >= view.top + 95 && p.top < view.bottom - 12));
+        world.platforms = world.platforms.filter((p) => p.id === "floor" || (p.top >= view.top + 95 && p.top < view.floor));
         world.walls = world.walls.filter((w) => world.platforms.some((p) => p.id === w.id));
         // Re-querying the control list is the expensive part of safePetHitbox;
         // only do it when the world itself is re-measured, not on every frame.
@@ -231,10 +231,14 @@ export default function Nyo({ sceneKey, lost = false }) {
         world.runObstacles = controlRects.map(r => ({ left:r.left+window.scrollX, right:r.right+window.scrollX,
           top:r.top+window.scrollY, bottom:r.bottom+window.scrollY }));
         lastMeasure = now;
+        lastMeasuredScrollY = view.top;
         dirty = false;
       }
-      if (!pet) pet = createPet(world, viewport());
-      else if (relocate) { relocatePet(pet, world, viewport()); relocate = false; }
+      // The viewport bounds move with scrolling even when DOM surfaces are cached.
+      world.platforms.find(surface => surface.id === "floor").top = view.floor;
+      world.ceiling = view.ceiling;
+      if (!pet) pet = createPet(world, view);
+      else if (relocate) { relocatePet(pet, world, view); relocate = false; }
       pet.emoteQuiet = Boolean(quiet || dialog || reducedMotion.matches);
       if (pickup?.active) { renderCarried(dt); return; }
       const attachment = pet.ground === "perch"
@@ -245,7 +249,7 @@ export default function Nyo({ sceneKey, lost = false }) {
       if (motion) {
         if (attachment === "heading-perch") world.headingPerch = { left: motion.left, top: motion.top };
         else if (attachment === "home-portrait") Object.assign(world.homePortrait, { right: motion.right, bottom: motion.bottom });
-        else if (pet.ground && previousSupport && motion.top >= window.scrollY + 95 && motion.top < window.scrollY + window.innerHeight - 12) {
+        else if (pet.ground && previousSupport && motion.top >= view.top + 95 && motion.top < view.floor) {
           pet.x += motion.left - previousSupport.left;
           pet.y = motion.top;
           const platform = { id: attachment, left: motion.left, right: motion.right, top: motion.top };
@@ -265,12 +269,12 @@ export default function Nyo({ sceneKey, lost = false }) {
         if (roaming) {
           if (wasVisible) {
             // The router can change the document scroll position during navigation.
-            continuePetInScene(pet, world, viewport(), {
+            continuePetInScene(pet, world, view, {
               x: lastX + window.scrollX,
               y: lastY + window.scrollY,
             });
           } else {
-            relocatePet(pet, world, viewport());
+            relocatePet(pet, world, view);
           }
           if (pet.ground) Object.assign(pet, rest);
           else restAfterSceneLanding = rest;
@@ -315,7 +319,6 @@ export default function Nyo({ sceneKey, lost = false }) {
           stepPet(pet, landing ? { ...world, platforms: [landing], walls: [] } : world, dt);
           if (dropTarget && pet.ground) { dropTarget = null; restUntil = pet.clock + 15; }
         } else pet.clock += dt;
-        const view = viewport();
         const outside = !Number.isFinite(pet.x) || !Number.isFinite(pet.y) ||
           (world.homePortrait && pet.x > world.width - 50) ||
           pet.y < view.top - NYO_HEIGHT * 2 || pet.y > view.bottom + NYO_HEIGHT * 2;
@@ -592,7 +595,10 @@ export default function Nyo({ sceneKey, lost = false }) {
       readingUntil = performance.now() + 1800;
       controlsDirty = true; schedule();
       const now = performance.now();
-      if (now - scrollDirtyAt > 150 || Math.abs((world?.platforms.find(p => p.id === "floor")?.top ?? 0) - window.scrollY - window.innerHeight + 12) > window.innerHeight / 2) { scrollDirtyAt = now; measure(); }
+      if (now - scrollDirtyAt > 150 || Math.abs(window.scrollY - lastMeasuredScrollY) > window.innerHeight / 2) {
+        scrollDirtyAt = now;
+        measure();
+      }
     };
     const onControlChange = event => {
       if (event.target instanceof Element && event.target !== hitbox && event.target.closest(CONTROL)) {

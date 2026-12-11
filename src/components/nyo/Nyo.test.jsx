@@ -304,6 +304,26 @@ describe("Nyo always-on visibility", () => {
     expect(sprite.dataset.surface).toBe("floor");
     expect(Number(sprite.dataset.feet) - window.scrollY).toBe(window.innerHeight - 12);
   });
+  it("keeps his feet at the viewport floor between world measurements while scrolling", () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+    vi.spyOn(Math, "random").mockReturnValue(0.9);
+    render(<Nyo sceneKey={0} />);
+    loadSprite();
+    const now = performance.now();
+    for (let i = 0; i < 160; i++) act(() => { pendingFrame(now + i * 16); });
+    const sprite = document.querySelector(".nyo-sprite");
+    expect(sprite.dataset.surface).toBe("floor");
+
+    const worldReads = vi.spyOn(document, "querySelector");
+    const top = window.scrollY;
+    for (const [frame, offset] of [10, 35, 15, 0].entries()) {
+      vi.stubGlobal("scrollY", top + offset);
+      act(() => { fireEvent.scroll(window); pendingFrame(now + (160 + frame) * 16); });
+      expect(sprite.dataset.surface).toBe("floor");
+      expect(Number(sprite.dataset.feet) - window.scrollY).toBe(window.innerHeight - 12);
+    }
+    expect(worldReads.mock.calls.filter(([selector]) => selector === ".tab-panel_list, .error_page")).toHaveLength(1);
+  });
   it("requests the core artwork immediately and appears on the first animation frame", () => {
     render(<Nyo sceneKey={0} />);
     expect(images[0].src).toBe(NYO_SHEETS.core.url);

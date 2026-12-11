@@ -4,6 +4,12 @@ import { NYO_SIZE } from '../../../utils/nyo-config';
 const TEXT_SURFACES = "h1, h2, h3, h4, h5, h6, p, li, blockquote, span, [data-nyo-text]";
 const INTERACTIVE = 'a, button, input, textarea, select, label, [role="button"], [role="tab"], [contenteditable]:not([contenteditable="false"])';
 
+export function readNyoViewport() {
+  const top = window.scrollY;
+  const bottom = top + window.innerHeight;
+  return { top, bottom, floor: bottom - 12, ceiling: top + 4 };
+}
+
 export function createWorldReader() {
   const ids = new WeakMap();
   let sequence = 0;
@@ -116,7 +122,8 @@ export function createWorldReader() {
       });
     }
     // Stored in document coordinates, but always attached to the window bottom.
-    platforms.push({ id: "floor", left: 24, right: width - 24, top: window.scrollY + window.innerHeight - 12 });
+    const viewport = readNyoViewport();
+    platforms.push({ id: "floor", left: 24, right: width - 24, top: viewport.floor });
     platforms.sort((a, b) => a.top - b.top);
     // The ceiling blocks the head; it is not a landing/walking platform.
     const homePortrait = !freePlacement && portraitRect ? {
@@ -130,7 +137,7 @@ export function createWorldReader() {
     } : null;
     const margin = NYO_SIZE.width * NYO_SIZE.scale / 2 + 8;
     const xBounds = freePlacement ? { left: margin, right: width - margin } : undefined;
-    return { platforms, walls, dropZones, width, height, xBounds, ceiling: window.scrollY + 4, homePortrait, headingPerch };
+    return { platforms, walls, dropZones, width, height, xBounds, ceiling: viewport.ceiling, homePortrait, headingPerch };
   };
   // Only the current attachment is sampled at display cadence. The rest of
   // the world retains its slower discovery cadence while AOS is moving it.
