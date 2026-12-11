@@ -1,5 +1,15 @@
 import { projectSlugs } from "./projectSlugs";
 
+// Uni Desk
+import uniDeskBan from "../../../public/assets/portfolio/uni_desk/banner.webp";
+import uniDeskImg1 from "../../../public/assets/portfolio/uni_desk/1.webp";
+import uniDeskImg2 from "../../../public/assets/portfolio/uni_desk/2.webp";
+import uniDeskImg3 from "../../../public/assets/portfolio/uni_desk/3.webp";
+import uniDeskImg4 from "../../../public/assets/portfolio/uni_desk/4.webp";
+import uniDeskImg5 from "../../../public/assets/portfolio/uni_desk/5.webp";
+import uniDeskImg6 from "../../../public/assets/portfolio/uni_desk/6.webp";
+import uniDeskImg7 from "../../../public/assets/portfolio/uni_desk/7.webp";
+
 // Agent Helm
 import agentHelmBan from "../../../public/assets/portfolio/agent_helm/banner.webp";
 import agentHelmImg1 from "../../../public/assets/portfolio/agent_helm/1.webp";
@@ -730,6 +740,38 @@ const PortfolioData = [
     'title': 'Side Projects & Hackathons',
     'description': 'Independent projects and applications built at hackathons.',
     'projects': [
+
+      // Uni Desk
+      {
+        'company': 'Independent',
+        'industry': 'EdTech',
+        'product': 'Uni Desk',
+        'slug': projectSlugs.uniDesk,
+        'productType': 'AI University Q&A Demo',
+        'role': 'Sole Developer',
+        'technologies': ['Next.js', 'Gemini API', 'LlamaParse', 'Firecrawl', 'PostgreSQL', 'Upstash'],
+        'description': [
+          `Uni Desk is an open-source university Q&A demo. It started as a prototype for a friend and grew into a self-serve workspace that visitors can try without an account. Students ask questions about courses and admissions and inspect the sources behind AI replies. Staff can import documents and web pages, monitor activity and take over a chat live.`,
+          `I built Uni Desk independently with AI coding assistance, from the prototype through the hosted demo. I designed its retrieval pipeline to combine PostgreSQL keyword search with Upstash Vector and check Gemini’s citations against the retrieved evidence. I integrated LlamaParse for documents and Firecrawl for web pages, with indexing retried in the background. I also used Redis to sync the student and staff views and conversation revisions to prevent late AI replies from interrupting a staff handoff.`
+        ],
+        'banner': uniDeskBan,
+        'bannerAlt': 'Uni Desk promotional illustration with a sample university Q&A and a staff handoff badge',
+        'seoDescription': 'I built Uni Desk, an AI university Q&A demo with Gemini, cited workspace sources and live staff handoff.',
+        'media': [
+          {'type': 'image', 'url': uniDeskImg1, 'alt': 'Student chat showing an AI reply with an expanded course-data citation'},
+          {'type': 'image', 'url': uniDeskImg2, 'alt': 'Staff inbox showing an accepted handoff and a staff reply'},
+          {'type': 'image', 'url': uniDeskImg3, 'alt': 'Student view showing the staff reply in the same conversation'},
+          {'type': 'image', 'url': uniDeskImg4, 'alt': 'Staff source library with sample datasets and import controls'},
+          {'type': 'image', 'url': uniDeskImg5, 'alt': 'Preview of the Discover Uni sample with course names, durations and placement options'},
+          {'type': 'image', 'url': uniDeskImg6, 'alt': 'Website import dialog with a university course URL ready to preview'},
+          {'type': 'image', 'url': uniDeskImg7, 'alt': 'Staff dashboard showing sample chat and source activity'},
+        ],
+        'preview': [
+          {'platform': 'Demo', 'url': 'https://uni-desk.myowin.dev/'},
+          {'platform': 'Developer Guide', 'url': 'https://uni-desk.myowin.dev/developers'},
+          {'platform': 'GitHub', 'url': 'https://github.com/myowinthein/uni-desk'},
+        ],
+      },
 
       // Agent Helm
       {
