@@ -758,7 +758,7 @@ const PortfolioData = [
           {'type': 'image', 'url': agentHelmImg8, 'alt': 'Documentation search results for the Refactor workflow'},
         ],
         'preview': [
-          {'platform': 'Documentation', 'url': 'https://myowinthein.github.io/agent-helm/'},
+          {'platform': 'Documentation', 'url': 'https://agent-helm.myowin.dev/'},
           {'platform': 'GitHub', 'url': 'https://github.com/myowinthein/agent-helm'},
         ],
       },
@@ -790,7 +790,7 @@ const PortfolioData = [
           {'type': 'image', 'url': agentCompassImg8, 'alt': 'Research validation guide explaining evidence preservation and rejected inputs'},
         ],
         'preview': [
-          {'platform': 'Documentation', 'url': 'https://myowinthein.github.io/agent-compass/'},
+          {'platform': 'Documentation', 'url': 'https://agent-compass.myowin.dev/'},
           {'platform': 'GitHub', 'url': 'https://github.com/myowinthein/agent-compass'},
         ],
       },
@@ -825,7 +825,7 @@ const PortfolioData = [
         ],
         'preview': [
           {"platform": "Chrome Web Store", "url": "https://chromewebstore.google.com/detail/job-buddy-autofill-job-ap/oaadklbdofbaanfcijknaehfkbekdmbk"},
-          {"platform": "Web", "url": "https://myowinthein.github.io/job-buddy/"},
+          {"platform": "Web", "url": "https://job-buddy.myowin.dev/"},
           {"platform": "GitHub", "url": "https://github.com/myowinthein/job-buddy"},
         ],
       },
