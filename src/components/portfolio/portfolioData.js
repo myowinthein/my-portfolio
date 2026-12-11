@@ -847,7 +847,7 @@ const PortfolioData = [
         'role': 'Sole Developer',
         'technologies': ['WXT', 'React', 'TypeScript', 'Tailwind CSS', 'Gemini API', 'GitHub Actions'],
         'description': [
-          `Job Buddy is a free, open-source Chrome extension that reduces repetitive job application work. Job seekers save a reusable profile, import a PDF or DOCX resume and fill supported forms using matching rules and Gemini. They can review results, correct mappings, undo fills and back up their profile to Google Drive. Chrome Web Store recorded over 1,000 installs by November 2026.`,
+          `Job Buddy is a free, open-source Chrome extension that reduces repetitive job application work. Job seekers save a reusable profile, import a PDF or DOCX resume and fill supported forms using matching rules and Gemini. They can review results, correct mappings, undo fills and back up their profile to Google Drive. Chrome Web Store recorded 1,300+ installs by December 2026.`,
           `I created Job Buddy for my own job search and developed it independently with Codex and Claude, owning its design, architecture, testing and releases. I combined learned mappings, matching rules and Gemini in a recoverable, multi-frame autofill engine, with confidence feedback and Undo that preserves later manual edits. I implemented reviewed resume imports and Google Drive backup with conflict handling, keeping credentials out of exported profiles. Automated tests and GitHub Actions validate builds and package releases for Chrome Web Store distribution.`
         ],
         'banner': jobBuddyBan,

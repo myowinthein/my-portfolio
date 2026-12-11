@@ -4,6 +4,7 @@ import useExpandableList from "../../hooks/useExpandableList";
 export const experienceContent = [
   {
     companyName: "Independent Software Projects",
+    isIndependent: true,
     year: "Jun 2026 – Present",
     details: [
       `Shipped Job Buddy, a Chrome extension with 1,300+ installs by Dec 2026, using rules, learned mappings, and Gemini for recoverable autofill with undo that preserves manual edits`,

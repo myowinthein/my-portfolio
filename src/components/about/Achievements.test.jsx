@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import Achievements from './Achievements';
-import { experienceContent } from './Experience';
 import { careerSince, totalExperiences, totalDeliveredProjects } from '../../config';
 
 describe('Achievements', () => {
@@ -19,7 +18,9 @@ describe('Achievements', () => {
     const projectsStat = screen.getByText(String(totalDeliveredProjects));
     expect(projectsStat.querySelector('span')).toBeNull();
     expect(screen.getByText(String(careerSince)).querySelector('span')).toBeNull();
-    expect(screen.getByText(String(experienceContent.length)).querySelector('span')).toBeNull();
+    const companiesStat = screen.getByText('companies').nextElementSibling;
+    expect(companiesStat).toHaveTextContent(/^4$/);
+    expect(companiesStat.querySelector('span')).toBeNull();
 
     const experienceStat = screen.getByText(String(totalExperiences));
     expect(experienceStat.querySelector('span')).toHaveTextContent('+');
