@@ -34,9 +34,9 @@ export const menuLabels = {
 
 // summary — first paragraph is reused as the SEO meta description
 export const summary = [
-  `${position} with ${totalExperiences}+ years building and owning backend-heavy SaaS products, from database and API design through cloud deployment and production reliability.`,
-  `Owns projects and platforms end to end, alone or with a small team, driving technical decisions independently with strong product judgment.`,
-  `Most recently led backend delivery for StudyMe, a student-university matching platform, through its acquisition by Wellspring International Education.`,
+  `${position} with ${totalExperiences}+ years of experience building backend-heavy web platforms.`,
+  `Owns delivery from database and API design through cloud deployment and production support, working independently and leading small teams.`,
+  `Modernized StudyMe’s backend for 90,000+ registered student accounts and led the Wellspring Portal rebuild while maintaining the original production system.`,
 ];
 
 // meta

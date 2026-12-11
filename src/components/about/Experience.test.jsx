@@ -4,9 +4,11 @@ import userEvent from '@testing-library/user-event';
 import Experience from './Experience';
 
 describe('Experience', () => {
-  it('renders every position held at a multi-position company', () => {
+  it('renders every position held at a multi-position company', async () => {
+    const user = userEvent.setup();
     render(<Experience />);
-    expect(screen.getByText('Head of Engineering (FastForward, an e-commerce initiative)')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show earlier experience' }));
+    expect(screen.getByText('Head of Engineering (FastForward, an e-commerce venture)')).toBeInTheDocument();
     expect(screen.getByText('Frontend & CMS Team Lead')).toBeInTheDocument();
     expect(screen.getByText('Senior Full Stack Developer')).toBeInTheDocument();
     expect(screen.getByText('Senior PHP Developer')).toBeInTheDocument();
@@ -16,6 +18,7 @@ describe('Experience', () => {
     const user = userEvent.setup();
     render(<Experience />);
     const studyMe = screen.getByRole('heading', { name: /StudyMe/ }).closest('li');
+    await user.click(screen.getByRole('button', { name: 'Show earlier experience' }));
     const nexLabs = screen.getByRole('heading', { name: /Nexlabs/ }).closest('li');
     const studyButton = within(studyMe).getByRole('button', { name: 'Show details' });
     const studyDetails = document.getElementById(studyButton.getAttribute('aria-controls'));
@@ -25,7 +28,7 @@ describe('Experience', () => {
     expect(within(studyMe).getByText('Bangkok, Thailand (Remote)')).toBeInTheDocument();
 
     await user.click(studyButton);
-    expect(studyDetails.children).toHaveLength(11);
+    expect(studyDetails.children).toHaveLength(7);
     expect(studyButton).toHaveAccessibleName('Hide details');
     expect(studyButton).toHaveAttribute('aria-expanded', 'true');
     expect(within(nexLabs).getByRole('button', { name: 'Show details' })).toHaveAttribute('aria-expanded', 'false');
@@ -46,14 +49,14 @@ describe('Experience', () => {
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(list.children).toHaveLength(3);
     expect(within(list).getAllByRole('heading', { level: 4 }).map(heading => heading.textContent)).toEqual([
-      'StudyMe (Australia)', 'Snappymob (Malaysia)', 'Nexlabs',
+      'Independent Software Projects', 'StudyMe (Australia)', 'Snappymob (Malaysia)',
     ]);
     expect(within(list).queryByText(/Global Wave Technology/)).not.toBeInTheDocument();
 
     await user.click(button);
     expect(button).toHaveAccessibleName('Show less experience');
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    expect(list.children).toHaveLength(4);
+    expect(list.children).toHaveLength(5);
     expect(within(list).getByText(/Global Wave Technology/)).toBeInTheDocument();
 
     await user.click(button);

@@ -6,7 +6,7 @@ describe('Education', () => {
   it('renders every education entry', () => {
     render(<Education />);
     expect(screen.getByText('BSc (Hons) Computing, First Class Honours')).toBeInTheDocument();
-    expect(screen.getByText('Certified Laravel Developer')).toBeInTheDocument();
+    expect(screen.getByText('Senior Laravel Developer')).toBeInTheDocument();
     expect(screen.getByText('Level 5 Diploma in Computing')).toBeInTheDocument();
     expect(screen.getByText('Bachelor of Technology in Electrical Power Engineering')).toBeInTheDocument();
     const diploma = screen.getByText('Level 5 Diploma in Computing').closest('.edu-row');
