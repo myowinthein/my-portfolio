@@ -5,7 +5,11 @@ export const experienceContent = [
   {
     companyName: "Independent Software Projects",
     isIndependent: true,
-    year: "Jun 2026 – Present",
+    location: "Bangkok, Thailand",
+    companyInfo: `Builds open-source tools for job searches, university Q&A, and AI-assisted software development.`,
+    positions: [
+      {"position": "Software Engineer", "year": "Jun 2026 – Present"},
+    ],
     details: [
       `Shipped Job Buddy, a Chrome extension with 1,300+ installs by Dec 2026, using rules, learned mappings, and Gemini for recoverable autofill with undo that preserves manual edits`,
       `Built Uni Desk, a Next.js RAG demo with PostgreSQL and Upstash Vector retrieval, Redis-backed semantic caching for Gemini, and revision checks that protect live staff handoff`,
@@ -115,7 +119,6 @@ const ExperienceEntry = ({ company }) => {
             <span>{company.location}</span>
           </p>
         )}
-        {company.year && <small className="exp-year open-sans-font">{company.year}</small>}
       </div>
       {company.positions?.length > 0 && (
         <div className="exp-positions">
