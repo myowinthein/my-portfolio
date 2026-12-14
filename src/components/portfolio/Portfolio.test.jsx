@@ -74,6 +74,18 @@ describe('Portfolio', () => {
     expect(screen.getByText('FastForward')).toBeInTheDocument();
   });
 
+  it('shows the approved artwork on the Job Buddy card', async () => {
+    const user = userEvent.setup();
+    renderPortfolio();
+    await user.click(screen.getByRole('tab', { name: 'Side Projects & Hackathons' }));
+
+    const card = screen.getByRole('link', { name: 'Job Buddy', exact: true });
+    expect(within(card).getByRole('img', { name: 'Job Buddy' })).toHaveAttribute(
+      'src',
+      expect.stringMatching(/job_buddy\/job-buddy-banner\.png$/),
+    );
+  });
+
   it.each(['Escape', 'close button', 'backdrop'])('returns focus to the project after closing via %s', async (method) => {
     const user = userEvent.setup();
     renderPortfolio();

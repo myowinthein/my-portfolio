@@ -18,7 +18,7 @@ export default function ProjectCard({ entry, onOpen }) {
     >
       <div className="tab-content">
         <Image
-          src={project.banner}
+          src={project.cardBanner ?? project.banner}
           alt={project.product}
           style={{ objectPosition: project.bannerPosition }}
           sizes="(max-width: 575px) 100vw, (max-width: 992px) 50vw, 33vw"

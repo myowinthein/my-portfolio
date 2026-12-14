@@ -34,6 +34,7 @@ import agentCompassImg8 from "../../../public/assets/portfolio/agent_compass/8.w
 
 // Job Buddy
 import jobBuddyBan from "../../../public/assets/portfolio/job_buddy/banner.webp";
+import jobBuddyCardBanner from "../../../public/assets/portfolio/job_buddy/job-buddy-banner.png";
 import jobBuddyImg1 from "../../../public/assets/portfolio/job_buddy/1.webp";
 import jobBuddyImg2 from "../../../public/assets/portfolio/job_buddy/2.webp";
 import jobBuddyImg3 from "../../../public/assets/portfolio/job_buddy/3.webp";
@@ -851,6 +852,7 @@ const PortfolioData = [
           `I created Job Buddy for my own job search and developed it independently with Codex and Claude, owning its design, architecture, testing and releases. I combined learned mappings, matching rules and Gemini in a recoverable, multi-frame autofill engine, with confidence feedback and Undo that preserves later manual edits. I implemented reviewed resume imports and Google Drive backup with conflict handling, keeping credentials out of exported profiles. Automated tests and GitHub Actions validate builds and package releases for Chrome Web Store distribution.`
         ],
         'banner': jobBuddyBan,
+        'cardBanner': jobBuddyCardBanner,
         'bannerAlt': 'Job Buddy wordmark beneath a blue smiling app icon',
         'seoDescription': 'I built Job Buddy, a Chrome extension that autofills job applications from a browser-stored profile and shows confidence for each field.',
         'media': [
