@@ -64,6 +64,7 @@ import elasticTranscoderIcon from "../../../public/assets/img/programming/elasti
 import iamIdentityCenterIcon from "../../../public/assets/img/programming/iam-identity-center.svg";
 
 import stripeIcon from "../../../public/assets/img/programming/stripe.svg";
+import revenueCatIcon from "../../../public/assets/img/programming/revenuecat.svg";
 import ipay88Icon from "../../../public/assets/img/programming/ipay88.svg";
 import hubspotIcon from "../../../public/assets/img/programming/hubspot.svg";
 import firebaseIcon from "../../../public/assets/img/programming/firebase.svg";
@@ -159,6 +160,7 @@ const skillSets = [
       title: 'Integrations & Platforms',
       skills: [
         { icon: stripeIcon, name: 'Stripe' },
+        { icon: revenueCatIcon, name: 'RevenueCat' },
         { icon: ipay88Icon, name: 'iPay88' },
         { icon: hubspotIcon, name: 'HubSpot' },
         { icon: intercomIcon, name: 'Intercom', softEdge: true },
