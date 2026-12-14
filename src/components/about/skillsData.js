@@ -43,7 +43,7 @@ import nginxIcon from "../../../public/assets/img/programming/nginx.svg";
 import apacheIcon from "../../../public/assets/img/programming/apache.svg";
 
 import ec2Icon from "../../../public/assets/img/programming/ec2.svg";
-import ebsIcon from "../../../public/assets/img/programming/ebs.svg";
+import elasticBeanstalkIcon from "../../../public/assets/img/programming/elastic-beanstalk.svg";
 import rdsIcon from "../../../public/assets/img/programming/rds.svg";
 import sqsIcon from "../../../public/assets/img/programming/sqs.svg";
 import sesIcon from "../../../public/assets/img/programming/ses.svg";
@@ -113,7 +113,7 @@ const skillSets = [
       compact: true,
       skills: [
         { icon: ec2Icon, name: 'EC2' },
-        { icon: ebsIcon, name: 'EBS' },
+        { icon: elasticBeanstalkIcon, name: 'Elastic Beanstalk' },
         { icon: s3Icon, name: 'S3' },
         { icon: rdsIcon, name: 'RDS' },
         { icon: elasticcacheIcon, name: 'ElastiCache' },
