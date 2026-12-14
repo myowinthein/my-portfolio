@@ -755,7 +755,7 @@ const PortfolioData = [
           `I built Uni Desk independently with AI coding assistance, from the prototype through the hosted demo. I designed its retrieval pipeline to combine PostgreSQL keyword search with Upstash Vector and check Gemini’s citations against the retrieved evidence. I integrated LlamaParse for documents and Firecrawl for web pages, with indexing retried in the background. I also used Redis to sync the student and staff views and conversation revisions to prevent late AI replies from interrupting a staff handoff.`
         ],
         'banner': uniDeskBan,
-        'bannerAlt': 'Uni Desk. AI chatbot for university Q&A. Answers with sources. Live staff handoff.',
+        'bannerAlt': 'Uni Desk. AI chatbot for university Q&A.',
         'seoDescription': 'I built Uni Desk, an AI university Q&A demo with Gemini, cited workspace sources and live staff handoff.',
         'media': [
           {'type': 'image', 'url': uniDeskImg1, 'alt': 'Student chat showing an AI reply with an expanded course-data citation'},
