@@ -11,7 +11,7 @@ export const experienceContent = [
       {"position": "Software Engineer", "year": "Jun 2026 – Present"},
     ],
     details: [
-      `Shipped Job Buddy, a Chrome extension with 1,300+ installs by Dec 2026, using rules, learned mappings, and Gemini for recoverable autofill with undo that preserves manual edits`,
+      `Shipped Job Buddy, a Chrome extension with 1,500+ installs by Dec 2026, using rules, learned mappings, and Gemini for recoverable autofill with undo that preserves manual edits`,
       `Built Uni Desk, a Next.js RAG demo with PostgreSQL and Upstash Vector retrieval, Redis-backed semantic caching for Gemini, and revision checks that protect live staff handoff`,
       `Designed Agent Helm’s 11 workflows for Claude and Codex, with release approval gates and Python checks that detect changes to saved state before code and test reviews resume`,
       `Developed Agent Compass’s four research workflows, validating and preserving inputs in Python and testing exact salary calculations against an independent Ruby implementation`
